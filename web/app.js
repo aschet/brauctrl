@@ -609,7 +609,7 @@ function editRecipe(rec, toSlot) {
     line(t('Name'), h('input', { type: 'text', value: r.name, maxLength: MAX_NAME, placeholder: t('Up to {max} characters', { max: MAX_NAME }), autofocus: !rec, 'aria-label': t('Name'), oninput: typeName })),
     line(t('Mash-in'), field(() => r.mashIn, (v) => { r.mashIn = v; }, t('Mash-in')), unit('°C')),
     restsBox,
-    line(t('Boil'), field(() => r.boilMin, (v) => { r.boilMin = v; }, t('Boil time')), unit('min'), field(() => r.boilTemp, (v) => { r.boilTemp = v; }, t('Boil temperature')), unit('°C')),
+    line(t('Boil'), field(() => r.boilTemp, (v) => { r.boilTemp = v; }, t('Boil temperature')), unit('°C'), field(() => r.boilMin, (v) => { r.boilMin = v; }, t('Boil time')), unit('min')),
     hopsBox,
     total,
     msgs,

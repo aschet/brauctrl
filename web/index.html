@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0b2447">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>brauctrl</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <span class="brand">brauctrl</span>
+    <nav class="tabs" role="tablist">
+      <button data-tab="live" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0Z"/></svg><span data-i18n="Brew">Brew</span></button>
+      <button data-tab="recipes" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5Z"/><path d="M4 4.5V22"/></svg><span data-i18n="Recipes">Recipes</span></button>
+      <button data-tab="settings" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="Settings">Settings</span></button>
+    </nav>
+    <div class="top-end">
+      <select id="devsel" hidden data-i18n-aria-label="Choose Braumeister" aria-label="Choose Braumeister"></select>
+      <span id="conn" class="conn off" data-i18n="Connection">Connection</span>
+    </div>
+  </header>
+
+  <div id="alarm" class="alarm" hidden role="alert"></div>
+
+  <main>
+    <h1 id="page-title" class="sr"></h1>
+    <section id="tab-live" class="page page-live"></section>
+    <section id="tab-recipes" class="page page-recipes" hidden></section>
+    <section id="tab-settings" class="page page-settings" hidden></section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+  <dialog id="dlg"></dialog>
+  <dialog id="popup" aria-live="assertive"></dialog>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

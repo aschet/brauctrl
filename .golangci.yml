@@ -1,0 +1,93 @@
+# SPDX-FileCopyrightText: 2026 Thomas Ascher <thomas.ascher@gmx.at>
+#
+# SPDX-License-Identifier: MIT
+
+# golangci-lint v2 – run `golangci-lint run ./...` (CI does the same, see .github/workflows/ci.yml).
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  default: none
+  enable:
+    # correctness
+    - errcheck       # unchecked errors
+    - govet          # go vet (all default analyzers)
+    - staticcheck    # staticcheck: bugs, simplifications, deprecated APIs, style (SA, S, ST, QF)
+    - unused         # unused code
+    - ineffassign    # useless assignments
+    - errorlint      # errors.Is/As instead of == and type assertions, %w
+    - nilerr         # returning nil although err != nil
+    - bodyclose      # HTTP response bodies are closed
+    - noctx          # HTTP requests need a context
+    - copyloopvar    # needless loop variable copies (Go >= 1.22)
+    - durationcheck  # suspicious time.Duration arithmetic
+    - exhaustive     # switch over enums covers all values
+    # security
+    - gosec          # common security mistakes
+    # style and maintainability
+    - revive         # successor of golint: naming, doc comments, receivers, error strings
+    - gocritic       # opinionated checks (performance, style, diagnostics)
+    - misspell       # typos in comments and strings
+    - unconvert      # needless type conversions
+    - unparam        # unused or constant parameters
+    - prealloc       # slices that could be preallocated
+    - usestdlibvars  # http.StatusOK instead of 200 etc.
+    - whitespace     # needless blank lines
+  settings:
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: receiver-naming
+        - name: var-naming
+        - name: indent-error-flow
+        - name: increment-decrement
+        - name: unreachable-code
+        - name: unused-parameter
+    gocritic:
+      enabled-tags: [diagnostic, style, performance]
+      disabled-checks:
+        - hugeParam        # snapshots are passed by value on purpose
+        - commentedOutCode
+        - rangeValCopy     # copying a few hundred bytes per iteration is irrelevant here
+        - unnamedResult
+    gosec:
+      excludes:
+        - G104             # unhandled errors: errcheck does this better
+        - G304             # file names come from the configuration, not from requests
+    errcheck:
+      check-type-assertions: true
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment   # memory layout is not a concern here
+        - shadow           # `err` shadowing is idiomatic
+  exclusions:
+    presets: [comments, std-error-handling, common-false-positives]
+    rules:
+      - path: _test\.go
+        linters: [gosec, errcheck, unparam, prealloc, gocritic, noctx]
+      - path: internal/testenv/
+        linters: [gosec, errcheck, noctx]
+      # the test device: G602 reports guarded indexes, and its plain socket needs no context
+      - path: internal/sim/
+        linters: [gosec, noctx]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+    # - gofumpt   # stricter than gofmt; enable once `gofumpt -l .` reports nothing
+  settings:
+    goimports:
+      local-prefixes: [brauctrl]
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

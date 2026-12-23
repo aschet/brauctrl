@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1692" width="100%" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img" aria-label="State diagram of a brew program, from the main menu through recipe selection, mashing, boiling and cooling to the reset">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#57606a"/></marker></defs>
+<rect width="960" height="1692" fill="#fff"/>
+<rect x="40" y="22" width="6" height="22" fill="#1a7f37"/><text x="54" y="38" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">the Braumeister waits for a key press (usually with a beep)</text>
+<rect x="470" y="26" width="14" height="14" rx="3" fill="#eef5ff" stroke="#1f6feb"/><text x="490" y="38" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">preparation</text>
+<rect x="590" y="26" width="14" height="14" rx="3" fill="#fff4e5" stroke="#d9730d"/><text x="610" y="38" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">mashing</text>
+<rect x="710" y="26" width="14" height="14" rx="3" fill="#e9f6ec" stroke="#2f7d3e"/><text x="730" y="38" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">boiling</text>
+<rect x="830" y="26" width="14" height="14" rx="3" fill="#f1f3f5" stroke="#6e7781"/><text x="850" y="38" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">finishing</text>
+<rect x="40" y="70" width="380" height="50" rx="7" fill="#eef5ff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="58" y="92" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">101</text>
+<text x="58" y="111" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Main menu</text>
+<line x1="230.0" y1="120" x2="230.0" y2="159" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="160.8" y="130.0" width="138.4" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="144.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 3 (Brewstart)</text>
+<rect x="40" y="160" width="380" height="67" rx="7" fill="#eef5ff" stroke="#1f6feb" stroke-width="1.5"/>
+<rect x="40" y="160" width="6" height="67" rx="3" fill="#1a7f37"/>
+<text x="58" y="182" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2000 – 2015</text>
+<text x="58" y="201" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Recipe selection</text>
+<text x="58" y="218" font-size="11.5" font-weight="normal" fill="#57606a" text-anchor="start">keys 2 and 3 choose the slot</text>
+<line x1="230.0" y1="227" x2="230.0" y2="266" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="171.6" y="237.0" width="116.8" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="251.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4 (Select)</text>
+<rect x="40" y="267" width="380" height="50" rx="7" fill="#eef5ff" stroke="#1f6feb" stroke-width="1.5"/>
+<rect x="40" y="267" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="289" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2019 / 2020, 2030</text>
+<text x="58" y="308" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Water filled in?</text>
+<line x1="230.0" y1="317" x2="230.0" y2="356" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="204.0" y="327.0" width="52.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="341.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4</text>
+<rect x="40" y="357" width="380" height="67" rx="7" fill="#fff4e5" stroke="#d9730d" stroke-width="1.5"/>
+<text x="58" y="379" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2200 – 2310</text>
+<text x="58" y="398" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Pump ventilation</text>
+<text x="58" y="415" font-size="11.5" font-weight="normal" fill="#57606a" text-anchor="start">automatic, then pump pause</text>
+<line x1="230.0" y1="424" x2="230.0" y2="463" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="189.6" y="434.0" width="80.8" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="448.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">automatic</text>
+<rect x="40" y="464" width="380" height="50" rx="7" fill="#fff4e5" stroke="#d9730d" stroke-width="1.5"/>
+<text x="58" y="486" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2400 – 2410</text>
+<text x="58" y="505" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Heating to the mash-in temperature</text>
+<line x1="230.0" y1="514" x2="230.0" y2="553" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="171.6" y="524.0" width="116.8" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="538.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">target reached</text>
+<rect x="40" y="554" width="380" height="50" rx="7" fill="#fff4e5" stroke="#d9730d" stroke-width="1.5"/>
+<rect x="40" y="554" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="576" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2500 / 2510</text>
+<text x="58" y="595" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Mash-in temperature reached</text>
+<line x1="230.0" y1="604" x2="230.0" y2="643" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="204.0" y="614.0" width="52.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="628.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4</text>
+<rect x="40" y="644" width="380" height="50" rx="7" fill="#fff4e5" stroke="#d9730d" stroke-width="1.5"/>
+<rect x="40" y="644" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="666" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2600 / 2610</text>
+<text x="58" y="685" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Fill in malt</text>
+<line x1="230.0" y1="694" x2="230.0" y2="733" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="204.0" y="704.0" width="52.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="718.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4</text>
+<rect x="40" y="734" width="380" height="50" rx="7" fill="#fff4e5" stroke="#d9730d" stroke-width="1.5"/>
+<rect x="40" y="734" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="756" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2700 / 2705</text>
+<text x="58" y="775" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Malt filled in?</text>
+<line x1="230.0" y1="784" x2="230.0" y2="823" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="178.8" y="794.0" width="102.4" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="808.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4 (2710)</text>
+<rect x="40" y="824" width="380" height="67" rx="7" fill="#fff4e5" stroke="#d9730d" stroke-width="1.5"/>
+<text x="58" y="846" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2800 – 2850</text>
+<text x="58" y="865" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Rest, once per rest of the recipe</text>
+<text x="58" y="882" font-size="11.5" font-weight="normal" fill="#57606a" text-anchor="start">2800 screen · 2810 heating · 2820 rest running · 2850 rest ended</text>
+<line x1="230.0" y1="891" x2="230.0" y2="930" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="168.0" y="901.0" width="124.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="915.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">last rest ended</text>
+<rect x="40" y="931" width="380" height="50" rx="7" fill="#fff4e5" stroke="#d9730d" stroke-width="1.5"/>
+<rect x="40" y="931" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="953" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2900 / 2910</text>
+<text x="58" y="972" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">End of mashing</text>
+<line x1="230.0" y1="981" x2="230.0" y2="1020" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="204.0" y="991.0" width="52.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="1005.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4</text>
+<rect x="40" y="1021" width="380" height="50" rx="7" fill="#fff4e5" stroke="#d9730d" stroke-width="1.5"/>
+<rect x="40" y="1021" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="1043" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2920 / 2930</text>
+<text x="58" y="1062" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Remove the malt pipe</text>
+<line x1="230.0" y1="1071" x2="230.0" y2="1110" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="204.0" y="1081.0" width="52.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="1095.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4</text>
+<rect x="40" y="1111" width="380" height="50" rx="7" fill="#e9f6ec" stroke="#2f7d3e" stroke-width="1.5"/>
+<rect x="40" y="1111" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="1133" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2950 / 2960</text>
+<text x="58" y="1152" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Start boiling?</text>
+<line x1="230.0" y1="1161" x2="230.0" y2="1200" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="204.0" y="1171.0" width="52.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="1185.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4</text>
+<rect x="40" y="1201" width="380" height="84" rx="7" fill="#e9f6ec" stroke="#2f7d3e" stroke-width="1.5"/>
+<text x="58" y="1223" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">3000 – 3085</text>
+<text x="58" y="1242" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Boiling with hop additions</text>
+<text x="58" y="1259" font-size="11.5" font-weight="normal" fill="#57606a" text-anchor="start">3000 boiling · 3010 remove the lid · 3070 countdown to the next hops</text>
+<text x="58" y="1276" font-size="11.5" font-weight="normal" fill="#57606a" text-anchor="start">3075 add hops, key 4 confirms (3085)</text>
+<line x1="230.0" y1="1285" x2="230.0" y2="1324" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="171.6" y="1295.0" width="116.8" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="1309.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">boil time over</text>
+<rect x="40" y="1325" width="380" height="50" rx="7" fill="#f1f3f5" stroke="#6e7781" stroke-width="1.5"/>
+<rect x="40" y="1325" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="1347" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">3400 / 3450</text>
+<text x="58" y="1366" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Brewing completed</text>
+<line x1="230.0" y1="1375" x2="230.0" y2="1414" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="171.6" y="1385.0" width="116.8" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="1399.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 1 or key 4</text>
+<rect x="40" y="1415" width="380" height="50" rx="7" fill="#f1f3f5" stroke="#6e7781" stroke-width="1.5"/>
+<rect x="40" y="1415" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="1437" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">3500 / 3510</text>
+<text x="58" y="1456" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Whirlpool, then cooling, then fermenting</text>
+<line x1="230.0" y1="1465" x2="230.0" y2="1504" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="204.0" y="1475.0" width="52.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="1489.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4</text>
+<rect x="40" y="1505" width="380" height="50" rx="7" fill="#f1f3f5" stroke="#6e7781" stroke-width="1.5"/>
+<rect x="40" y="1505" width="6" height="50" rx="3" fill="#1a7f37"/>
+<text x="58" y="1527" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">3600 / 3610</text>
+<text x="58" y="1546" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Cheers!</text>
+<line x1="230.0" y1="1555" x2="230.0" y2="1594" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="204.0" y="1565.0" width="52.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="230.0" y="1579.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4</text>
+<rect x="40" y="1595" width="380" height="67" rx="7" fill="#f1f3f5" stroke="#6e7781" stroke-width="1.5"/>
+<text x="58" y="1617" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">3999</text>
+<text x="58" y="1636" font-size="13" font-weight="normal" fill="#24292f" text-anchor="start">Program reset</text>
+<text x="58" y="1653" font-size="11.5" font-weight="normal" fill="#57606a" text-anchor="start">heater and pump are switched off</text>
+<rect x="540" y="261" width="380" height="56" rx="7" fill="#fff" stroke="#1f6feb" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="554" y="283" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2100 – 2111</text>
+<text x="554" y="302" font-size="12.5" font-weight="normal" fill="#24292f" text-anchor="start">Choose a delayed start (keys 2 and 3: 30 min)</text>
+<rect x="540" y="351" width="380" height="50" rx="7" fill="#fff" stroke="#1f6feb" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="554" y="371" font-size="14" font-weight="bold" fill="#24292f" text-anchor="start">2120</text>
+<text x="554" y="390" font-size="12.5" font-weight="normal" fill="#24292f" text-anchor="start">Countdown to the delayed start</text>
+<path d="M420 292 H540" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="436.0" y="282" width="88.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="480.0" y="296.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 2 or 3</text>
+<path d="M730.0 317 V350" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="704.0" y="324.0" width="52.0" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="730.0" y="338.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">key 4</text>
+<path d="M540 376 H420" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="421.6" y="366" width="116.8" height="20" rx="10" fill="#fff" stroke="#8c959f"/><text x="480.0" y="380.5" font-size="12" font-weight="normal" fill="#24292f" text-anchor="middle">countdown ends</text>
+<path d="M420 877 H446 V840 H421" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="454" y="861.5" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">next rest</text>
+<path d="M420 1271 H446 V1217 H421" stroke="#57606a" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="454" y="1247.0" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">next hop addition</text>
+<rect x="540" y="544" width="380" height="128" rx="7" fill="#fff8f6" stroke="#cf222e" stroke-width="1.5"/>
+<text x="554" y="566" font-size="14" font-weight="bold" fill="#cf222e" text-anchor="start">Abort in any state</text>
+<text x="554" y="586" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">Key 1 opens the notice window</text>
+<text x="554" y="601" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">&quot;Automatic stopped&quot;; the program waits.</text>
+<text x="554" y="616" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">Key 1 again aborts: the state code</text>
+<text x="554" y="631" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">becomes the target of key 1, normally</text>
+<text x="554" y="646" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">3999 (reset program), or 2015 (recipe choice).</text>
+<text x="554" y="661" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">Key 4 continues the program.</text>
+</svg>

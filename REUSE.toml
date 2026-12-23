@@ -1,0 +1,22 @@
+version = 1
+
+[[annotations]]
+path = [
+  "README.md", "LICENSE", "go.mod", ".editorconfig", ".gitignore",
+  "web/index.html", "web/icon.svg", "web/manifest.webmanifest", "web/locales/*.json", "docs/screenshot.png",
+  "docs/*.md", "docs/*.svg",
+  "cmd/brauctrl/brauctrl.ico", "cmd/brauctrl/rsrc_windows_amd64.syso",
+]
+SPDX-FileCopyrightText = "2026 Thomas Ascher <thomas.ascher@gmx.at>"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "web/fonts/RobotoSlab-Regular.woff2"
+SPDX-FileCopyrightText = "2018 The Roboto Slab Project Authors (https://github.com/googlefonts/robotoslab)"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Test samples: written for the tests (ISO-8859-1 bytes, so no comment header can be added)
+[[annotations]]
+path = "internal/beerxml/testdata/*.beerxml"
+SPDX-FileCopyrightText = "2026 Thomas Ascher <thomas.ascher@gmx.at>"
+SPDX-License-Identifier = "MIT"

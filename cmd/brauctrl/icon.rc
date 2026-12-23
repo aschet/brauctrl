@@ -1,0 +1,8 @@
+// SPDX-FileCopyrightText: 2026 Thomas Ascher <thomas.ascher@gmx.at>
+//
+// SPDX-License-Identifier: MIT
+
+// Icon of the Windows program (brauctrl.ico: web/icon.svg in the usual sizes). go build links the compiled resource
+// rsrc_windows_amd64.syso by itself; after a change of the icon it is made again in this folder with
+//   llvm-windres --target=pe-x86-64 -i icon.rc -o rsrc_windows_amd64.syso
+1 ICON "brauctrl.ico"

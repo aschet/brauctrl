@@ -1,0 +1,88 @@
+// SPDX-FileCopyrightText: 2026 Thomas Ascher <thomas.ascher@gmx.at>
+//
+// SPDX-License-Identifier: MIT
+
+package protocol
+
+import (
+	"brauctrl/internal/i18n"
+)
+
+// StateInfo is the meaning of a state code of the device.
+type StateInfo struct {
+	Text   i18n.Msg
+	Alarm  string // kind of alarm when the device beeps in this state
+	Prompt bool   // the device waits for an input
+	Timed  bool   // the step has a known duration
+	Guess  bool   // the text is not one of the device's screen
+}
+
+// LookupState returns the meaning of a state code (nil: not reported).
+func LookupState(code *int) StateInfo {
+	if code == nil {
+		return StateInfo{Text: i18n.M("unknown")}
+	}
+	c := *code
+	if s, ok := states[c]; ok {
+		return StateInfo{Text: i18n.M(s.Text), Alarm: s.Alarm, Prompt: s.Prompt, Timed: s.Timed, Guess: s.Guess}
+	}
+	switch {
+	case c >= 8000:
+		return StateInfo{Text: i18n.M("Settings")}
+	case c >= 4000 && c < 5000:
+		return StateInfo{Text: i18n.M("Manual mode")}
+	case c >= 3000 && c < 4000:
+		return StateInfo{Text: i18n.M("Boiling (state {code})", i18n.P{"code": c})}
+	case c >= 2300 && c < 3000:
+		return StateInfo{Text: i18n.M("Mashing (state {code})", i18n.P{"code": c})}
+	}
+	return StateInfo{Text: i18n.M("State {code}", i18n.P{"code": c})}
+}
+
+// IsProgramRunning reports whether the automatic program is running.
+func IsProgramRunning(code *int) bool { return code != nil && *code >= 2300 && *code < 4000 }
+
+// IsManual reports whether the device is in manual mode.
+func IsManual(code *int) bool { return code != nil && *code >= 4000 && *code < 5000 }
+
+// IsMainMenu reports whether the device shows its main menu.
+func IsMainMenu(st *Status) bool {
+	return st != nil && st.Code != nil && *st.Code == 101 && st.Buttons == "EMSR"
+}
+
+var alarmText = map[string]struct{ title, message string }{
+	"mash_in":  {i18n.N("Mash-in temperature reached"), i18n.N("Malt can be added now.")},
+	"rest_end": {i18n.N("Rest finished"), i18n.N("Please confirm on the Braumeister (remove the malt pipe).")},
+	"lid":      {i18n.N("Remove the lid"), i18n.N("The wort is about to boil – take the lid off.")},
+	"hop":      {i18n.N("Add hops"), i18n.N("A hop addition is due now.")},
+	"finished": {i18n.N("Brew finished"), i18n.N("The brew is done.")},
+	"generic":  {i18n.N("Braumeister is waiting"), i18n.N("The Braumeister is waiting for a confirmation.")},
+}
+
+// Alarm is what the device waits for while it beeps or warns.
+type Alarm struct {
+	Type    string   `json:"type"`
+	Title   i18n.Msg `json:"title"`
+	Message i18n.Msg `json:"message"`
+	Code    *int     `json:"-"`
+}
+
+// ActiveAlarm returns the alarm of a status, or nil.
+func ActiveAlarm(st *Status) *Alarm {
+	if st == nil {
+		return nil
+	}
+	typ := ""
+	if st.LidAlarm {
+		typ = "lid"
+	} else if st.Beep {
+		if typ = LookupState(st.Code).Alarm; typ == "" {
+			typ = "generic"
+		}
+	}
+	if typ == "" {
+		return nil
+	}
+	a := alarmText[typ]
+	return &Alarm{Type: typ, Title: i18n.M(a.title), Message: i18n.M(a.message), Code: st.Code}
+}

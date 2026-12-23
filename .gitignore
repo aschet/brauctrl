@@ -1,0 +1,5 @@
+bin/
+coverage.out
+*.log
+node_modules/
+data/

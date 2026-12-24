@@ -35,6 +35,8 @@ For Raspberry Pi OS, Debian or Ubuntu, run in the project folder:
 
     sudo ./deploy/install.sh
 
+The script builds brauctrl with Go 1.25 or later. Without it, it installs bin/brauctrl, [built](#build) on another computer. To update, get the new sources and run it again.
+
 ### Linux Manual Start
 
 After [building](#build), an unprivileged user needs a one-time permission for ports 80 and 53:

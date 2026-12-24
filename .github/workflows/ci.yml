@@ -90,3 +90,28 @@ jobs:
           GOARCH: arm
           GOARM: "7"
         run: go test -exec qemu-arm -count=1 ./...
+
+  install:
+    name: Install as a service (64-bit ARM)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: Build as on another computer
+        run: CGO_ENABLED=0 go build -trimpath -o bin/brauctrl ./cmd/brauctrl
+      - name: Install
+        run: sudo ./deploy/install.sh
+      - name: Check the running service
+        run: sleep 2 && bash scripts/check-service.sh "$(hostname -I | awk '{print $1}')"
+      - name: Update
+        run: |
+          before=$(systemctl show -p MainPID --value brauctrl)
+          sudo ./deploy/install.sh
+          sleep 2
+          systemctl is-active brauctrl
+          test "$(systemctl show -p MainPID --value brauctrl)" != "$before"
+      - name: Service log
+        if: always()
+        run: sudo journalctl -u brauctrl --no-pager

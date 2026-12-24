@@ -803,7 +803,9 @@ function confirmUpload(picked) {
 
 // ------------------------------------------------------------------------------------ page: settings
 
+const deviceKey = () => Object.keys(S.devs).sort().join();
 function renderSettings() {
+  S.settingsKey = deviceKey();
   const check = (label, get, set, disabled = false) => h('label', { class: 'check' }, label, h('input', { type: 'checkbox', checked: get(), disabled, onchange: (e) => set(e.target.checked) }));
   const notify = 'Notification' in window && window.isSecureContext;
   const alarm = h('section', { class: 'panel' }, h('h2', {}, t('Alarm')),
@@ -913,6 +915,8 @@ function goTo(id) {
 
 function updateAll() {
   updateHeader();
+  // a Braumeister that appears is listed at once; not drawn again otherwise, that would clear a name being typed
+  if (S.tab === 'settings' && deviceKey() !== S.settingsKey) renderSettings();
   if (S.tab !== 'live') return;
   renderLive();
   if (S.dev && S.histDev !== S.dev.id) loadHistory();

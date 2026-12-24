@@ -27,7 +27,7 @@ No safety or security functions. brauctrl is not a safety device. It does not wa
 
 ## Installation
 
-Run brauctrl on a computer that is switched on whenever the Braumeister is in use. These ports must be reachable in the home network: 80 (TCP), 8080 (TCP) and, for the built-in DNS server, 53 (UDP).
+Run brauctrl on a computer that is switched on whenever the Braumeister is in use. Give it a fixed address, as the Braumeister or the router stores it. These ports must be reachable in the home network: 80 (TCP), 8080 (TCP) and, for the built-in DNS server, 53 (UDP).
 
 ### Linux Service
 
@@ -36,6 +36,8 @@ For Raspberry Pi OS, Debian or Ubuntu, run in the project folder:
     sudo ./deploy/install.sh
 
 The script builds brauctrl with Go 1.25 or later. Without it, it installs bin/brauctrl, [built](#build) on another computer. To update, get the new sources and run it again.
+
+On Proxmox, a Debian container works. It has no sudo, so run ./deploy/install.sh as root. If the Proxmox firewall is on, open the ports named above.
 
 ### Linux Manual Start
 
@@ -61,7 +63,7 @@ Start it in PowerShell and allow access for private networks when the Windows Fi
 
 1. Open http://localhost:8080.
 2. Connect the Braumeister to brauctrl with one of two methods. The Settings page lists the values to enter.
-   - Built-in DNS server: configure the network manually on the Braumeister. It starts by itself if port 53 is free.
+   - Built-in DNS server: configure the network manually on the Braumeister. It starts by itself if port 53 is free. In a Docker container it needs the network of the host (--network host), otherwise it answers with the address of the container.
    - Router: add local DNS records for the manufacturer's host names.
 
 Data is stored in three files:
@@ -103,7 +105,7 @@ If you changed the web port, add -WebPort or --web-port and the port.
 - HTTP fails: check that TCP port 80 is open and no other web server uses it.
 - Web interface fails: check the port and the firewall.
 - On Windows, set the network to Private and remove firewall rules that block brauctrl.
-- All checks pass, but the Braumeister stays offline: enter the values from the Settings page on the Braumeister. For a new one, also choose Connect in its WiFi menu.
+- All checks pass, but the Braumeister stays offline: enter the values from the Settings page on the Braumeister and choose Connect.
 - For more detail, start brauctrl with -debug and read data/debug.log.
 
 ## Build

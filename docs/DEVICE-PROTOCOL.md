@@ -326,7 +326,7 @@ In steady state the sequence is therefore: rz (c = 10), nine bm_stat (c = 9…1)
 
 In normal operation the Braumeister sends bm_stat and rz messages only if a persistent send flag is set. Only a successful registration sets the flag. A Braumeister previously registered with the manufacturer's server keeps it; on a never registered Braumeister it is cleared. Without the flag the Braumeister sends only in the registration menu (state codes 8901 and 8910).
 
-Registration sequence (menu entry "Connect" on the Braumeister):
+Registration sequence (entry "Register" in the WiFi menu of the Braumeister, shown while it is connected):
 
 | Step | State code | Braumeister sends | Reply must contain | Result |
 |---|---|---|---|---|

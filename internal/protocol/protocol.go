@@ -493,7 +493,7 @@ func CmdDeleteAllRecipes() string { return "$d=A" }
 func CmdWriteRecipe(line string) string { return "$rz=" + line }
 
 // Registration states of the device menu (docs/DEVICE-PROTOCOL.md, section 4.3).
-const stateRegistrationConnect = 8901
+const stateRegistration = 8901
 
 // BuildAnswerBody returns the body of the HTTP answer; words are additional keywords for the device
 // (see AnswerWords).
@@ -516,7 +516,7 @@ func AnswerWords(msg *DeviceMessage) []string {
 		return nil
 	}
 	st := ParseStatus(msg.Payload)
-	if st != nil && st.Code != nil && *st.Code == stateRegistrationConnect {
+	if st != nil && st.Code != nil && *st.Code == stateRegistration {
 		return []string{"Code"}
 	}
 	return nil

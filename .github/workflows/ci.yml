@@ -47,19 +47,46 @@ jobs:
           reuse lint
 
   test:
-    name: Test (Go ${{ matrix.go }})
-    runs-on: ubuntu-latest
+    name: Test (${{ matrix.os }}, Go ${{ matrix.go }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         go: [oldstable, stable]
+        include:
+          - os: ubuntu-24.04-arm # 64-bit Raspberry Pi OS
+            go: stable
+          - os: windows-latest
+            go: stable
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go }}
       - name: Test with race detector
+        if: runner.os == 'Linux'
         run: go test -race -count=1 ./...
+      - name: Test
+        if: runner.os != 'Linux' # the race detector needs a C compiler there
+        run: go test -count=1 ./...
       - name: Test the recipe library
-        if: matrix.go == 'stable'
+        if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
         run: node --test tests/web/*.test.js
+
+  test-arm32:
+    name: Test (32-bit ARM)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: Install the emulator
+        run: sudo apt-get update && sudo apt-get install -y qemu-user
+      - name: Test as on 32-bit Raspberry Pi OS
+        env:
+          CGO_ENABLED: "0"
+          GOARCH: arm
+          GOARM: "7"
+        run: go test -exec qemu-arm -count=1 ./...

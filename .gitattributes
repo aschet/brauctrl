@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Thomas Ascher <thomas.ascher@gmx.at>
+#
+# SPDX-License-Identifier: MIT
+
+# The same line endings everywhere: gofmt and the header test expect LF, also on Windows.
+* text=auto eol=lf

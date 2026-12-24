@@ -70,6 +70,20 @@ jobs:
       - name: Test
         if: runner.os != 'Linux' # the race detector needs a C compiler there
         run: go test -count=1 ./...
+      - name: Test the check script
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Stop-Service W3SVC -ErrorAction SilentlyContinue # a web server of the runner on port 80
+          go build -o brauctrl.exe ./cmd/brauctrl
+          $env:BRAUCTRL_DATA_DIR = "$env:RUNNER_TEMP\data"
+          $server = Start-Process .\brauctrl.exe -PassThru -NoNewWindow
+          Start-Sleep -Seconds 3
+          $ip = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress
+          powershell -ExecutionPolicy Bypass -File scripts\check-service.ps1 $ip
+          $result = $LASTEXITCODE
+          Stop-Process $server
+          exit $result
       - name: Test the recipe library
         if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
         run: node --test tests/web/*.test.js

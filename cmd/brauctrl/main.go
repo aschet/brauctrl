@@ -67,19 +67,22 @@ func run(args []string, out io.Writer) error {
 	return runServer(ctx, lg)
 }
 
-// logger prints lines with date, time and level, in the format of the default logger of log/slog.
+// logger prints lines with date, time to the millisecond and level.
 type logger struct {
 	l     *log.Logger
 	debug bool // write the lines at level DEBUG as well
 }
 
-func newLogger(w io.Writer) logger { return logger{l: log.New(w, "", log.LstdFlags)} }
+// timeLayout is written by the logger itself: the log package knows seconds and microseconds only.
+const timeLayout = "2006/01/02 15:04:05.000"
+
+func newLogger(w io.Writer) logger { return logger{l: log.New(w, "", 0)} }
 
 // plain replaces the typographic characters of the messages, which belong to the web interface, not to a log.
 var plain = strings.NewReplacer("“", `"`, "”", `"`, "–", "-", "…", "...")
 
 func (l logger) line(level, format string, a ...any) {
-	l.l.Println(level, plain.Replace(fmt.Sprintf(format, a...)))
+	l.l.Println(time.Now().Format(timeLayout), level, plain.Replace(fmt.Sprintf(format, a...)))
 }
 
 func (l logger) Printf(format string, a ...any) { l.line("INFO", format, a...) }
@@ -143,7 +146,7 @@ func runServer(ctx context.Context, lg logger) error {
 	handler := web.New(web.Options{Engine: eng, Settings: settings.New(cfg.DataDir), Library: lib, Assets: brauctrl.Web, Version: version, DNS: cfg.DNS.Enabled})
 	defer handler.Close()
 
-	devLn, err := listen("Braumeister server", cfg.Device.Host, cfg.Device.Port,
+	devLn, err := listen("HTTP", cfg.Device.Host, cfg.Device.Port,
 		"The Braumeister always connects to port 80. See the README (setcap or port redirect).")
 	if err != nil {
 		return err
@@ -156,7 +159,7 @@ func runServer(ctx context.Context, lg logger) error {
 	go devSrv.Serve(devLn)
 	defer devSrv.Close()
 	webSrv := serveWeb(handler, webLn, cfg, lg)
-	lg.Printf("Braumeister server: port %d (POST /braumeister/connect)", cfg.Device.Port)
+	lg.Printf("HTTP: port %d (POST /braumeister/connect)", cfg.Device.Port)
 
 	if cfg.DNS.Enabled {
 		if d := startDNS(lg); d != nil {

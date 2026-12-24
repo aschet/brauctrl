@@ -98,8 +98,9 @@ Run the check script on another computer in the same network. Replace SERVER_IP 
 
 If you changed the web port, add -WebPort or --web-port and the port.
 
-- DNS fails: check that UDP port 53 is open and no other program uses it.
-- Device service fails: check that TCP port 80 is open and no other web server uses it.
+- DNS without an answer: check that UDP port 53 is open and no other program uses it.
+- DNS answers with another address: another DNS server uses port 53, or brauctrl runs in a container or behind a VPN.
+- HTTP fails: check that TCP port 80 is open and no other web server uses it.
 - Web interface fails: check the port and the firewall.
 - On Windows, set the network to Private and remove firewall rules that block brauctrl.
 - All checks pass, but the Braumeister stays offline: enter the values from the Settings page on the Braumeister. For a new one, also choose Connect in its WiFi menu.

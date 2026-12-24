@@ -4,7 +4,7 @@
 
 <#
 .SYNOPSIS
-Checks over the network whether DNS, device service and web interface of brauctrl answer.
+Checks over the network whether DNS, HTTP and web interface of brauctrl answer.
 .EXAMPLE
 .\check-service.ps1 192.168.0.10 -WebPort 8081
 #>
@@ -26,8 +26,11 @@ function Test-Http([string]$Url) {
     try { $request.GetResponse().Close(); $true } catch { $false }
 }
 
-$answer = Resolve-DnsName api2.myspeidel.com -Type A -Server $Ip -DnsOnly -NoHostsFile -QuickTimeout -ErrorAction SilentlyContinue
-Show-Result ($answer.IPAddress -contains $Ip) 'DNS (UDP port 53)'
-Show-Result (Test-Http "http://$Ip/version.txt") 'Device service (TCP port 80)'
+$answer = @(Resolve-DnsName api2.myspeidel.com -Type A -Server $Ip -DnsOnly -NoHostsFile -QuickTimeout -ErrorAction SilentlyContinue |
+    Where-Object { $_.IPAddress } | ForEach-Object { $_.IPAddress })
+if ($answer -contains $Ip) { Show-Result $true 'DNS (UDP port 53)' }
+elseif ($answer) { Show-Result $false "DNS (UDP port 53): answers $($answer -join ' ') instead of $Ip" }
+else { Show-Result $false 'DNS (UDP port 53): no answer' }
+Show-Result (Test-Http "http://$Ip/version.txt") 'HTTP (TCP port 80)'
 Show-Result (Test-Http "http://${Ip}:$WebPort/") "Web interface (TCP port $WebPort)"
 exit $script:failed

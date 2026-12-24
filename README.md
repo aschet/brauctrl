@@ -35,9 +35,13 @@ For Raspberry Pi OS, Debian or Ubuntu, run in the project folder:
 
     sudo ./deploy/install.sh
 
-The script builds brauctrl with Go 1.25 or later. Without it, it installs bin/brauctrl, [built](#build) on another computer. To update, get the new sources and run it again.
+Where sudo does not exist, as in many containers, run the script as root without it.
 
-On Proxmox, a Debian container works. It has no sudo, so run ./deploy/install.sh as root. If the Proxmox firewall is on, open the ports named above.
+The script needs Go 1.25 or later to build brauctrl. On a computer without it, build the program on another computer, copy it to bin/brauctrl in the project folder and then run the script. For a 64-bit Raspberry Pi:
+
+    GOOS=linux GOARCH=arm64 go build -o bin/brauctrl ./cmd/brauctrl
+
+To update, get the new sources and run the script again; a copied bin/brauctrl has to be built anew first. Settings and recipes are kept.
 
 ### Linux Manual Start
 

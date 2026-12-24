@@ -24,6 +24,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -162,11 +163,14 @@ func runServer(ctx context.Context, lg logger) error {
 	lg.Printf("HTTP: port %d (POST /braumeister/connect)", cfg.Device.Port)
 
 	if cfg.DNS.Enabled {
-		if d := startDNS(lg); d != nil {
-			defer d.Close()
-		} else {
-			handler.DNSFailed()
+		changes, err := config.Changes(ctx)
+		if err != nil {
+			lg.Warnf("DNS: changes of the network are not reported: %v", err)
 		}
+		start := func(t dnsTarget) func() { return startDNS(lg, t) }
+		var dns sync.WaitGroup
+		defer dns.Wait()
+		dns.Go(func() { serveDNS(ctx, lg, changes, findDNSTarget, start, handler.DNSFailed) })
 	}
 	tick := time.NewTicker(5 * time.Second)
 	defer tick.Stop()
@@ -251,25 +255,62 @@ func serveWeb(h *web.Server, ln net.Listener, cfg *config.Config, lg logger) *ht
 
 const dnsPort = 53
 
-func startDNS(lg logger) *dnssrv.Server {
+// dnsTarget is the address the DNS server answers on and names, and the name server it forwards to.
+type dnsTarget struct{ address, upstream string }
+
+// findDNSTarget reads the current target from the system; the address is empty while there is no network.
+func findDNSTarget() dnsTarget {
 	lan := config.LanAddresses()
 	own := config.ServerAddress(lan)
 	if own.Address == "" {
-		lg.Warnf("DNS: no LAN address found.")
-		return nil
-	}
-	overrides := map[string]string{}
-	for _, h := range config.SpeidelHosts {
-		overrides[h] = own.Address
+		return dnsTarget{}
 	}
 	ips := make([]string, len(lan))
 	for i, l := range lan {
 		ips[i] = l.Address
 	}
-	upstream := dnssrv.ReadUpstream(ips, config.Gateway(own.Name))
-	d := &dnssrv.Server{Overrides: overrides, Upstream: upstream, Log: lg.Println}
+	return dnsTarget{own.Address, dnssrv.ReadUpstream(ips, config.Gateway(own.Name))}
+}
+
+// serveDNS runs the DNS server until ctx ends. It follows the network: every change the system reports can start it,
+// if there was no address yet, or move it to the new one.
+func serveDNS(ctx context.Context, lg logger, changes <-chan struct{}, look func() dnsTarget,
+	start func(dnsTarget) (stop func()), failed func(bool)) {
+	var stop func()
+	var serving dnsTarget
+	for first := true; ; first = false {
+		switch t := look(); {
+		case t.address == "":
+			if first {
+				lg.Warnf("DNS: no network address yet, the server starts when there is one.")
+			}
+		case stop == nil || t != serving:
+			if stop != nil {
+				stop()
+			}
+			serving, stop = t, start(t)
+			failed(stop == nil)
+		}
+		select {
+		case <-ctx.Done():
+			if stop != nil {
+				stop()
+			}
+			return
+		case <-changes:
+		}
+	}
+}
+
+// startDNS starts the DNS server and returns how to stop it, or nil if it cannot be started.
+func startDNS(lg logger, t dnsTarget) func() {
+	overrides := map[string]string{}
+	for _, h := range config.SpeidelHosts {
+		overrides[h] = t.address
+	}
+	d := &dnssrv.Server{Overrides: overrides, Upstream: t.upstream, Log: lg.Println}
 	// only on the network address: a resolver of the system may already listen on port 53 of the loopback addresses
-	if err := d.Listen(own.Address, dnsPort); err != nil {
+	if err := d.Listen(t.address, dnsPort); err != nil {
 		why := err.Error()
 		if denied(err) {
 			why = fmt.Sprintf("No permission for port %d.", dnsPort)
@@ -278,6 +319,6 @@ func startDNS(lg logger) *dnssrv.Server {
 		return nil
 	}
 	lg.Printf("DNS server: port %d, %s resolve to %s, everything else forwarded to %s",
-		dnsPort, strings.Join(config.SpeidelHosts[:2], " & "), own.Address, upstream)
-	return d
+		dnsPort, strings.Join(config.SpeidelHosts[:2], " & "), t.address, t.upstream)
+	return d.Close
 }

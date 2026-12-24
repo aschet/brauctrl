@@ -281,7 +281,7 @@ func TestSetupNamesTheRouterWhenDNSFailed(t *testing.T) {
 	if _, d, _ := w.do("GET", "/api/setup", ""); d["dns"] != true || d["dnsFailed"] != false {
 		t.Errorf("running: %v %v", d["dns"], d["dnsFailed"])
 	}
-	w.web.DNSFailed()
+	w.web.DNSFailed(true)
 	if _, d, _ := w.do("GET", "/api/setup", ""); d["dns"] != false || d["dnsFailed"] != true {
 		t.Errorf("failed: %v %v", d["dns"], d["dnsFailed"])
 	}

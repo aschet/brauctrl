@@ -88,8 +88,8 @@ func (s *Server) Close() {
 	})
 }
 
-// DNSFailed records that the DNS server could not be started: the setup information then names the router instead.
-func (s *Server) DNSFailed() { s.dnsFailed.Store(true) }
+// DNSFailed records whether the DNS server could not be started: the setup information then names the router instead.
+func (s *Server) DNSFailed(failed bool) { s.dnsFailed.Store(failed) }
 
 // ServeHTTP guards the data against foreign web pages and passes the request on.
 func (s *Server) ServeHTTP(rw http.ResponseWriter, r *http.Request) {

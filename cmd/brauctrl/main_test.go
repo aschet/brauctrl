@@ -89,3 +89,36 @@ func TestVersionAndUnknownCommand(t *testing.T) {
 		t.Fatal("unknown command must fail")
 	}
 }
+
+func TestDNSServerFollowsTheNetwork(t *testing.T) {
+	var out bytes.Buffer
+	seen := []dnsTarget{
+		{}, // the program starts before the network
+		{"192.0.2.10", "192.0.2.1"},
+		{"192.0.2.10", "192.0.2.1"}, // a change that does not concern the server
+		{},                          // cable unplugged: the server stays
+		{"192.0.2.20", "192.0.2.1"},
+	}
+	changes := make(chan struct{}, len(seen))
+	ctx, cancel := context.WithCancel(t.Context())
+	var did []string
+	look := func() dnsTarget {
+		next := seen[0]
+		if seen = seen[1:]; len(seen) > 0 {
+			changes <- struct{}{}
+		} else {
+			defer cancel()
+		}
+		return next
+	}
+	start := func(target dnsTarget) func() {
+		did = append(did, "start "+target.address)
+		return func() { did = append(did, "stop "+target.address) }
+	}
+	// the last look cancels: the loop then stops the server and returns
+	serveDNS(ctx, newLogger(&out), changes, look, start, func(bool) {})
+	want := "start 192.0.2.10, stop 192.0.2.10, start 192.0.2.20, stop 192.0.2.20"
+	if got := strings.Join(did, ", "); got != want || strings.Count(out.String(), "no network address yet") != 1 {
+		t.Fatalf("did %q, log %q", got, out.String())
+	}
+}

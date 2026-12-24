@@ -4,8 +4,7 @@
 
 [Unit]
 Description=brauctrl – local server for the Braumeister WiFi module
-After=network-online.target
-Wants=network-online.target
+After=network.target
 
 [Service]
 Type=simple

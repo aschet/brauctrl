@@ -85,6 +85,24 @@ Nothing has to be set. These environment variables change the defaults. For the 
 | BRAUCTRL_DATA_DIR | data | Data directory |
 | BRAUCTRL_DNS | on | 0 switches the built-in DNS server off |
 
+## Troubleshooting
+
+Run the check script on another computer in the same network. Replace SERVER_IP with the address of the computer running brauctrl:
+
+    # Windows
+    powershell -ExecutionPolicy Bypass -File scripts\check-service.ps1 SERVER_IP
+    # Linux, needs curl and dig
+    bash scripts/check-service.sh SERVER_IP
+
+If you changed the web port, add -WebPort or --web-port and the port.
+
+- DNS fails: check that UDP port 53 is open and no other program uses it.
+- Device service fails: check that TCP port 80 is open and no other web server uses it.
+- Web interface fails: check the port and the firewall.
+- On Windows, set the network to Private and remove firewall rules that block brauctrl.
+- All checks pass, but the Braumeister stays offline: enter the values from the Settings page on the Braumeister. For a new one, also choose Connect in its WiFi menu.
+- For more detail, start brauctrl with -debug and read data/debug.log.
+
 ## Build
 
 Go 1.25 or later, no third-party libraries.

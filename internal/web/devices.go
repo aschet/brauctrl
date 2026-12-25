@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"brauctrl/internal/config"
+	"brauctrl/internal/i18n"
 )
 
 func (s *Server) state(*http.Request) (any, error) {
@@ -57,6 +58,10 @@ func (s *Server) setSettings(r *http.Request) (any, error) {
 	}
 	if err := readJSON(r, &in); err != nil {
 		return nil, err
+	}
+	// a body without the names would remove all of them
+	if in.DeviceNames == nil {
+		return nil, &httpError{http.StatusBadRequest, i18n.M("The body needs an object “deviceNames”.")}
 	}
 	names, err := s.Settings.SetDeviceNames(in.DeviceNames)
 	if err != nil {

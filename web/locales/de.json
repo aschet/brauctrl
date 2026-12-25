@@ -140,6 +140,7 @@
   "Boil started": "Kochen gestartet",
   "Rest at {temp}": "Rast {temp}",
   "The body needs a list “recipes”.": "Der Body braucht eine Liste „recipes“.",
+  "The body needs an object “deviceNames”.": "Der Body braucht ein Objekt „deviceNames“.",
   "Boil temperature: whole number 70–105 °C (usually 100–103)": "Kochtemperatur: ganze Zahl 70–105 °C (üblich 100–103)",
   "Boil time: whole number 1–180 min": "Kochzeit: ganze Zahl 1–180 min",
   "Boiling (state {code})": "Kochen (Zustand {code})",

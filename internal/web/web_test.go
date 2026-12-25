@@ -260,6 +260,19 @@ func TestDeviceNamesAreSaved(t *testing.T) {
 	}
 }
 
+func TestSettingsWithoutNamesAreRefused(t *testing.T) {
+	w := newWebEnv(t)
+	w.do("PUT", "/api/settings", `{"deviceNames":{"A":"Keller"}}`)
+	for _, body := range []string{"", `{}`, `{"deviceNames":null}`} {
+		if code, _, _ := w.do("PUT", "/api/settings", body); code != 400 {
+			t.Errorf("body %q: status %d", body, code)
+		}
+	}
+	if _, st, _ := w.do("GET", "/api/state", ""); st["deviceNames"].(map[string]any)["A"] != "Keller" {
+		t.Errorf("state: %v", st["deviceNames"])
+	}
+}
+
 func TestTheEventListCanBeEmptied(t *testing.T) {
 	w := newWebEnv(t)
 	w.WaitRecipes()

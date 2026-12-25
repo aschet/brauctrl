@@ -5,7 +5,7 @@
 // Recipe library of the web interface: the functions that change a list of recipes. The list itself is stored by brauctrl (GET and PUT /ui/library, see app.js). The functions here do
 // not touch the DOM.
 
-// limits of the device (see RecipeInput in the OpenAPI description); a test compares them with the server
+// limits of the device (see RecipeInput in docs/openapi.yaml)
 export const MAX_RESTS = 5;
 export const MAX_HOPS = 6;
 

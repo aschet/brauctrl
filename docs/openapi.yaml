@@ -1,0 +1,917 @@
+# SPDX-FileCopyrightText: 2026 Thomas Ascher <thomas.ascher@gmx.at>
+#
+# SPDX-License-Identifier: MIT
+
+openapi: 3.1.0
+
+info:
+  title: brauctrl HTTP API
+  version: 1.0.0
+  license:
+    name: MIT
+    identifier: MIT
+  description: |
+    HTTP interface of the brauctrl service. The web page of brauctrl uses it, and other clients in the home network
+    can use it as well. The protocol between the Braumeister and brauctrl is separate and not part of this
+    description.
+
+    The interface provides monitoring data and writes the recipe list of the Braumeister. It does not include
+    operations that start, stop or control a brewing program.
+
+    ## Access
+
+    - The API does not require authentication.
+    - Below /api and /ui, the Host header must name the computer by an IP address, by a name without dots or by a
+      name in a local zone (.local, .lan, .home, .home.arpa, .internal, .fritz.box). Other names are answered with
+      status 421.
+    - A request with a method other than GET or HEAD that carries an Origin header is accepted only if the origin
+      matches the Host header (otherwise status 403). Clients outside of a browser normally send no Origin header.
+    - No CORS headers are sent. A web page from another origin cannot read the responses in a browser.
+
+    ## Conventions
+
+    - Responses are JSON, except for the event stream. Request bodies are limited to 4 MiB.
+    - Temperatures are in degrees Celsius, regardless of the unit shown on the Braumeister.
+    - Times are Unix times in milliseconds.
+    - The ID of a Braumeister is the field devices[].id of GET /api/state. Its path and query parameters are named
+      id and device.
+    - Unknown paths and unsupported methods below /api are answered with status 404. Unsupported methods below /ui
+      are answered with status 405 and a text/plain body. An internal error is answered with status 500 and an Error
+      object.
+
+    ## Texts
+
+    Texts for the user are Message objects with an English template and parameters. To render a Message, replace
+    each placeholder {name} in text with params.name. A parameter is a string, a number, a Message or a list of
+    Messages; render nested Messages in the same way. Join the rendered entries of a list as follows: append one
+    space if the preceding text ends with a period, otherwise append "; ".
+
+        {"text": "Recipe {n}: {name}", "params": {"n": 1, "name": "Helles"}}   ->   Recipe 1: Helles
+
+    ## Availability of Data
+
+    A Braumeister appears in the API after its first message to brauctrl. The interval between its messages is
+    variable, usually a few seconds; a polling interval of a few seconds is therefore sufficient.
+
+    The Braumeister sends its recipe list after every command and then about every tenth message. Until a list has
+    been received, the field recipes is null. A change made on the Braumeister is visible with the next list.
+
+    Loss of connection is indicated in three stages, measured from lastSeen: after 15 seconds readiness contains the
+    reason offline, after 2 minutes online is false in GET /api/state, and after 3 minutes the event offline is
+    created and a status event is sent on the stream. No status event is sent before that, so a client of the stream
+    that needs earlier detection evaluates lastSeen.
+
+    ## Read the State
+
+    Poll GET /api/state, or keep GET /api/stream open. To evaluate the progress of a program, use the fields state,
+    running, remainingSec, restNumber, restIndex, hop and alarm of Device. The object status contains the values of
+    the status message as received.
+
+    ## Transfer Recipes
+
+    A transfer replaces the complete recipe list of the Braumeister. To keep existing recipes, include them in the
+    request: the entries of devices[].recipes.slots are valid RecipeInput objects, and their order determines the
+    slots.
+
+    A failed or interrupted transfer can leave an empty or partial list on the Braumeister, and recipes.slots then
+    reports that list. Save recipes.slots before the transfer and build a repeated request from the saved list, not
+    from the current one. The transfer has no revision check: a change made on the Braumeister or by another client
+    after the list was read is overwritten.
+
+    1. GET /api/state. The transfer is possible if readiness.ready is true; readiness.reasons states why it is not.
+       Save recipes.slots and note the highest event id.
+    2. Optionally check each recipe with POST /api/recipes/validate. BeerXML documents are converted with
+       POST /api/recipes/convert.
+    3. PUT /api/devices/{id}/recipes with all recipes. Status 200 means that the transfer has started, not that it
+       has finished.
+    4. Wait for the result. It is an entry of the event list for this Braumeister with a higher id than noted and one
+       of the combinations below. Read it from GET /api/state or from the event events of the stream. The job events
+       of the stream additionally report the progress; they do not name the Braumeister and are not repeated to new
+       connections, so open the stream before the PUT request.
+
+    | Event type     | Severity | Result                                                               |
+    | -------------- | -------- | -------------------------------------------------------------------- |
+    | recipes_synced | info     | Transfer completed (job state done).                                 |
+    | recipes_synced | alarm    | The list reported by the Braumeister differs (job state mismatch).   |
+    | recipes_failed | alarm    | Transfer aborted (job state failed). The list may be incomplete.     |
+
+    A transfer requires at least one message cycle of the Braumeister for each recipe. While it runs, the readiness
+    reason busy is set. A completed transfer is normally confirmed by comparing the reported list with the request.
+    If the Braumeister does not report the list within 20 seconds, the result is completed as well, but only the
+    number of recipes has been confirmed. To verify the content, compare recipes.slots with the request after the
+    next list has been received.
+
+    A result can be missing, for example after a restart of brauctrl or after the events have been cleared. Wait at
+    least 5 minutes, then treat the outcome as unknown and compare recipes.slots with the request.
+
+    ## Edit the Library
+
+    Read the library with GET /ui/library, change the list and write it with PUT /ui/library, including the revision
+    that was read. On status 409, apply the change to the library contained in the response and repeat the request.
+    The library is stored by brauctrl; writing it does not transfer anything to the Braumeister.
+
+servers:
+  - url: http://{host}:{port}
+    variables:
+      host:
+        default: localhost
+        description: Computer that runs brauctrl.
+      port:
+        default: "8080"
+        description: Web port of brauctrl (environment variable BRAUCTRL_PORT).
+
+security: []
+
+tags:
+  - name: Monitoring
+    description: State, events and temperature history of the Braumeister.
+  - name: Recipes
+    description: Recipe validation, BeerXML conversion and transfer to the Braumeister.
+  - name: Library
+    description: Recipe library stored by brauctrl.
+  - name: Settings
+    description: Braumeister names, network setup information and version.
+
+paths:
+  /api/state:
+    get:
+      tags: [Monitoring]
+      operationId: getState
+      summary: Get the Current State
+      description: Returns every Braumeister that has sent a message, the event list and the names given by the user.
+      responses:
+        "200":
+          description: Braumeister in the order of their first message; events oldest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [devices, events, deviceNames]
+                properties:
+                  devices:
+                    type: array
+                    items: { $ref: "#/components/schemas/Device" }
+                  events:
+                    type: array
+                    maxItems: 100
+                    items: { $ref: "#/components/schemas/Event" }
+                  deviceNames: { $ref: "#/components/schemas/DeviceNames" }
+              example:
+                devices:
+                  - id: 0004A30B00112233
+                    online: true
+                    lastSeen: 1798232728693
+                    status:
+                      { unit: C, code: 3070, targetC: 100, tempC: 100, stepSeconds: 4200, sinceStateSeconds: 600,
+                        recipeCount: 1, recipeSlot: 0, restIndex: 0, hopIndex: 0, minutesToHop: 5, progressRaw: 80,
+                        buttons: EMSR, pump: "on", heater: "on", beep: false, lidAlarm: false, pausedDialog: false,
+                        delayRemaining: 0 }
+                    recipes:
+                      unit: C
+                      slots:
+                        - { slot: 0, name: Helles, mashIn: 57, rests: [{ temp: 63, min: 40 }], boilMin: 70,
+                            boilTemp: 100, hops: [60, 10] }
+                    readiness:
+                      ready: false
+                      reasons: [{ code: program_running, text: { text: A program is running. } }]
+                    state: { text: { text: Wort boiling }, guess: false }
+                    running: true
+                    progressPct: 25
+                    remainingSec: 3600
+                    recipeName: Helles
+                    recipeSlot: 0
+                    restNumber: 1
+                    restIndex: null
+                    hop: { index: 0, minutesToNext: 5 }
+                    alarm: null
+                events:
+                  - { id: 6, t: 1798232727791, deviceId: 0004A30B00112233, type: step, severity: info,
+                      title: { text: Boil started }, message: { text: "{n} min", params: { n: 70 } }, notify: false }
+                deviceNames: { 0004A30B00112233: Cellar }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/stream:
+    get:
+      tags: [Monitoring]
+      operationId: getStream
+      summary: Follow State Changes
+      description: |
+        Server-sent events. The response remains open. It begins with one status event for each Braumeister;
+        earlier entries of the event list are not repeated, read them with GET /api/state. A comment line is sent
+        every 20 seconds. brauctrl closes the connection of a client that does not read fast enough; the client then
+        connects again (the stream announces a retry time of 3 seconds).
+
+        | Event   | Data                                                                                 |
+        | ------- | ------------------------------------------------------------------------------------ |
+        | status  | Device, sent for every status message of the Braumeister and when it goes offline    |
+        | event   | Event, a new entry of the event list                                                 |
+        | job     | Job, progress of a recipe transfer; the data does not name the Braumeister           |
+        | recipes | {}, a recipe list was received; read it with GET /api/state                          |
+        | cleared | {"device": "..."}, events were removed; an empty value stands for all Braumeister    |
+      responses:
+        "200":
+          description: The event stream.
+          content:
+            text/event-stream:
+              schema: { type: string }
+              example: |
+                retry: 3000
+
+                event: job
+                data: {"state":"sending","message":{"text":"Clear the recipe list"}}
+
+                event: job
+                data: {"state":"done","message":{"text":"Done – the recipe list of the Braumeister matches."}}
+
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/history:
+    get:
+      tags: [Monitoring]
+      operationId: getHistory
+      summary: Get the Temperature History
+      description: One point about every 10 seconds while status messages arrive. At most 24 hours are kept.
+      parameters:
+        - name: device
+          in: query
+          required: true
+          description: ID of the Braumeister.
+          schema: { type: string }
+        - name: minutes
+          in: query
+          description: Time span before now in minutes, clamped to the range 5 to 1440.
+          schema: { type: integer, default: 180 }
+      responses:
+        "200":
+          description: Points, oldest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [points]
+                properties:
+                  points:
+                    type: array
+                    items: { $ref: "#/components/schemas/HistoryPoint" }
+              example:
+                points: [{ d: 0004A30B00112233, t: 1798232727791, temp: 100, target: 100, heat: 1 }]
+        "404": { $ref: "#/components/responses/UnknownBraumeister" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/events:
+    delete:
+      tags: [Monitoring]
+      operationId: deleteEvents
+      summary: Clear the Event List
+      parameters:
+        - name: device
+          in: query
+          description: ID of the Braumeister. If omitted, the events of all Braumeister are removed.
+          schema: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/Empty" }
+        "403": { $ref: "#/components/responses/ForeignOrigin" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/recipes/validate:
+    post:
+      tags: [Recipes]
+      operationId: validateRecipe
+      summary: Validate a Recipe
+      description: |
+        Checks one recipe against the limits of the Braumeister. Nothing is stored. A recipe with an empty list of
+        errors can be transferred. Status 200 is also returned for a recipe with errors.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecipeInput" }
+            example:
+              { name: Helles, mashIn: 57, rests: [{ temp: 63, min: 40 }, { temp: 72, min: 20 }], boilMin: 70,
+                boilTemp: 100, hops: [60, 10] }
+      responses:
+        "200":
+          description: Errors prevent a transfer. Warnings report changes made by brauctrl and unusual values.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Validation" }
+              examples:
+                valid:
+                  value: { errors: [], warnings: [] }
+                invalid:
+                  value:
+                    errors:
+                      - { text: "Hop addition {n} ({h} min) is longer than the boil time ({b} min): the Braumeister rejects that", params: { n: 1, h: 75, b: 60 } }
+                    warnings: []
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "403": { $ref: "#/components/responses/ForeignOrigin" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/WrongContentType" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/recipes/convert:
+    post:
+      tags: [Recipes]
+      operationId: convertRecipes
+      summary: Convert a BeerXML Document
+      description: |
+        Converts the recipes of a BeerXML document into recipes for the Braumeister. Nothing is stored. To transfer
+        a converted recipe, send the object recipe of an entry whose list of errors is empty.
+
+        Conversion rules:
+
+        - Each mash step with a duration becomes a rest; steps with a duration of 0 are skipped. More than 5 rests
+          are an error.
+        - Temperatures and times are rounded to integers.
+        - The mash-in temperature is the temperature of the first rest. The boil temperature is set to 100 °C.
+        - Only hop additions with the use Boil or First Wort and a time of at least 1 minute are imported. A first
+          wort addition receives the boil time. Longer times are shortened to the boil time, equal times are merged,
+          and only the 6 longest times are kept.
+        - The field name is returned as written in the document. It is truncated and cleaned during validation and
+          transfer.
+
+        Warnings report adjustments of this kind.
+      requestBody:
+        required: true
+        content:
+          application/xml:
+            schema: { type: string }
+          text/xml:
+            schema: { type: string }
+      responses:
+        "200":
+          description: One entry for each recipe of the document.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [recipes]
+                properties:
+                  recipes:
+                    type: array
+                    items: { $ref: "#/components/schemas/ConvertedRecipe" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "403": { $ref: "#/components/responses/ForeignOrigin" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/WrongContentType" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/devices/{id}/recipes:
+    put:
+      tags: [Recipes]
+      operationId: transferRecipes
+      summary: Replace the Recipes on the Braumeister
+      description: |
+        Deletes the recipe list of the Braumeister and writes the 1 to 10 recipes of the request. Read the section
+        Transfer Recipes before use: a failed transfer can leave the list empty or partial. The Braumeister
+        must be in its main menu with no transfer running (field readiness of Device). The response is returned
+        immediately; the section Transfer Recipes describes how to determine the result.
+
+        Before the transfer, brauctrl stores the previous list in the file settings.json of its data directory
+        (entry replacedRecipes, the last 5 lists). The API does not return these lists.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the Braumeister.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recipes]
+              properties:
+                recipes:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items: { $ref: "#/components/schemas/RecipeInput" }
+            example:
+              recipes:
+                - { name: Helles, mashIn: 57, rests: [{ temp: 63, min: 40 }, { temp: 72, min: 20 }], boilMin: 70,
+                    boilTemp: 100, hops: [60, 10] }
+      responses:
+        "200":
+          description: The transfer has started.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Job" }
+              example: { state: sending, message: { text: Clear the recipe list } }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "403": { $ref: "#/components/responses/ForeignOrigin" }
+        "404": { $ref: "#/components/responses/UnknownBraumeister" }
+        "409":
+          description: |
+            The transfer is not possible at present. Code not_ready: the parameter reasons contains the reasons of
+            the readiness object. Code no_backup: the current recipe list has not been received yet; repeat later.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  text: "{reasons}"
+                  params: { reasons: [{ text: A program is running. }] }
+                code: not_ready
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/WrongContentType" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+        "422":
+          description: |
+            The request is rejected and nothing is changed. Code bad_request: number of recipes outside of 1 to 10.
+            Code invalid_recipe: a recipe violates a limit.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error: { text: "Between 1 and {max} recipes must be transferred.", params: { max: 10 } }
+                code: bad_request
+
+  /ui/library:
+    get:
+      tags: [Library]
+      operationId: getLibrary
+      summary: Get the Library
+      responses:
+        "200":
+          description: The library and its revision number.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Library" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+    put:
+      tags: [Library]
+      operationId: replaceLibrary
+      summary: Replace the Library
+      description: |
+        Stores the complete list of recipes. The request names the revision on which the change is based. If the
+        stored revision differs, nothing is stored; a missing revision counts as 0. The library is limited to 2000
+        recipes and 2 MiB. The values of the recipes are not validated, and the uniqueness of their ids is not
+        checked.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Library" }
+            example:
+              revision: 0
+              recipes:
+                - { id: helles-1, name: Helles, mashIn: 57, rests: [{ temp: 63, min: 40 }], boilMin: 70,
+                    boilTemp: 100, hops: [60, 10] }
+      responses:
+        "200":
+          description: The stored library with the new revision number.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Library" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "403": { $ref: "#/components/responses/ForeignOrigin" }
+        "409":
+          description: The library has been changed since it was read. The response contains the stored library.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/Error" }
+                  - { $ref: "#/components/schemas/Library" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/WrongContentType" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/settings:
+    put:
+      tags: [Settings]
+      operationId: replaceSettings
+      summary: Set the Braumeister Names
+      description: |
+        Replaces all stored names with the names of the request; read the current names from GET /api/state. Names
+        are trimmed and truncated to 30 characters, and empty names are removed. An empty object removes all names;
+        a request without the field deviceNames is answered with status 400 and changes nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [deviceNames]
+              properties:
+                deviceNames: { $ref: "#/components/schemas/DeviceNames" }
+            example:
+              deviceNames: { 0004A30B00112233: Cellar }
+      responses:
+        "200":
+          description: The names as stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deviceNames]
+                properties:
+                  deviceNames: { $ref: "#/components/schemas/DeviceNames" }
+        "400": { $ref: "#/components/responses/InvalidRequest" }
+        "403": { $ref: "#/components/responses/ForeignOrigin" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "415": { $ref: "#/components/responses/WrongContentType" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/setup:
+    get:
+      tags: [Settings]
+      operationId: getSetup
+      summary: Get the Network Setup Information
+      description: |
+        Values required to connect a Braumeister to brauctrl. If the built-in DNS server is running, address is
+        entered as the DNS server in the network settings of the Braumeister. Otherwise the DNS server of the home
+        network must resolve the names in hosts to address.
+      responses:
+        "200":
+          description: Network values of the computer that runs brauctrl.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [address, netmask, gateway, hosts, dns, dnsFailed]
+                properties:
+                  address: { type: string, description: IP address of the computer. }
+                  netmask: { type: string }
+                  gateway: { type: string, description: IP address of the router. }
+                  hosts:
+                    type: array
+                    items: { type: string }
+                    description: Host names that must resolve to address.
+                  dns: { type: boolean, description: The built-in DNS server is running. }
+                  dnsFailed: { type: boolean, description: The built-in DNS server is enabled but could not be started. }
+              example:
+                { address: 192.168.1.10, netmask: 255.255.255.0, gateway: 192.168.1.1,
+                  hosts: [api2.myspeidel.com, firmware.myspeidel.com], dns: true, dnsFailed: false }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /ui/version:
+    get:
+      tags: [Settings]
+      operationId: getVersion
+      summary: Get the Version
+      responses:
+        "200":
+          description: Version of brauctrl.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version]
+                properties:
+                  version: { type: string }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+components:
+  responses:
+    Empty:
+      description: The operation has been carried out. The body is an empty object.
+      content:
+        application/json:
+          schema: { type: object, maxProperties: 0 }
+    InvalidRequest:
+      description: The body cannot be read, or required content is missing or invalid.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { text: Invalid JSON } }
+    ForeignOrigin:
+      description: The request originates from a web page of another origin.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    UnknownBraumeister:
+      description: No Braumeister with this ID has sent a message (code no_device).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { text: No Braumeister has reported in yet. }, code: no_device }
+    TooLarge:
+      description: The body exceeds 4 MiB.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    WrongContentType:
+      description: The Content-Type header does not match the expected type of the body.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    MisdirectedHost:
+      description: The Host header does not name a computer of the home network.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Message:
+      type: object
+      description: Text for the user; see the section Texts.
+      required: [text]
+      properties:
+        text: { type: string, description: English template, also used as the translation key. }
+        params: { type: object, additionalProperties: true }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: "#/components/schemas/Message" }
+        code:
+          type: string
+          enum: [no_device, not_ready, no_backup, bad_request, invalid_recipe]
+          description: Present only in errors with one of the listed codes; other errors have no code.
+
+    DeviceNames:
+      type: object
+      description: Names given by the user, indexed by the ID of the Braumeister.
+      additionalProperties: { type: string, maxLength: 30 }
+
+    Device:
+      type: object
+      description: |
+        State of one Braumeister. The fields state to alarm are filled as far as the current program step provides
+        them. After a restart of brauctrl, status is null until the next message.
+      required: [id, online, status, recipes, readiness, state, running, progressPct, remainingSec, recipeSlot, restNumber, restIndex, hop, alarm]
+      properties:
+        id: { type: string, description: ID sent by the Braumeister. }
+        online: { type: boolean, description: The last message is less than 2 minutes old. }
+        lastSeen: { type: integer, format: int64, description: Time of the last message. }
+        status:
+          oneOf:
+            - { $ref: "#/components/schemas/Status" }
+            - { type: "null" }
+        recipes:
+          description: Recipe list most recently received from the Braumeister.
+          oneOf:
+            - { $ref: "#/components/schemas/RecipeList" }
+            - { type: "null" }
+        readiness: { $ref: "#/components/schemas/Readiness" }
+        state:
+          description: Current screen or program step as text.
+          oneOf:
+            - type: object
+              required: [text, guess]
+              properties:
+                text: { $ref: "#/components/schemas/Message" }
+                guess: { type: boolean, description: The meaning of the state code is assumed, not confirmed. }
+            - { type: "null" }
+        running: { type: boolean, description: An automatic program is running. }
+        progressPct: { type: [integer, "null"], minimum: 0, maximum: 100, description: Progress of the program. }
+        remainingSec:
+          type: [number, "null"]
+          description: |
+            Seconds remaining in the current timed step (rest, boil) or until a delayed start. Heating phases are
+            not timed.
+        recipeName: { type: string, description: Name of the running recipe, omitted if unknown. }
+        recipeSlot: { type: [integer, "null"], description: Slot of the running recipe, starting at 0. }
+        restNumber: { type: [integer, "null"], description: Number of rests reached so far in this program. }
+        restIndex: { type: [integer, "null"], description: Index of the current rest, starting at 0. }
+        hop:
+          description: Next hop addition; set during the boil.
+          oneOf:
+            - type: object
+              required: [index, minutesToNext]
+              properties:
+                index: { type: [integer, "null"], description: Starting at 0; null when all additions are made. }
+                minutesToNext: { type: [number, "null"], description: Minutes until the addition; 0 when it is due. }
+            - { type: "null" }
+        alarm:
+          description: Confirmation requested by the Braumeister while it beeps or warns.
+          oneOf:
+            - type: object
+              required: [type, title, message]
+              properties:
+                type: { $ref: "#/components/schemas/AlarmType" }
+                title: { $ref: "#/components/schemas/Message" }
+                message: { $ref: "#/components/schemas/Message" }
+            - { type: "null" }
+
+    AlarmType:
+      type: string
+      enum: [mash_in, rest_end, lid, hop, finished, generic]
+      description: |
+        mash_in: mash in. rest_end: last rest finished, remove the malt pipe. lid: remove the lid before the boil.
+        hop: add hops. finished: brew completed. generic: any other confirmation.
+
+    Status:
+      type: object
+      description: |
+        Values of the last status message. The fields restIndex, hopIndex and minutesToHop are 0 outside of the
+        program steps to which they apply; use the fields of the same purpose in Device.
+      required: [unit, code, targetC, tempC, stepSeconds, sinceStateSeconds, recipeCount, recipeSlot, restIndex, hopIndex, minutesToHop, progressRaw, buttons, pump, heater, beep, lidAlarm, pausedDialog, delayRemaining]
+      properties:
+        unit: { type: string, enum: [C, F], description: Temperature unit shown on the Braumeister. }
+        code: { type: [integer, "null"], description: State code; Device.state provides its meaning. }
+        targetC: { type: [number, "null"], description: Target temperature, null if none is set. }
+        tempC: { type: [number, "null"], description: Measured temperature. }
+        stepSeconds: { type: number, description: Duration of the current step in seconds. }
+        sinceStateSeconds: { type: number, description: Elapsed time of the current step in seconds. }
+        recipeCount: { type: integer, description: Number of recipes stored on the Braumeister. }
+        recipeSlot: { type: [integer, "null"] }
+        restIndex: { type: [integer, "null"] }
+        hopIndex: { type: [integer, "null"] }
+        minutesToHop: { type: [number, "null"] }
+        progressRaw: { type: number, description: Program progress on a scale from 0 to 318. }
+        buttons: { type: string, description: Key labels as sent by the Braumeister. }
+        pump: { type: string, enum: ["on", "off", paused] }
+        heater: { type: string, enum: ["on", "off", paused] }
+        beep: { type: boolean, description: The Braumeister signals with its beeper. }
+        lidAlarm: { type: boolean, description: The lid warning is shown. }
+        pausedDialog: { type: boolean, description: The program has been stopped on the Braumeister. }
+        delayRemaining: { type: number, description: Seconds until a delayed start. }
+
+    Readiness:
+      type: object
+      description: Indicates whether a recipe transfer is possible.
+      required: [ready, reasons]
+      properties:
+        ready: { type: boolean }
+        reasons:
+          type: array
+          items:
+            type: object
+            required: [code, text]
+            properties:
+              code:
+                type: string
+                enum: [offline, no_status, program_running, manual_mode, not_idle, actuators_on, alarm, busy]
+                description: |
+                  offline: no message for more than 15 seconds. no_status: no status message received yet.
+                  program_running and manual_mode: a program or the manual mode is active. not_idle: the main menu
+                  is not shown. actuators_on: pump or heater is active. alarm: a confirmation is pending. busy: a
+                  transfer is running.
+              text: { $ref: "#/components/schemas/Message" }
+
+    Event:
+      type: object
+      description: |
+        Entry of the event list. The list contains at most 100 entries and is kept in memory: after a restart of
+        brauctrl it is empty and the numbering starts again at 1.
+      required: [id, t, deviceId, type, severity, title, notify]
+      properties:
+        id: { type: integer, description: Ascending number. }
+        t: { type: integer, format: int64, description: Time of the event. }
+        deviceId: { type: string }
+        type:
+          type: string
+          enum: [online, offline, program_start, program_end, program_stop, program_continue, prompt, step, alarm, alarm_repeat, recipes_synced, recipes_failed]
+          description: |
+            online, offline: the Braumeister has started or stopped sending messages (offline after 3 minutes).
+            program_start, program_end, program_stop, program_continue: changes of the automatic program.
+            prompt: an input is awaited without an acoustic signal. step: start of a rest or of the boil.
+            alarm, alarm_repeat: a confirmation is requested, repeated every 2 minutes. recipes_synced,
+            recipes_failed: result of a recipe transfer.
+        alarm: { $ref: "#/components/schemas/AlarmType" }
+        severity: { type: string, enum: [info, alarm] }
+        title: { $ref: "#/components/schemas/Message" }
+        message: { $ref: "#/components/schemas/Message" }
+        notify: { type: boolean, description: The client should notify the user. }
+
+    HistoryPoint:
+      type: object
+      required: [d, t, temp, target, heat]
+      properties:
+        d: { type: string, description: ID of the Braumeister. }
+        t: { type: integer, format: int64 }
+        temp: { type: [number, "null"], description: Measured temperature. }
+        target: { type: [number, "null"], description: Target temperature. }
+        heat: { type: integer, enum: [0, 1], description: 1 if the heater is on. }
+
+    RecipeList:
+      type: object
+      required: [unit, slots]
+      properties:
+        unit: { type: string, enum: [C, F], description: Unit shown on the Braumeister when it sent the list. }
+        slots:
+          type: array
+          maxItems: 10
+          items: { $ref: "#/components/schemas/Recipe" }
+
+    Recipe:
+      type: object
+      description: Recipe as reported by the Braumeister, without unused rests and hop additions.
+      required: [slot, name, mashIn, rests, boilMin, boilTemp, hops]
+      properties:
+        slot: { type: integer, description: Position in the list, starting at 0. }
+        name: { type: string }
+        mashIn: { type: integer, description: Mash-in temperature. }
+        rests:
+          type: array
+          items:
+            type: object
+            required: [temp, min]
+            properties:
+              temp: { type: integer }
+              min: { type: integer, description: Duration in minutes. }
+        boilMin: { type: integer, description: Boil time in minutes. }
+        boilTemp: { type: integer, description: Boil temperature. }
+        hops:
+          type: array
+          items: { type: integer }
+          description: Hop additions in minutes before the end of the boil.
+
+    RecipeInput:
+      type: object
+      description: |
+        Recipe for validation and transfer. Violations of the limits are reported as errors or warnings. A value
+        that is absent or not a JSON number counts as missing. Additional properties are ignored.
+      required: [name, mashIn, rests, boilMin, boilTemp]
+      properties:
+        name:
+          type: string
+          description: |
+            At most 15 printable ISO-8859-1 characters except the semicolon. Longer names are truncated; other
+            characters are replaced or removed.
+        mashIn: { type: [number, "null"], description: "Integer from 0 to 105. Values below 30 produce a warning." }
+        rests:
+          type: [array, "null"]
+          description: |
+            1 to 5 rests. The temperature must not decrease from one rest to the next. null, as returned by the
+            conversion of a document without mash steps, counts as no rest.
+          items:
+            type: object
+            required: [temp, min]
+            properties:
+              temp: { type: [number, "null"], description: Integer from 0 to 105. }
+              min: { type: [number, "null"], description: "Duration in minutes, integer from 1 to 180." }
+        boilMin: { type: [number, "null"], description: "Boil time in minutes, integer from 1 to 180." }
+        boilTemp: { type: [number, "null"], description: "Integer from 70 to 105, usually 100 to 103." }
+        hops:
+          type: [array, "null"]
+          description: |
+            At most 6 hop additions in minutes before the end of the boil, each an integer from 1 to 180 and not
+            longer than the boil time. null counts as no addition.
+          items: { type: [number, "null"] }
+
+    Validation:
+      type: object
+      required: [errors, warnings]
+      properties:
+        errors:
+          type: array
+          items: { $ref: "#/components/schemas/Message" }
+        warnings:
+          type: array
+          items: { $ref: "#/components/schemas/Message" }
+
+    ConvertedRecipe:
+      type: object
+      required: [name, recipe, errors, warnings]
+      properties:
+        name: { type: string, description: Name from the document. }
+        recipe: { $ref: "#/components/schemas/RecipeInput" }
+        errors:
+          type: array
+          items: { $ref: "#/components/schemas/Message" }
+        warnings:
+          type: array
+          items: { $ref: "#/components/schemas/Message" }
+
+    Job:
+      type: object
+      description: |
+        State of a recipe transfer. sending: commands are being written. verifying: the list of the Braumeister is
+        being checked. done, mismatch and failed are final. done does not imply that the list was compared, see the
+        section Transfer Recipes.
+      required: [state, message]
+      properties:
+        state: { type: string, enum: [sending, verifying, done, mismatch, failed] }
+        message: { $ref: "#/components/schemas/Message" }
+
+    Library:
+      type: object
+      required: [revision, recipes]
+      properties:
+        revision: { type: integer, description: Incremented with every change. }
+        recipes:
+          type: array
+          maxItems: 2000
+          items: { $ref: "#/components/schemas/LibraryRecipe" }
+
+    LibraryRecipe:
+      type: object
+      description: |
+        brauctrl requires the field id and stores all fields unchanged. The fields listed here are those used by the
+        web page. For a transfer, send name, mashIn, rests, boilMin, boilTemp and hops.
+      required: [id]
+      properties:
+        id: { type: string, minLength: 1, description: Unique ID chosen by the client. }
+        name: { type: string }
+        mashIn: { type: [number, "null"] }
+        rests:
+          type: array
+          items:
+            type: object
+            properties:
+              temp: { type: [number, "null"] }
+              min: { type: [number, "null"] }
+        boilMin: { type: [number, "null"] }
+        boilTemp: { type: [number, "null"] }
+        hops:
+          type: array
+          items: { type: [number, "null"] }
+        created: { type: string, format: date-time }
+        updated: { type: string, format: date-time }
+      additionalProperties: true

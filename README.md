@@ -129,6 +129,10 @@ Tests:
     go test ./...
     node --test tests/web/*.test.js
 
+## HTTP API
+
+Third-party applications can access brauctrl through its HTTP API, which is defined in the [OpenAPI description](docs/openapi.yaml).
+
 ## Protocol
 
 The Braumeister communicates with brauctrl over plain HTTP, as described in the [network protocol of the Braumeister BM20](docs/DEVICE-PROTOCOL.md).

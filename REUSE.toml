@@ -3,7 +3,7 @@ version = 1
 [[annotations]]
 path = [
   "README.md", "LICENSE", "go.mod", ".editorconfig", ".gitignore",
-  "web/index.html", "web/icon.svg", "web/manifest.webmanifest", "web/locales/*.json", "docs/screenshot.png",
+  "web/index.html", "web/icon.svg", "web/manifest.webmanifest", "web/locales/*.json", "docs/screenshot.png", "docs/braumeister-2015.png",
   "docs/*.md", "docs/*.svg",
   "cmd/brauctrl/brauctrl.ico", "cmd/brauctrl/rsrc_windows_amd64.syso",
 ]

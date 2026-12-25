@@ -48,7 +48,7 @@ The computer running brauctrl must be switched on while the Braumeister is in us
 
 ### Linux Service
 
-Supported systems are Raspberry Pi OS, Debian and Ubuntu. The installation script is run in the project folder, as root on systems without sudo.
+Supported systems are Raspberry Pi OS, Debian, Ubuntu, Fedora and Arch Linux. The installation script is run in the project folder, as root on systems without sudo. If firewalld or ufw is active, the script opens the required ports.
 
     sudo ./deploy/install.sh
 

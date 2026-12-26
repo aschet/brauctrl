@@ -484,8 +484,10 @@ Two letters: pump, heater. P, H: on. p, h: off, not requested. q, i: off althoug
 Three characters:
 
 1. Notice window open: 1 (in some situations 2), otherwise 0. While it is open, the seconds counter (field 7) stops.
-2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500, 2900, 3010, 3075, 3400); 2 = "Automatic stopped" window; D instead of 1 in state code 3010 = remove lid; otherwise 0.
+2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500, 2900, 3010, 3075, 3400); 2 = "Automatic stopped" window; D instead of 1 in state code 3010 = remove lid; 1 in state code 3070 = the signal of a lid notice that has not ended; otherwise 0.
 3. Highlighted field: T = the target temperature field is highlighted for editing; Z = the time field is highlighted; otherwise 0. Measured: in a rest (state code 2820) and in the boil before the hop countdown (3010) the first press of key 4 sets T without a change of the state code, a second press sets Z. In manual mode the state code changes to 4007 while the target temperature is edited.
+
+Lid notice. It appears in state code 3010 once the actual temperature is within 4 degrees of the boil target (4 °C, with unit F 4 °F). The brew does not wait for it: heating goes on, and the boil starts (state code 3070) when the target is reached. Key 4 ends the notice (3011). Without a key press it ends by itself 60 s after it appeared, counted in field 7; this time limit has not yet been measured on a Braumeister. A notice that has not ended when the boil starts keeps its signal: kind 1 in state code 3070, until key 4 or the end of the signal of the first hop addition. A server should treat it as the same notice.
 
 ### 5.6 Units
 

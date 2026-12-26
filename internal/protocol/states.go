@@ -6,8 +6,13 @@ package protocol
 
 import "brauctrl/internal/i18n"
 
-// stateHopConfirmed follows a confirmed hop addition, or one whose signal has run out.
-const stateHopConfirmed = 3085
+const (
+	// stateBoiling shows the boil. It raises no signal: one that sounds there is that of the lid notice, which the boil
+	// does not wait for.
+	stateBoiling = 3070
+	// stateHopConfirmed follows a confirmed hop addition, or one whose signal has run out.
+	stateHopConfirmed = 3085
+)
 
 // StateInfo is the meaning of a state code of the device.
 type StateInfo struct {
@@ -88,7 +93,7 @@ func ActiveAlarm(st *Status) *Alarm {
 	switch {
 	case st == nil:
 		return nil
-	case st.LidAlarm:
+	case st.LidAlarm || st.Beep && st.Code != nil && *st.Code == stateBoiling:
 		return newAlarm("lid", st.Code)
 	case !st.Beep || st.Code != nil && *st.Code == stateHopConfirmed: // there the signal of the addition ends
 		return nil

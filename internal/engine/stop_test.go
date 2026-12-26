@@ -104,6 +104,28 @@ func TestNoSecondAlarmAfterAHopAddition(t *testing.T) {
 	}
 }
 
+// The boil does not wait for the lid notice: its signal goes on into state 3070 and is still the same alarm.
+func TestOneAlarmForTheLidSignalIntoTheBoil(t *testing.T) {
+	e := newEngine(t.TempDir())
+	var got []string
+	e.Listen(Listeners{Event: func(ev Event) {
+		if ev.Type == "alarm" {
+			got = append(got, ev.Alarm)
+		}
+	}})
+	for _, m := range []struct{ code, notice string }{{"3010", "0D0"}, {"3070", "010"}} {
+		e.HandleMessage(&protocol.DeviceMessage{Type: "bm_stat", DeviceID: "D1",
+			Payload: "0X14:25XCX" + m.code + "X1000X100.0X3600X1X1X0X5X0X274XA00SXqHX" + m.notice + "X0X0X10"})
+	}
+	if !slices.Equal(got, []string{"lid"}) {
+		t.Errorf("alarms: %v", got)
+	}
+	devices, _ := e.State()
+	if w := devices[0].Waiting; w == nil || w.Title.Text != "Remove the lid" {
+		t.Errorf("waiting for %v", w)
+	}
+}
+
 // A server that starts while the Braumeister shows the silent end of a brew must not call that brew cancelled.
 func TestFinishedWithoutASignal(t *testing.T) {
 	e := newEngine(t.TempDir())

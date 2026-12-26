@@ -767,7 +767,8 @@ function renderRecipesNow() {
     plan?.changed && dirty ? h('p', { class: 'msg warn' }, t('The list on the Braumeister has changed. Sending overwrites it.')) : null,
     // said at once, not only after a change to the list
     problem && !busy ? h('p', { class: 'msg warn' }, t('Synchronization currently not possible: {reason}', { reason: problem })) : null,
-    job && (busy || !dirty) ? jobView(job) : null,
+    // "done" says nothing about a list changed since; a failure leaves the list unsent and stays
+    job && (busy || !dirty || job.state !== 'done') ? jobView(job) : null,
     dirty ? h('div', { class: 'sendbar' },
       h('button', { class: 'btn secondary', onclick: () => { S.plan = null; renderRecipes(); } }, t('Discard')),
       h('button', { class: 'btn', disabled: !!problem || busy || !items.length, onclick: () => confirmUpload(items) }, t('Send to Braumeister'))) : null);

@@ -13,7 +13,7 @@ import (
 )
 
 func TestProgramStoppedAtTheDevice(t *testing.T) {
-	e := New(t.TempDir())
+	e := newEngine(t.TempDir())
 	var kinds []string
 	e.Listen(Listeners{Event: func(ev Event) {
 		if ev.Type == "program_stop" || ev.Type == "program_continue" {
@@ -42,7 +42,7 @@ func TestProgramStoppedAtTheDevice(t *testing.T) {
 
 // After a cancelled program the Braumeister still reports the last setpoint in the main menu.
 func TestNoSetpointOutsideOfAProgram(t *testing.T) {
-	e := New(t.TempDir())
+	e := newEngine(t.TempDir())
 	report := func(code string) *float64 {
 		e.HandleMessage(&protocol.DeviceMessage{Type: "bm_stat", DeviceID: "D1",
 			Payload: "0X12:21XCX" + code + "X300X 20.0X0X506X1X0X0X0X0XEMSRXphX000X0X0X0"})
@@ -61,7 +61,7 @@ func TestNoSetpointOutsideOfAProgram(t *testing.T) {
 
 // Stopped and continued on a screen that waits for a confirmation, the Braumeister stays there without beeping.
 func TestConfirmationIsShownAfterStopAndContinue(t *testing.T) {
-	e := New(t.TempDir())
+	e := newEngine(t.TempDir())
 	var alarms int
 	e.Listen(Listeners{Event: func(ev Event) {
 		if ev.Type == "alarm" {
@@ -88,7 +88,7 @@ func TestConfirmationIsShownAfterStopAndContinue(t *testing.T) {
 
 // The signal of a hop addition goes on for a moment in the state that follows it.
 func TestNoSecondAlarmAfterAHopAddition(t *testing.T) {
-	e := New(t.TempDir())
+	e := newEngine(t.TempDir())
 	var got []string
 	e.Listen(Listeners{Event: func(ev Event) {
 		if ev.Type == "alarm" {
@@ -106,7 +106,7 @@ func TestNoSecondAlarmAfterAHopAddition(t *testing.T) {
 
 // A server that starts while the Braumeister shows the silent end of a brew must not call that brew cancelled.
 func TestFinishedWithoutASignal(t *testing.T) {
-	e := New(t.TempDir())
+	e := newEngine(t.TempDir())
 	var title string
 	e.Listen(Listeners{Event: func(ev Event) {
 		if ev.Type == "program_end" {
@@ -125,7 +125,7 @@ func TestFinishedWithoutASignal(t *testing.T) {
 // Switching the Braumeister off after use in manual mode is normal; with pump or heater at work it is a fault.
 func TestLostInManualMode(t *testing.T) {
 	for flags, severity := range map[string]string{"phX": "info", "PhX": "alarm", "qiX": "alarm"} {
-		e := New(t.TempDir())
+		e := newEngine(t.TempDir())
 		var got []Event
 		e.Listen(Listeners{Event: func(ev Event) {
 			if ev.Type == "offline" {
@@ -150,7 +150,7 @@ func TestContinueInAnotherState(t *testing.T) {
 			Payload: "0X20:00XCX" + code + "X720X 88.0X1800X300X1X0X5X0X180XA00SXphX" + notice + "0X0X0X0"}
 	}
 	for next, want := range map[string]int{"3070": 1, "3010": 1, "3999": 0} {
-		e := New(t.TempDir())
+		e := newEngine(t.TempDir())
 		got := 0
 		e.Listen(Listeners{Event: func(ev Event) {
 			if ev.Type == "program_continue" {

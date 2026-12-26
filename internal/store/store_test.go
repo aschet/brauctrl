@@ -11,34 +11,18 @@ import (
 	"testing"
 )
 
-func TestJSONFileRoundTripIsAtomic(t *testing.T) {
-	f := JSONFile{Path: filepath.Join(t.TempDir(), "sub", "a.json")}
-	if f.Read(&struct{}{}) {
-		t.Fatal("a missing file must not be read")
+func TestWriteFileReplacesInOneStep(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "sub", "a.json")
+	for _, data := range []string{"one", "two"} {
+		if err := WriteFile(file, []byte(data)); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if err := f.Set("n", 3); err != nil {
-		t.Fatal(err)
+	if b, _ := os.ReadFile(file); string(b) != "two" {
+		t.Errorf("got %q", b)
 	}
-	if err := f.Set("m", 4); err != nil { // the other keys stay
-		t.Fatal(err)
-	}
-	var got map[string]int
-	if !f.Read(&got) || got["n"] != 3 || got["m"] != 4 {
-		t.Fatalf("got %v", got)
-	}
-	if left, _ := filepath.Glob(f.Path + ".*.tmp"); len(left) != 0 {
+	if left, _ := filepath.Glob(file + ".*.tmp"); len(left) != 0 {
 		t.Errorf("temporary files left: %v", left)
-	}
-}
-
-func TestBrokenFileKeepsDefaults(t *testing.T) {
-	f := JSONFile{Path: filepath.Join(t.TempDir(), "b.json")}
-	if err := os.WriteFile(f.Path, []byte("{nope"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	v := map[string]int{"keep": 1}
-	if f.Read(&v) || v["keep"] != 1 {
-		t.Fatalf("v = %v", v)
 	}
 }
 

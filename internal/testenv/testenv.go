@@ -15,6 +15,7 @@ import (
 
 	"brauctrl/internal/devsrv"
 	"brauctrl/internal/engine"
+	"brauctrl/internal/settings"
 	"brauctrl/internal/sim"
 )
 
@@ -34,10 +35,12 @@ func (c *Clock) Advance(d time.Duration) { c.mu.Lock(); c.offset += d; c.mu.Unlo
 type Env struct {
 	T      *testing.T
 	Engine *engine.Engine
-	Clock  *Clock
-	Port   int
-	Sim    *sim.Device
-	Dir    string
+	// Settings is what the engine stores the devices in.
+	Settings *settings.Store
+	Clock    *Clock
+	Port     int
+	Sim      *sim.Device
+	Dir      string
 
 	mu     sync.Mutex
 	events []engine.Event
@@ -54,7 +57,8 @@ type Options struct {
 func New(t *testing.T, o Options) *Env {
 	t.Helper()
 	env := &Env{T: t, Clock: &Clock{}, Dir: t.TempDir()}
-	env.Engine = engine.New(env.Dir, engine.WithClock(env.Clock.Now))
+	env.Settings = settings.New(env.Dir)
+	env.Engine = engine.New(env.Dir, env.Settings, engine.WithClock(env.Clock.Now))
 	env.Engine.Listen(engine.Listeners{
 		Event: func(ev engine.Event) { env.mu.Lock(); env.events = append(env.events, ev); env.mu.Unlock() },
 		Job:   func(j engine.JobInfo) { env.mu.Lock(); env.job = j; env.mu.Unlock() },

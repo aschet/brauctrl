@@ -35,3 +35,32 @@ func TestOtherKeysOfTheFileAreKept(t *testing.T) {
 		t.Errorf("lost: %s", b)
 	}
 }
+
+func TestDevicesAndNamesShareTheFile(t *testing.T) {
+	dir := t.TempDir()
+	s := New(dir)
+	if err := s.SetDevices(map[string]int{"X": 1}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.SetDeviceNames(map[string]string{"X": "Keller"}); err != nil {
+		t.Fatal(err)
+	}
+	var devices map[string]int
+	again := New(dir)
+	again.Devices(&devices)
+	if devices["X"] != 1 || again.DeviceNames()["X"] != "Keller" {
+		t.Errorf("devices %v, names %v", devices, again.DeviceNames())
+	}
+}
+
+func TestABrokenFileKeepsTheDefaults(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "settings.json"), []byte("{nope"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	devices := map[string]int{"keep": 1}
+	New(dir).Devices(&devices)
+	if devices["keep"] != 1 || len(New(dir).DeviceNames()) != 0 {
+		t.Errorf("devices %v", devices)
+	}
+}

@@ -33,8 +33,11 @@ type HistPoint struct {
 	Heat   int      `json:"heat"` // 1: the heater is on
 }
 
-// devicesKey is the part of settings.json that belongs to the engine.
-const devicesKey = "devices"
+// DeviceStore keeps what the engine knows about the devices from one run to the next.
+type DeviceStore interface {
+	Devices(v any)
+	SetDevices(v any) error
+}
 
 type savedDevice struct {
 	LastSeen int64       `json:"lastSeen"`
@@ -44,12 +47,10 @@ type savedDevice struct {
 }
 
 func (e *Engine) loadDevices() {
-	var doc struct {
-		Devices map[string]savedDevice `json:"devices"`
-	}
-	e.devStore.Read(&doc)
-	for _, id := range slices.Sorted(maps.Keys(doc.Devices)) {
-		saved, dev := doc.Devices[id], e.add(id)
+	var devices map[string]savedDevice
+	e.devStore.Devices(&devices)
+	for _, id := range slices.Sorted(maps.Keys(devices)) {
+		saved, dev := devices[id], e.add(id)
 		dev.lastSeen, dev.recipes = saved.LastSeen, saved.Recipes
 		dev.keptRate = saved.HeatingRate
 	}
@@ -126,7 +127,7 @@ func (e *Engine) flush() {
 	for id, d := range e.devices {
 		out[id] = savedDevice{LastSeen: d.lastSeen, Recipes: d.recipes, HeatingRate: d.keptRate}
 	}
-	if err := e.devStore.Set(devicesKey, out); err != nil {
+	if err := e.devStore.SetDevices(out); err != nil {
 		slog.Warn("devices not saved", "err", err)
 		return
 	}

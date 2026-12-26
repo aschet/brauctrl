@@ -42,7 +42,7 @@ type webBrew struct {
 
 func newWebBrew(t *testing.T) *webBrew {
 	b := &webBrew{now: time.Date(2026, 3, 14, 10, 0, 0, 0, time.UTC)}
-	b.Engine = New(t.TempDir(), WithClock(func() time.Time { return b.now }))
+	b.Engine = newEngine(t.TempDir(), WithClock(func() time.Time { return b.now }))
 	return b
 }
 

@@ -11,12 +11,16 @@ import (
 	"time"
 
 	"brauctrl/internal/protocol"
+	"brauctrl/internal/settings"
 )
+
+// newEngine creates an engine on the files of dir, as the program does.
+func newEngine(dir string, opts ...Option) *Engine { return New(dir, settings.New(dir), opts...) }
 
 // brew feeds an engine with the status of one device; beep "1" opens the notice of a beep.
 func brew(t *testing.T) (*Engine, func(code int, beep string), *[]string, *time.Time) {
 	now := time.Unix(1_800_000_000, 0)
-	e := New(t.TempDir(), WithClock(func() time.Time { return now }))
+	e := newEngine(t.TempDir(), WithClock(func() time.Time { return now }))
 	var events []string
 	e.Listen(Listeners{Event: func(ev Event) {
 		if ev.Type == "prompt" || ev.Type == "step" || ev.Type == "alarm" {

@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"brauctrl/internal/library"
-	"brauctrl/internal/settings"
 	"brauctrl/internal/testenv"
 )
 
@@ -40,7 +39,7 @@ func newWebEnv(t *testing.T) *webEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ws := New(Options{Engine: env.Engine, Settings: settings.New(t.TempDir()), Library: lib, Assets: assets, Version: "1.2.3"})
+	ws := New(Options{Engine: env.Engine, Settings: env.Settings, Library: lib, Assets: assets, Version: "1.2.3"})
 	t.Cleanup(ws.Close)
 	srv := httptest.NewServer(ws)
 	t.Cleanup(srv.Close)

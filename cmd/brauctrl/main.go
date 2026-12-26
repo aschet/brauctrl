@@ -140,11 +140,12 @@ func runServer(ctx context.Context, lg logger) error {
 		defer file.Close()
 		lg = lg.alsoTo(file)
 	}
-	eng := engine.New(cfg.DataDir)
+	saved := settings.New(cfg.DataDir)
+	eng := engine.New(cfg.DataDir, saved)
 	wireLogging(eng, lg)
 
 	devSrv := &devsrv.Server{Engine: eng, Log: func(s string) { lg.Warnf("%s", s) }, Debug: func(s string) { lg.Debugf("%s", s) }}
-	handler := web.New(web.Options{Engine: eng, Settings: settings.New(cfg.DataDir), Library: lib, Assets: brauctrl.Web, Version: version, DNS: cfg.DNS.Enabled})
+	handler := web.New(web.Options{Engine: eng, Settings: saved, Library: lib, Assets: brauctrl.Web, Version: version, DNS: cfg.DNS.Enabled})
 	defer handler.Close()
 
 	devLn, err := listen("HTTP", cfg.Device.Host, cfg.Device.Port,

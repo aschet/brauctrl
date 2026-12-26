@@ -22,7 +22,7 @@ func TestUploadReasonNamesWhatTheDeviceDoes(t *testing.T) {
 		{"4006", "Ph", "manual_mode"},
 	} {
 		now := time.Unix(1_800_000_000, 0)
-		e := New(t.TempDir(), WithClock(func() time.Time { return now }))
+		e := newEngine(t.TempDir(), WithClock(func() time.Time { return now }))
 		e.HandleMessage(&protocol.DeviceMessage{Type: "bm_stat", DeviceID: "D1",
 			Payload: "0X18:12XCX" + c.code + "X-1000X 20.5X4800X82X1X0X0X0X0XEMSRX" + c.outputs + "X000X0X0X0"})
 		devices, _ := e.State()

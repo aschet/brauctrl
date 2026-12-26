@@ -2,16 +2,14 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Package store persists small JSON files and JSON-lines logs.
+// Package store writes the files of the data directory.
 package store
 
 import (
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"os"
 	"path/filepath"
-	"sync"
 )
 
 // WriteFile replaces path with data in one step; its directory is created if needed. Files are readable by the owner
@@ -25,46 +23,6 @@ func WriteFile(path string, data []byte) error {
 		return err
 	}
 	return os.Rename(tmp, path)
-}
-
-// JSONFile is a JSON file that several parts of the program share, each with its own top-level keys.
-type JSONFile struct{ Path string }
-
-// Read decodes the file into v; a missing or unreadable file leaves v untouched and returns false.
-func (f JSONFile) Read(v any) bool {
-	b, err := os.ReadFile(f.Path)
-	if err != nil {
-		if !os.IsNotExist(err) {
-			slog.Warn("store: file unreadable, using defaults", "path", f.Path, "err", err)
-		}
-		return false
-	}
-	if err := json.Unmarshal(b, v); err != nil {
-		slog.Warn("store: file unreadable, using defaults", "path", f.Path, "err", err)
-		return false
-	}
-	return true
-}
-
-// setMu keeps two writers of one file from losing each other's keys.
-var setMu sync.Mutex
-
-// Set writes one top-level key into the file and keeps all others.
-func (f JSONFile) Set(key string, value any) error {
-	setMu.Lock()
-	defer setMu.Unlock()
-	doc := map[string]json.RawMessage{}
-	f.Read(&doc)
-	b, err := json.Marshal(value)
-	if err != nil {
-		return err
-	}
-	doc[key] = b
-	out, err := json.MarshalIndent(doc, "", "  ")
-	if err != nil {
-		return err
-	}
-	return WriteFile(f.Path, out)
 }
 
 // AppendLine appends v as one JSON line to file.

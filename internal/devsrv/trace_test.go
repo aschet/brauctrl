@@ -9,11 +9,13 @@ import (
 	"testing"
 
 	"brauctrl/internal/engine"
+	"brauctrl/internal/settings"
 )
 
 func TestTheCommunicationIsTracedWithoutTheEmailAddress(t *testing.T) {
 	var lines []string
-	s := &Server{Engine: engine.New(t.TempDir()), Debug: func(l string) { lines = append(lines, l) }}
+	dir := t.TempDir()
+	s := &Server{Engine: engine.New(dir, settings.New(dir)), Debug: func(l string) { lines = append(lines, l) }}
 	send := func(method, target, body string) {
 		s.answer(devRequest{method: method, target: target, body: body, remote: "192.0.2.7"})
 	}

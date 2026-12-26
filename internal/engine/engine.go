@@ -14,7 +14,6 @@ import (
 
 	"brauctrl/internal/i18n"
 	"brauctrl/internal/protocol"
-	"brauctrl/internal/store"
 )
 
 const (
@@ -76,7 +75,7 @@ type Engine struct {
 	seq     int // number of the last event
 	dirty   bool
 
-	devStore     store.JSONFile
+	devStore     DeviceStore
 	historyFile  string
 	historySaved int64 // when the history file was last rewritten
 }
@@ -89,13 +88,13 @@ func WithClock(now func() time.Time) Option {
 	return func(e *Engine) { e.now = now }
 }
 
-// New creates an engine that keeps its files in dataDir.
-func New(dataDir string, opts ...Option) *Engine {
+// New creates an engine that keeps the history in dataDir and the devices in saved.
+func New(dataDir string, saved DeviceStore, opts ...Option) *Engine {
 	_ = os.MkdirAll(dataDir, 0o750) // a failure shows when the files are written
 	e := &Engine{
 		now:         time.Now,
 		devices:     map[string]*device{},
-		devStore:    store.JSONFile{Path: filepath.Join(dataDir, "settings.json")},
+		devStore:    saved,
 		historyFile: filepath.Join(dataDir, "history.jsonl"),
 	}
 	for _, o := range opts {

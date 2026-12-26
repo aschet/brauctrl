@@ -84,7 +84,7 @@ jobs:
           $result = $LASTEXITCODE
           Stop-Process $server
           exit $result
-      - name: Test the recipe library
+      - name: Test the web interface
         if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
         run: node --test tests/web/*.test.js
 

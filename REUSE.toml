@@ -15,8 +15,8 @@ path = "web/fonts/RobotoSlab-Regular.woff2"
 SPDX-FileCopyrightText = "2018 The Roboto Slab Project Authors (https://github.com/googlefonts/robotoslab)"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Test samples: written for the tests (ISO-8859-1 bytes, so no comment header can be added)
+# Test samples written for the tests or by them; their formats allow no comment header
 [[annotations]]
-path = "internal/beerxml/testdata/*.beerxml"
+path = ["internal/beerxml/testdata/*.beerxml", "tests/web/testdata/*.json"]
 SPDX-FileCopyrightText = "2026 Thomas Ascher <thomas.ascher@gmx.at>"
 SPDX-License-Identifier = "MIT"

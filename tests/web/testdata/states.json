@@ -1,0 +1,1639 @@
+{
+ "boiling": {
+  "devices": [
+   {
+    "id": "D1",
+    "online": true,
+    "lastSeen": 1773482520000,
+    "status": {
+     "unit": "C",
+     "code": 3070,
+     "targetC": 100,
+     "tempC": 99,
+     "stepSeconds": 3600,
+     "sinceStateSeconds": 600,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 1,
+     "minutesToHop": 49,
+     "progressRaw": 260,
+     "buttons": "APHT",
+     "pump": "on",
+     "heater": "on",
+     "beep": false,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": {
+     "unit": "C",
+     "slots": [
+      {
+       "slot": 0,
+       "name": "Altbier",
+       "mashIn": 60,
+       "rests": [
+        {
+         "temp": 63,
+         "min": 60
+        },
+        {
+         "temp": 73,
+         "min": 15
+        }
+       ],
+       "boilMin": 60,
+       "boilTemp": 100,
+       "hops": [
+        60,
+        10
+       ]
+      },
+      {
+       "slot": 1,
+       "name": "Weizen",
+       "mashIn": 57,
+       "rests": [
+        {
+         "temp": 64,
+         "min": 45
+        },
+        {
+         "temp": 72,
+         "min": 30
+        }
+       ],
+       "boilMin": 90,
+       "boilTemp": 100,
+       "hops": [
+        75
+       ]
+      }
+     ]
+    },
+    "readiness": {
+     "ready": false,
+     "reasons": [
+      {
+       "code": "program_running",
+       "text": {
+        "text": "A program is running."
+       }
+      }
+     ]
+    },
+    "state": {
+     "text": {
+      "text": "Wort boiling"
+     },
+     "guess": false
+    },
+    "running": true,
+    "progressPct": 82,
+    "remainingSec": 3000,
+    "recipeName": "Altbier",
+    "recipeSlot": 0,
+    "restNumber": 1,
+    "restIndex": null,
+    "hop": {
+     "index": 1,
+     "minutesToNext": 50
+    },
+    "alarm": null,
+    "waiting": null,
+    "heatingRate": 1.2
+   }
+  ],
+  "events": [
+   {
+    "id": 1,
+    "t": 1773482415000,
+    "deviceId": "D1",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   },
+   {
+    "id": 2,
+    "t": 1773482445000,
+    "deviceId": "D1",
+    "type": "program_start",
+    "severity": "info",
+    "title": {
+     "text": "Program started"
+    },
+    "message": {
+     "text": "Recipe “{name}”",
+     "params": {
+      "name": "Altbier"
+     }
+    },
+    "notify": true
+   },
+   {
+    "id": 3,
+    "t": 1773482460000,
+    "deviceId": "D1",
+    "type": "alarm",
+    "alarm": "mash_in",
+    "severity": "alarm",
+    "title": {
+     "text": "Mash-in temperature reached"
+    },
+    "message": {
+     "text": "Malt can be added now."
+    },
+    "notify": true
+   },
+   {
+    "id": 4,
+    "t": 1773482490000,
+    "deviceId": "D1",
+    "type": "step",
+    "severity": "info",
+    "title": {
+     "text": "Rest {n}/{m}",
+     "params": {
+      "m": 2,
+      "n": 1
+     }
+    },
+    "message": {
+     "text": "Setpoint {temp}, rest time {n} min.",
+     "params": {
+      "n": 60,
+      "temp": "63 °C"
+     }
+    },
+    "notify": false
+   },
+   {
+    "id": 5,
+    "t": 1773482505000,
+    "deviceId": "D1",
+    "type": "step",
+    "severity": "info",
+    "title": {
+     "text": "Boil started"
+    },
+    "message": {
+     "text": "Boil time {n} min.",
+     "params": {
+      "n": 60
+     }
+    },
+    "notify": false
+   }
+  ],
+  "history": [
+   {
+    "d": "D1",
+    "t": 1773482415000,
+    "temp": 20,
+    "target": null,
+    "heat": 0
+   },
+   {
+    "d": "D1",
+    "t": 1773482445000,
+    "temp": 40,
+    "target": 60,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482460000,
+    "temp": 60,
+    "target": 60,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482475000,
+    "temp": 61,
+    "target": 63,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482490000,
+    "temp": 63,
+    "target": 63,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482505000,
+    "temp": 99,
+    "target": 100,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482520000,
+    "temp": 99,
+    "target": 100,
+    "heat": 1
+   }
+  ]
+ },
+ "idle": {
+  "devices": [
+   {
+    "id": "D1",
+    "online": true,
+    "lastSeen": 1773482430000,
+    "status": {
+     "unit": "C",
+     "code": 101,
+     "targetC": null,
+     "tempC": 20,
+     "stepSeconds": 0,
+     "sinceStateSeconds": 0,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 0,
+     "buttons": "EMSR",
+     "pump": "off",
+     "heater": "off",
+     "beep": false,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": {
+     "unit": "C",
+     "slots": [
+      {
+       "slot": 0,
+       "name": "Altbier",
+       "mashIn": 60,
+       "rests": [
+        {
+         "temp": 63,
+         "min": 60
+        },
+        {
+         "temp": 73,
+         "min": 15
+        }
+       ],
+       "boilMin": 60,
+       "boilTemp": 100,
+       "hops": [
+        60,
+        10
+       ]
+      },
+      {
+       "slot": 1,
+       "name": "Weizen",
+       "mashIn": 57,
+       "rests": [
+        {
+         "temp": 64,
+         "min": 45
+        },
+        {
+         "temp": 72,
+         "min": 30
+        }
+       ],
+       "boilMin": 90,
+       "boilTemp": 100,
+       "hops": [
+        75
+       ]
+      }
+     ]
+    },
+    "readiness": {
+     "ready": true,
+     "reasons": []
+    },
+    "state": {
+     "text": {
+      "text": "Main menu"
+     },
+     "guess": false
+    },
+    "running": false,
+    "progressPct": null,
+    "remainingSec": null,
+    "recipeSlot": null,
+    "restNumber": null,
+    "restIndex": null,
+    "hop": null,
+    "alarm": null,
+    "waiting": null,
+    "heatingRate": 1.2
+   }
+  ],
+  "events": [
+   {
+    "id": 1,
+    "t": 1773482415000,
+    "deviceId": "D1",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   }
+  ],
+  "history": [
+   {
+    "d": "D1",
+    "t": 1773482415000,
+    "temp": 20,
+    "target": null,
+    "heat": 0
+   }
+  ]
+ },
+ "lost": {
+  "devices": [
+   {
+    "id": "D1",
+    "online": false,
+    "lastSeen": 1773482445000,
+    "status": {
+     "unit": "C",
+     "code": 2820,
+     "targetC": 63,
+     "tempC": 63,
+     "stepSeconds": 3600,
+     "sinceStateSeconds": 600,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 120,
+     "buttons": "APHT",
+     "pump": "on",
+     "heater": "on",
+     "beep": false,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": {
+     "unit": "C",
+     "slots": [
+      {
+       "slot": 0,
+       "name": "Altbier",
+       "mashIn": 60,
+       "rests": [
+        {
+         "temp": 63,
+         "min": 60
+        },
+        {
+         "temp": 73,
+         "min": 15
+        }
+       ],
+       "boilMin": 60,
+       "boilTemp": 100,
+       "hops": [
+        60,
+        10
+       ]
+      },
+      {
+       "slot": 1,
+       "name": "Weizen",
+       "mashIn": 57,
+       "rests": [
+        {
+         "temp": 64,
+         "min": 45
+        },
+        {
+         "temp": 72,
+         "min": 30
+        }
+       ],
+       "boilMin": 90,
+       "boilTemp": 100,
+       "hops": [
+        75
+       ]
+      }
+     ]
+    },
+    "readiness": {
+     "ready": false,
+     "reasons": [
+      {
+       "code": "offline",
+       "text": {
+        "text": "The Braumeister does not report in (any more)."
+       }
+      }
+     ]
+    },
+    "state": {
+     "text": {
+      "text": "Rest"
+     },
+     "guess": false
+    },
+    "running": true,
+    "progressPct": 38,
+    "remainingSec": 3000,
+    "recipeName": "Altbier",
+    "recipeSlot": 0,
+    "restNumber": 1,
+    "restIndex": 0,
+    "hop": null,
+    "alarm": null,
+    "waiting": null,
+    "heatingRate": 1.2
+   }
+  ],
+  "events": [
+   {
+    "id": 1,
+    "t": 1773482415000,
+    "deviceId": "D1",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   },
+   {
+    "id": 2,
+    "t": 1773482445000,
+    "deviceId": "D1",
+    "type": "program_start",
+    "severity": "info",
+    "title": {
+     "text": "Program started"
+    },
+    "message": {
+     "text": "Recipe “{name}”",
+     "params": {
+      "name": "Altbier"
+     }
+    },
+    "notify": true
+   },
+   {
+    "id": 3,
+    "t": 1773482445000,
+    "deviceId": "D1",
+    "type": "step",
+    "severity": "info",
+    "title": {
+     "text": "Rest {n}/{m}",
+     "params": {
+      "m": 2,
+      "n": 1
+     }
+    },
+    "message": {
+     "text": "Setpoint {temp}, rest time {n} min.",
+     "params": {
+      "n": 60,
+      "temp": "63 °C"
+     }
+    },
+    "notify": false
+   },
+   {
+    "id": 4,
+    "t": 1773482626000,
+    "deviceId": "D1",
+    "type": "offline",
+    "severity": "alarm",
+    "title": {
+     "text": "Braumeister offline"
+    },
+    "message": {
+     "text": "No message from the Braumeister any more although a program was running. Check WiFi, power and the server!"
+    },
+    "notify": true
+   }
+  ],
+  "history": [
+   {
+    "d": "D1",
+    "t": 1773482415000,
+    "temp": 20,
+    "target": null,
+    "heat": 0
+   },
+   {
+    "d": "D1",
+    "t": 1773482445000,
+    "temp": 63,
+    "target": 63,
+    "heat": 1
+   }
+  ]
+ },
+ "mashed": {
+  "devices": [
+   {
+    "id": "D1",
+    "online": true,
+    "lastSeen": 1773482505000,
+    "status": {
+     "unit": "C",
+     "code": 2910,
+     "targetC": 73,
+     "tempC": 73,
+     "stepSeconds": 900,
+     "sinceStateSeconds": 900,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 180,
+     "buttons": "APHT",
+     "pump": "on",
+     "heater": "on",
+     "beep": true,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": {
+     "unit": "C",
+     "slots": [
+      {
+       "slot": 0,
+       "name": "Altbier",
+       "mashIn": 60,
+       "rests": [
+        {
+         "temp": 63,
+         "min": 60
+        },
+        {
+         "temp": 73,
+         "min": 15
+        }
+       ],
+       "boilMin": 60,
+       "boilTemp": 100,
+       "hops": [
+        60,
+        10
+       ]
+      },
+      {
+       "slot": 1,
+       "name": "Weizen",
+       "mashIn": 57,
+       "rests": [
+        {
+         "temp": 64,
+         "min": 45
+        },
+        {
+         "temp": 72,
+         "min": 30
+        }
+       ],
+       "boilMin": 90,
+       "boilTemp": 100,
+       "hops": [
+        75
+       ]
+      }
+     ]
+    },
+    "readiness": {
+     "ready": false,
+     "reasons": [
+      {
+       "code": "program_running",
+       "text": {
+        "text": "A program is running."
+       }
+      },
+      {
+       "code": "alarm",
+       "text": {
+        "text": "The Braumeister is waiting for a confirmation."
+       }
+      }
+     ]
+    },
+    "state": {
+     "text": {
+      "text": "Mashing finished"
+     },
+     "guess": false
+    },
+    "running": true,
+    "progressPct": 57,
+    "remainingSec": null,
+    "recipeName": "Altbier",
+    "recipeSlot": 0,
+    "restNumber": 1,
+    "restIndex": null,
+    "hop": null,
+    "alarm": {
+     "type": "rest_end",
+     "title": {
+      "text": "Mashing finished"
+     },
+     "message": {
+      "text": "Please confirm on the Braumeister (remove the malt pipe)."
+     }
+    },
+    "waiting": {
+     "title": {
+      "text": "Mashing finished"
+     },
+     "message": {
+      "text": "Please confirm on the Braumeister (remove the malt pipe)."
+     }
+    },
+    "heatingRate": 1.2
+   }
+  ],
+  "events": [
+   {
+    "id": 1,
+    "t": 1773482415000,
+    "deviceId": "D1",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   },
+   {
+    "id": 2,
+    "t": 1773482445000,
+    "deviceId": "D1",
+    "type": "program_start",
+    "severity": "info",
+    "title": {
+     "text": "Program started"
+    },
+    "message": {
+     "text": "Recipe “{name}”",
+     "params": {
+      "name": "Altbier"
+     }
+    },
+    "notify": true
+   },
+   {
+    "id": 3,
+    "t": 1773482460000,
+    "deviceId": "D1",
+    "type": "alarm",
+    "alarm": "mash_in",
+    "severity": "alarm",
+    "title": {
+     "text": "Mash-in temperature reached"
+    },
+    "message": {
+     "text": "Malt can be added now."
+    },
+    "notify": true
+   },
+   {
+    "id": 4,
+    "t": 1773482490000,
+    "deviceId": "D1",
+    "type": "step",
+    "severity": "info",
+    "title": {
+     "text": "Rest {n}/{m}",
+     "params": {
+      "m": 2,
+      "n": 1
+     }
+    },
+    "message": {
+     "text": "Setpoint {temp}, rest time {n} min.",
+     "params": {
+      "n": 60,
+      "temp": "63 °C"
+     }
+    },
+    "notify": false
+   },
+   {
+    "id": 5,
+    "t": 1773482505000,
+    "deviceId": "D1",
+    "type": "alarm",
+    "alarm": "rest_end",
+    "severity": "alarm",
+    "title": {
+     "text": "Mashing finished"
+    },
+    "message": {
+     "text": "Please confirm on the Braumeister (remove the malt pipe)."
+    },
+    "notify": true
+   }
+  ],
+  "history": [
+   {
+    "d": "D1",
+    "t": 1773482415000,
+    "temp": 20,
+    "target": null,
+    "heat": 0
+   },
+   {
+    "d": "D1",
+    "t": 1773482445000,
+    "temp": 40,
+    "target": 60,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482460000,
+    "temp": 60,
+    "target": 60,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482475000,
+    "temp": 61,
+    "target": 63,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482490000,
+    "temp": 63,
+    "target": 63,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482505000,
+    "temp": 73,
+    "target": 73,
+    "heat": 1
+   }
+  ]
+ },
+ "resting": {
+  "devices": [
+   {
+    "id": "D1",
+    "online": true,
+    "lastSeen": 1773482505000,
+    "status": {
+     "unit": "C",
+     "code": 2820,
+     "targetC": 63,
+     "tempC": 63,
+     "stepSeconds": 3600,
+     "sinceStateSeconds": 600,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 120,
+     "buttons": "APHT",
+     "pump": "on",
+     "heater": "on",
+     "beep": false,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": {
+     "unit": "C",
+     "slots": [
+      {
+       "slot": 0,
+       "name": "Altbier",
+       "mashIn": 60,
+       "rests": [
+        {
+         "temp": 63,
+         "min": 60
+        },
+        {
+         "temp": 73,
+         "min": 15
+        }
+       ],
+       "boilMin": 60,
+       "boilTemp": 100,
+       "hops": [
+        60,
+        10
+       ]
+      },
+      {
+       "slot": 1,
+       "name": "Weizen",
+       "mashIn": 57,
+       "rests": [
+        {
+         "temp": 64,
+         "min": 45
+        },
+        {
+         "temp": 72,
+         "min": 30
+        }
+       ],
+       "boilMin": 90,
+       "boilTemp": 100,
+       "hops": [
+        75
+       ]
+      }
+     ]
+    },
+    "readiness": {
+     "ready": false,
+     "reasons": [
+      {
+       "code": "program_running",
+       "text": {
+        "text": "A program is running."
+       }
+      }
+     ]
+    },
+    "state": {
+     "text": {
+      "text": "Rest"
+     },
+     "guess": false
+    },
+    "running": true,
+    "progressPct": 38,
+    "remainingSec": 3000,
+    "recipeName": "Altbier",
+    "recipeSlot": 0,
+    "restNumber": 1,
+    "restIndex": 0,
+    "hop": null,
+    "alarm": null,
+    "waiting": null,
+    "heatingRate": 1.2
+   }
+  ],
+  "events": [
+   {
+    "id": 1,
+    "t": 1773482415000,
+    "deviceId": "D1",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   },
+   {
+    "id": 2,
+    "t": 1773482445000,
+    "deviceId": "D1",
+    "type": "program_start",
+    "severity": "info",
+    "title": {
+     "text": "Program started"
+    },
+    "message": {
+     "text": "Recipe “{name}”",
+     "params": {
+      "name": "Altbier"
+     }
+    },
+    "notify": true
+   },
+   {
+    "id": 3,
+    "t": 1773482460000,
+    "deviceId": "D1",
+    "type": "alarm",
+    "alarm": "mash_in",
+    "severity": "alarm",
+    "title": {
+     "text": "Mash-in temperature reached"
+    },
+    "message": {
+     "text": "Malt can be added now."
+    },
+    "notify": true
+   },
+   {
+    "id": 4,
+    "t": 1773482490000,
+    "deviceId": "D1",
+    "type": "step",
+    "severity": "info",
+    "title": {
+     "text": "Rest {n}/{m}",
+     "params": {
+      "m": 2,
+      "n": 1
+     }
+    },
+    "message": {
+     "text": "Setpoint {temp}, rest time {n} min.",
+     "params": {
+      "n": 60,
+      "temp": "63 °C"
+     }
+    },
+    "notify": false
+   }
+  ],
+  "history": [
+   {
+    "d": "D1",
+    "t": 1773482415000,
+    "temp": 20,
+    "target": null,
+    "heat": 0
+   },
+   {
+    "d": "D1",
+    "t": 1773482445000,
+    "temp": 40,
+    "target": 60,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482460000,
+    "temp": 60,
+    "target": 60,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482475000,
+    "temp": 61,
+    "target": 63,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482490000,
+    "temp": 63,
+    "target": 63,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482505000,
+    "temp": 63,
+    "target": 63,
+    "heat": 1
+   }
+  ]
+ },
+ "stopped": {
+  "devices": [
+   {
+    "id": "D1",
+    "online": true,
+    "lastSeen": 1773482460000,
+    "status": {
+     "unit": "C",
+     "code": 2820,
+     "targetC": 63,
+     "tempC": 63,
+     "stepSeconds": 3600,
+     "sinceStateSeconds": 600,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 120,
+     "buttons": "APHT",
+     "pump": "off",
+     "heater": "off",
+     "beep": false,
+     "lidAlarm": false,
+     "pausedDialog": true,
+     "delayRemaining": 0
+    },
+    "recipes": {
+     "unit": "C",
+     "slots": [
+      {
+       "slot": 0,
+       "name": "Altbier",
+       "mashIn": 60,
+       "rests": [
+        {
+         "temp": 63,
+         "min": 60
+        },
+        {
+         "temp": 73,
+         "min": 15
+        }
+       ],
+       "boilMin": 60,
+       "boilTemp": 100,
+       "hops": [
+        60,
+        10
+       ]
+      },
+      {
+       "slot": 1,
+       "name": "Weizen",
+       "mashIn": 57,
+       "rests": [
+        {
+         "temp": 64,
+         "min": 45
+        },
+        {
+         "temp": 72,
+         "min": 30
+        }
+       ],
+       "boilMin": 90,
+       "boilTemp": 100,
+       "hops": [
+        75
+       ]
+      }
+     ]
+    },
+    "readiness": {
+     "ready": false,
+     "reasons": [
+      {
+       "code": "program_running",
+       "text": {
+        "text": "A program is running."
+       }
+      }
+     ]
+    },
+    "state": {
+     "text": {
+      "text": "Program stopped"
+     },
+     "guess": false
+    },
+    "running": true,
+    "progressPct": 38,
+    "remainingSec": 3000,
+    "recipeName": "Altbier",
+    "recipeSlot": 0,
+    "restNumber": 1,
+    "restIndex": 0,
+    "hop": null,
+    "alarm": null,
+    "waiting": {
+     "title": {
+      "text": "Program stopped"
+     },
+     "message": {
+      "text": "Continue or cancel on the Braumeister."
+     }
+    },
+    "heatingRate": 1.2
+   }
+  ],
+  "events": [
+   {
+    "id": 1,
+    "t": 1773482415000,
+    "deviceId": "D1",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   },
+   {
+    "id": 2,
+    "t": 1773482445000,
+    "deviceId": "D1",
+    "type": "program_start",
+    "severity": "info",
+    "title": {
+     "text": "Program started"
+    },
+    "message": {
+     "text": "Recipe “{name}”",
+     "params": {
+      "name": "Altbier"
+     }
+    },
+    "notify": true
+   },
+   {
+    "id": 3,
+    "t": 1773482445000,
+    "deviceId": "D1",
+    "type": "step",
+    "severity": "info",
+    "title": {
+     "text": "Rest {n}/{m}",
+     "params": {
+      "m": 2,
+      "n": 1
+     }
+    },
+    "message": {
+     "text": "Setpoint {temp}, rest time {n} min.",
+     "params": {
+      "n": 60,
+      "temp": "63 °C"
+     }
+    },
+    "notify": false
+   },
+   {
+    "id": 4,
+    "t": 1773482460000,
+    "deviceId": "D1",
+    "type": "program_stop",
+    "severity": "info",
+    "title": {
+     "text": "Program stopped"
+    },
+    "notify": false
+   }
+  ],
+  "history": [
+   {
+    "d": "D1",
+    "t": 1773482415000,
+    "temp": 20,
+    "target": null,
+    "heat": 0
+   },
+   {
+    "d": "D1",
+    "t": 1773482445000,
+    "temp": 63,
+    "target": 63,
+    "heat": 1
+   },
+   {
+    "d": "D1",
+    "t": 1773482460000,
+    "temp": 63,
+    "target": 63,
+    "heat": 0
+   }
+  ]
+ },
+ "switchedOff": {
+  "devices": [
+   {
+    "id": "D1",
+    "online": false,
+    "lastSeen": 1773482415000,
+    "status": {
+     "unit": "C",
+     "code": 4006,
+     "targetC": 30,
+     "tempC": 25,
+     "stepSeconds": 0,
+     "sinceStateSeconds": 0,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 0,
+     "buttons": "APHT",
+     "pump": "off",
+     "heater": "off",
+     "beep": false,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": null,
+    "readiness": {
+     "ready": false,
+     "reasons": [
+      {
+       "code": "offline",
+       "text": {
+        "text": "The Braumeister does not report in (any more)."
+       }
+      }
+     ]
+    },
+    "state": {
+     "text": {
+      "text": "Manual mode"
+     },
+     "guess": false
+    },
+    "running": false,
+    "progressPct": null,
+    "remainingSec": null,
+    "recipeSlot": null,
+    "restNumber": null,
+    "restIndex": null,
+    "hop": null,
+    "alarm": null,
+    "waiting": null,
+    "heatingRate": 1.2
+   }
+  ],
+  "events": [
+   {
+    "id": 1,
+    "t": 1773482415000,
+    "deviceId": "D1",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   },
+   {
+    "id": 2,
+    "t": 1773482596000,
+    "deviceId": "D1",
+    "type": "offline",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister offline"
+    },
+    "notify": false
+   }
+  ],
+  "history": [
+   {
+    "d": "D1",
+    "t": 1773482415000,
+    "temp": 25,
+    "target": 30,
+    "heat": 0
+   }
+  ]
+ },
+ "two": {
+  "devices": [
+   {
+    "id": "D2",
+    "online": true,
+    "lastSeen": 1773482415000,
+    "status": {
+     "unit": "C",
+     "code": 2910,
+     "targetC": 73,
+     "tempC": 73,
+     "stepSeconds": 900,
+     "sinceStateSeconds": 900,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 180,
+     "buttons": "APHT",
+     "pump": "on",
+     "heater": "on",
+     "beep": true,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": null,
+    "readiness": {
+     "ready": false,
+     "reasons": [
+      {
+       "code": "program_running",
+       "text": {
+        "text": "A program is running."
+       }
+      },
+      {
+       "code": "alarm",
+       "text": {
+        "text": "The Braumeister is waiting for a confirmation."
+       }
+      }
+     ]
+    },
+    "state": {
+     "text": {
+      "text": "Mashing finished"
+     },
+     "guess": false
+    },
+    "running": true,
+    "progressPct": 57,
+    "remainingSec": null,
+    "recipeSlot": 0,
+    "restNumber": 0,
+    "restIndex": null,
+    "hop": null,
+    "alarm": {
+     "type": "rest_end",
+     "title": {
+      "text": "Mashing finished"
+     },
+     "message": {
+      "text": "Please confirm on the Braumeister (remove the malt pipe)."
+     }
+    },
+    "waiting": {
+     "title": {
+      "text": "Mashing finished"
+     },
+     "message": {
+      "text": "Please confirm on the Braumeister (remove the malt pipe)."
+     }
+    },
+    "heatingRate": 1.2
+   },
+   {
+    "id": "D1",
+    "online": true,
+    "lastSeen": 1773482430000,
+    "status": {
+     "unit": "C",
+     "code": 101,
+     "targetC": null,
+     "tempC": 20,
+     "stepSeconds": 0,
+     "sinceStateSeconds": 0,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 0,
+     "buttons": "EMSR",
+     "pump": "off",
+     "heater": "off",
+     "beep": false,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": null,
+    "readiness": {
+     "ready": true,
+     "reasons": []
+    },
+    "state": {
+     "text": {
+      "text": "Main menu"
+     },
+     "guess": false
+    },
+    "running": false,
+    "progressPct": null,
+    "remainingSec": null,
+    "recipeSlot": null,
+    "restNumber": null,
+    "restIndex": null,
+    "hop": null,
+    "alarm": null,
+    "waiting": null,
+    "heatingRate": 1.2
+   }
+  ],
+  "events": [
+   {
+    "id": 1,
+    "t": 1773482415000,
+    "deviceId": "D2",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   },
+   {
+    "id": 2,
+    "t": 1773482415000,
+    "deviceId": "D2",
+    "type": "alarm",
+    "alarm": "rest_end",
+    "severity": "alarm",
+    "title": {
+     "text": "Mashing finished"
+    },
+    "message": {
+     "text": "Please confirm on the Braumeister (remove the malt pipe)."
+    },
+    "notify": true
+   },
+   {
+    "id": 3,
+    "t": 1773482415000,
+    "deviceId": "D2",
+    "type": "program_start",
+    "severity": "info",
+    "title": {
+     "text": "Program started"
+    },
+    "message": {
+     "text": "Automatic program running"
+    },
+    "notify": true
+   },
+   {
+    "id": 4,
+    "t": 1773482430000,
+    "deviceId": "D1",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   }
+  ],
+  "history": [
+   {
+    "d": "D2",
+    "t": 1773482415000,
+    "temp": 73,
+    "target": 73,
+    "heat": 1
+   }
+  ]
+ },
+ "twoOneGone": {
+  "devices": [
+   {
+    "id": "D2",
+    "online": false,
+    "lastSeen": 1773482415000,
+    "status": {
+     "unit": "C",
+     "code": 101,
+     "targetC": null,
+     "tempC": 20,
+     "stepSeconds": 0,
+     "sinceStateSeconds": 0,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 0,
+     "buttons": "EMSR",
+     "pump": "off",
+     "heater": "off",
+     "beep": false,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": null,
+    "readiness": {
+     "ready": false,
+     "reasons": [
+      {
+       "code": "offline",
+       "text": {
+        "text": "The Braumeister does not report in (any more)."
+       }
+      }
+     ]
+    },
+    "state": {
+     "text": {
+      "text": "Main menu"
+     },
+     "guess": false
+    },
+    "running": false,
+    "progressPct": null,
+    "remainingSec": null,
+    "recipeSlot": null,
+    "restNumber": null,
+    "restIndex": null,
+    "hop": null,
+    "alarm": null,
+    "waiting": null,
+    "heatingRate": 1.2
+   },
+   {
+    "id": "D1",
+    "online": true,
+    "lastSeen": 1773482611000,
+    "status": {
+     "unit": "C",
+     "code": 101,
+     "targetC": null,
+     "tempC": 20,
+     "stepSeconds": 0,
+     "sinceStateSeconds": 0,
+     "recipeCount": 2,
+     "recipeSlot": 0,
+     "restIndex": 0,
+     "hopIndex": 0,
+     "minutesToHop": 0,
+     "progressRaw": 0,
+     "buttons": "EMSR",
+     "pump": "off",
+     "heater": "off",
+     "beep": false,
+     "lidAlarm": false,
+     "pausedDialog": false,
+     "delayRemaining": 0
+    },
+    "recipes": null,
+    "readiness": {
+     "ready": true,
+     "reasons": []
+    },
+    "state": {
+     "text": {
+      "text": "Main menu"
+     },
+     "guess": false
+    },
+    "running": false,
+    "progressPct": null,
+    "remainingSec": null,
+    "recipeSlot": null,
+    "restNumber": null,
+    "restIndex": null,
+    "hop": null,
+    "alarm": null,
+    "waiting": null,
+    "heatingRate": 1.2
+   }
+  ],
+  "events": [
+   {
+    "id": 1,
+    "t": 1773482415000,
+    "deviceId": "D2",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   },
+   {
+    "id": 2,
+    "t": 1773482596000,
+    "deviceId": "D2",
+    "type": "offline",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister offline"
+    },
+    "notify": false
+   },
+   {
+    "id": 3,
+    "t": 1773482611000,
+    "deviceId": "D1",
+    "type": "online",
+    "severity": "info",
+    "title": {
+     "text": "Braumeister online"
+    },
+    "notify": false
+   }
+  ],
+  "history": [
+   {
+    "d": "D2",
+    "t": 1773482415000,
+    "temp": 20,
+    "target": null,
+    "heat": 0
+   }
+  ]
+ }
+}

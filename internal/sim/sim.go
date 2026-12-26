@@ -245,7 +245,7 @@ func (d *Device) exchange(body string) (string, error) {
 // handle executes the command of an answer.
 func (d *Device) handle(answer string) {
 	d.quiet = true
-	for _, line := range strings.Split(answer, "\r\n") {
+	for line := range strings.SplitSeq(answer, "\r\n") {
 		switch {
 		case line == "$d=A":
 			d.recipes = []protocol.Recipe{}

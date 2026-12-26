@@ -22,7 +22,7 @@ const pingEvery = 20 * time.Second
 func (s *Server) subscribe() {
 	s.Engine.Listen(engine.Listeners{
 		Status:  func(snap engine.Snapshot) { s.send("status", snap) },
-		Event:   func(ev engine.Event, _ int) { s.send("event", ev) },
+		Event:   func(ev engine.Event) { s.send("event", ev) },
 		Job:     func(job engine.JobInfo) { s.send("job", job) },
 		Recipes: func() { s.send("recipes", struct{}{}) },
 	})

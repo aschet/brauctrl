@@ -42,7 +42,7 @@ func TestServerStartsServesAndStops(t *testing.T) {
 	url := fmt.Sprintf("http://127.0.0.1:%d/api/state", web)
 	var resp *http.Response
 	var err error
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		if resp, err = http.Get(url); err == nil {
 			break
 		}

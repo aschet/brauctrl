@@ -15,7 +15,7 @@ import (
 func parseGateway(table, iface string) string {
 	const rtfGateway = 0x2
 	best, bestMetric := "", 0
-	for _, line := range strings.Split(table, "\n") {
+	for line := range strings.SplitSeq(table, "\n") {
 		// Iface Destination Gateway Flags RefCnt Use Metric Mask …
 		f := strings.Fields(line)
 		if len(f) < 8 || f[0] != iface || f[1] != "00000000" || f[7] != "00000000" {

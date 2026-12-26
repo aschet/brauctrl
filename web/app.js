@@ -6,7 +6,7 @@
 // English is the original language: every visible text is written in English and passed through t(); the page is shown
 // in the language of the browser when there is a translation for it (locales/<code>.json).
 
-import { upsert, remove, normalize, nameChars, deviceName, recKey, forDevice, fromDevice, move, listKey } from './library.js';
+import { upsert, remove, normalize, nameChars, deviceName, recKey, forDevice, fromDevice, move, listKey, MAX_RESTS, MAX_HOPS, MAX_NAME, MAX_SLOTS } from './library.js';
 import { programRest, sameSubject, hopAdded } from './estimate.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -101,9 +101,17 @@ const fmtStamp = (ms) => (new Date(ms).toDateString() === new Date().toDateStrin
 
 // ------------------------------------------------------------------------------------ state
 
-const MAX_SLOTS = 10; // recipe slots of the device
-const MAX_NAME = 15; // characters of a recipe name on the device
-const S = { libRevision: 0, dev: null, devs: {}, names: {}, sel: localStorage.getItem('dev'), recipes: [], events: [], history: [], setup: null, job: null, tab: 'live' };
+// everything the pages show
+const S = {
+  tab: 'live',
+  devs: {}, names: {}, dev: null, sel: localStorage.getItem('dev'), // the snapshot of each device and the one shown
+  lost: false, // the server is not reachable
+  events: [], history: [], histDev: null, // the history and the device it belongs to
+  recipes: [], libRevision: 0, query: '', // the library and what is searched in it
+  plan: null, job: null, // the edited list of the device and the last transfer
+  setup: null, version: null, testAlarm: null,
+  recipesKey: '', settingsKey: '', // what the pages were drawn from
+};
 // several devices: S.devs contains the latest snapshot per device id, S.dev is the one shown
 const devName = (d) => S.names[d.id] || d.id;
 function pick() {
@@ -575,13 +583,13 @@ function editRecipe(rec, toSlot) {
       field(() => x.temp, (v) => { x.temp = v; }, t('Rest {n} temperature', { n: i + 1 })), unit('°C'),
       field(() => x.min, (v) => { x.min = v; }, t('Rest {n} minutes', { n: i + 1 })), unit('min'),
       del(() => { r.rests.splice(i, 1); drawRests(); check(); }))));
-    if (r.rests.length < 5) restsBox.append(h('button', { class: 'linkbtn addbtn', onclick: () => { r.rests.push({ temp: NaN, min: NaN }); drawRests(); check(); } }, t('+ Rest')));
+    if (r.rests.length < MAX_RESTS) restsBox.append(h('button', { class: 'linkbtn addbtn', onclick: () => { r.rests.push({ temp: NaN, min: NaN }); drawRests(); check(); } }, t('+ Rest')));
   };
   const drawHops = () => {
     hopsBox.replaceChildren(...r.hops.map((x, i) => line(t('Hops {n}', { n: i + 1 }),
       field(() => x, (v) => { r.hops[i] = v; }, t('Hops {n}', { n: i + 1 })), unit(t('min before the end')),
       del(() => { r.hops.splice(i, 1); drawHops(); check(); }))));
-    if (r.hops.length < 6) hopsBox.append(h('button', { class: 'linkbtn addbtn', onclick: () => { r.hops.push(NaN); drawHops(); check(); } }, t('+ Hops')));
+    if (r.hops.length < MAX_HOPS) hopsBox.append(h('button', { class: 'linkbtn addbtn', onclick: () => { r.hops.push(NaN); drawHops(); check(); } }, t('+ Hops')));
   };
   const save = h('button', { class: 'btn', onclick: async () => {
     try {
@@ -699,7 +707,7 @@ function renderRecipesNow() {
   const plan = syncPlan();
   const ready = d?.readiness;
   const job = S.job;
-  const busy = job && ['sending', 'queued', 'verifying'].includes(job.state);
+  const busy = job && ['sending', 'verifying'].includes(job.state);
   const problem = !d ? t('No Braumeister') : ready && !ready.ready ? joinMessages(ready.reasons.map((r) => r.text)) : null;
   const items = plan?.items ?? [];
   const onDevice = (r) => items.some((x) => recKey(x) === recKey(r));
@@ -776,7 +784,7 @@ function renderRecipesNow() {
   root.replaceChildren(libPanel, devPanel);
 }
 
-const JOB_STATE = { queued: N_('Waiting'), sending: N_('Transferring'), verifying: N_('Checking'), done: N_('Done'), failed: N_('Failed'), mismatch: N_('Mismatch') };
+const JOB_STATE = { sending: N_('Transferring'), verifying: N_('Checking'), done: N_('Done'), failed: N_('Failed'), mismatch: N_('Mismatch') };
 function jobView(j) {
   const cls = j.state === 'done' ? 'ok' : ['failed', 'mismatch'].includes(j.state) ? 'err' : 'warn';
   return h('p', { class: 'msg ' + cls }, tr(j.message) || (JOB_STATE[j.state] ? t(JOB_STATE[j.state]) : j.state));

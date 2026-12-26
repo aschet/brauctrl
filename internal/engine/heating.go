@@ -24,8 +24,7 @@ const (
 // that tells enough.
 func heatingRate(points []HistPoint, now int64, prior float64) (rate float64, span time.Duration, ok bool) {
 	var run []HistPoint // newest first
-	for i := len(points) - 1; i >= 0; i-- {
-		p := points[i]
+	for _, p := range slices.Backward(points) {
 		if time.Duration(now-p.T)*time.Millisecond >= rateWindow {
 			break
 		}

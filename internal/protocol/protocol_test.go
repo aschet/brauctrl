@@ -114,9 +114,9 @@ func TestRecipeLineRoundTrip(t *testing.T) {
 }
 
 func TestParseRecipeList(t *testing.T) {
-	count, slots := ParseRecipeList("2\r\n0X40X44X20X0X0X0X0X0X0X0X0X90X103X90X0X0X0X0X0.A\r\n1X40X44X20X0X0X0X0X0X0X0X0X90X103X90X0X0X0X0X0.B", "C")
-	if count != 2 || names(slots) != "A|B" {
-		t.Fatalf("list: %d %v", count, slots)
+	slots := ParseRecipeList("2\r\n0X40X44X20X0X0X0X0X0X0X0X0X90X103X90X0X0X0X0X0.A\r\n1X40X44X20X0X0X0X0X0X0X0X0X90X103X90X0X0X0X0X0.B", "C")
+	if names(slots) != "A|B" {
+		t.Fatalf("list: %v", slots)
 	}
 }
 
@@ -215,7 +215,7 @@ func TestOnlyRealNumbersCountInARecipe(t *testing.T) {
 		t.Fatal(err)
 	}
 	for label, n := range map[string]Num{"mashIn": r.MashIn, "boilMin": r.BoilMin, "boilTemp": r.BoilTemp, "rest minutes": r.Rests[0].Min} {
-		if IsInt(n) {
+		if isInt(n) {
 			t.Errorf("%s: %v must be missing", label, n)
 		}
 	}

@@ -4,9 +4,7 @@
 
 package protocol
 
-import (
-	"brauctrl/internal/i18n"
-)
+import "brauctrl/internal/i18n"
 
 // Screen / state codes (bm_stat field 3) -> texts and alarm classification.
 // Texts are English (the original language); they are translated by whoever shows them.

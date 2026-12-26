@@ -14,7 +14,7 @@ import (
 
 func query(name string, qtype uint16) []byte {
 	q := []byte{0x12, 0x34, 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0}
-	for _, l := range strings.Split(name, ".") {
+	for l := range strings.SplitSeq(name, ".") {
 		q = append(q, byte(len(l)))
 		q = append(q, l...)
 	}

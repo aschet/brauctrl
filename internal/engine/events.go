@@ -38,7 +38,7 @@ func (e *Engine) event(dev *device, ev Event) {
 	}
 	for _, l := range e.listeners {
 		if l.Event != nil {
-			l.Event(ev, len(e.devices))
+			l.Event(ev)
 		}
 	}
 }
@@ -53,7 +53,7 @@ func (e *Engine) ClearEvents(deviceID string) {
 func (e *Engine) detectEvents(dev *device, prev, st *protocol.Status) {
 	e.detectStop(dev, prev, st)
 	e.detectAlarm(dev, st)
-	e.detectProgram(dev, prev, st)
+	e.detectProgram(dev, st)
 	if prev == nil || !sameCode(prev.Code, st.Code) {
 		e.detectStep(dev, prev, st)
 	}
@@ -73,7 +73,7 @@ func (e *Engine) detectAlarm(dev *device, st *protocol.Status) {
 }
 
 // detectProgram reports the start and the end of the automatic program and counts its rests.
-func (e *Engine) detectProgram(dev *device, prev, st *protocol.Status) {
+func (e *Engine) detectProgram(dev *device, st *protocol.Status) {
 	running := protocol.IsProgramRunning(st.Code)
 	started := running && !dev.wasRunning
 	ended := !running && dev.wasRunning

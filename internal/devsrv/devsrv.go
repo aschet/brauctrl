@@ -75,6 +75,8 @@ type devRequest struct {
 	method, target, body, remote string
 }
 
+var headerEnd = []byte("\r\n\r\n")
+
 func (s *Server) handle(c net.Conn) {
 	defer c.Close()
 	if tc, ok := c.(*net.TCPConn); ok {
@@ -91,36 +93,13 @@ func (s *Server) handle(c net.Conn) {
 		n, err := c.Read(tmp)
 		if n > 0 {
 			buf = append(buf, tmp[:n]...)
-			if len(buf) > maxRequest*2 {
+			if len(buf) > maxRequest*2 || len(buf) > maxRequest && !bytes.Contains(buf, headerEnd) {
 				return
 			}
-			headEnd := bytes.Index(buf, []byte("\r\n\r\n"))
-			if headEnd < 0 {
-				if len(buf) > maxRequest {
-					return
-				}
-			} else {
-				lines := strings.Split(textutil.Latin1ToString(buf[:headEnd]), "\r\n")
-				first := strings.Split(lines[0], " ")
-				headers := map[string]string{}
-				for _, l := range lines[1:] {
-					if i := strings.Index(l, ":"); i > 0 {
-						headers[strings.ToLower(strings.TrimSpace(l[:i]))] = strings.TrimSpace(l[i+1:])
-					}
-				}
-				clen, err := strconv.Atoi(headers["content-length"])
-				if err != nil || clen < 0 {
-					clen = 0
-				}
-				if len(buf)-headEnd-4 >= clen {
-					req := devRequest{method: first[0], remote: remote,
-						body: textutil.Latin1ToString(buf[headEnd+4 : headEnd+4+clen])}
-					if len(first) > 1 {
-						req.target = first[1]
-					}
-					s.respond(c, req)
-					return
-				}
+			if req, complete := parseRequest(buf); complete {
+				req.remote = remote
+				s.respond(c, req)
+				return
 			}
 		}
 		if err != nil {
@@ -130,6 +109,33 @@ func (s *Server) handle(c net.Conn) {
 			return
 		}
 	}
+}
+
+// parseRequest reads the request at the start of buf; complete is false while bytes of it are missing.
+func parseRequest(buf []byte) (req devRequest, complete bool) {
+	head, body, found := bytes.Cut(buf, headerEnd)
+	if !found {
+		return req, false
+	}
+	lines := strings.Split(textutil.Latin1ToString(head), "\r\n")
+	var rest string
+	req.method, rest, _ = strings.Cut(lines[0], " ")
+	req.target, _, _ = strings.Cut(rest, " ")
+	length := 0 // a missing or malformed length: no body
+	for _, l := range lines[1:] {
+		if name, value, ok := strings.Cut(l, ":"); ok && strings.EqualFold(strings.TrimSpace(name), "content-length") {
+			n, err := strconv.Atoi(strings.TrimSpace(value))
+			if err != nil || n < 0 {
+				n = 0
+			}
+			length = n
+		}
+	}
+	if len(body) < length {
+		return req, false
+	}
+	req.body = textutil.Latin1ToString(body[:length])
+	return req, true
 }
 
 func (s *Server) build(status int, text, body string) []byte {

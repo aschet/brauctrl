@@ -9,6 +9,7 @@ import (
 	"context"
 	"net"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -57,14 +58,17 @@ func Load() *Config {
 	return c
 }
 
-// SpeidelHosts are the host names the device uses (verified in firmware 1.1.27 and 1.1.31).
-var SpeidelHosts = []string{"api2.myspeidel.com", "firmware.myspeidel.com", "www.myspeidel.com"}
+// DeviceHosts are the host names the Braumeister connects to (verified in firmware 1.1.27 and 1.1.31).
+var DeviceHosts = []string{"api2.myspeidel.com", "firmware.myspeidel.com"}
 
-// LanAddress is a network interface address of this computer, shown in the web interface.
+// RedirectedHosts are the names the built-in DNS server answers with the address of this computer.
+var RedirectedHosts = append(slices.Clone(DeviceHosts), "www.myspeidel.com")
+
+// LanAddress is the address of a network interface of this computer.
 type LanAddress struct {
-	Name    string `json:"name"`
-	Address string `json:"address"`
-	Netmask string `json:"netmask"`
+	Name    string
+	Address string
+	Netmask string
 }
 
 // ServerAddress picks the address the Braumeister has to use from the addresses of this computer: the one the computer

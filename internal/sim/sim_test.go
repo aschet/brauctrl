@@ -33,7 +33,7 @@ func TestRecipeLinesAreAlwaysCelsius(t *testing.T) {
 	if !regexp.MustCompile(`^1\r\n0X104X145X30X145X0X145X0X145X0X145X0X60X212X60X0X0X0X0X0\.Test$`).MatchString(reported) {
 		t.Fatalf("reported: %q", reported)
 	}
-	_, slots := protocol.ParseRecipeList(reported, "F")
+	slots := protocol.ParseRecipeList(reported, "F")
 	if back := slots[0]; back.MashIn != 40 || back.Rests[0].Temp != 63 || back.BoilTemp != 100 {
 		t.Fatalf("round trip: %+v", back)
 	}

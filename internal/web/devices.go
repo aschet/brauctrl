@@ -47,7 +47,7 @@ func (s *Server) history(r *http.Request) (any, error) {
 func (s *Server) historyCSV(rw http.ResponseWriter, r *http.Request) {
 	points, err := s.points(r, maxHistory)
 	if err != nil {
-		answer(func(*http.Request) (any, error) { return nil, err }).ServeHTTP(rw, r)
+		writeFailure(rw, err)
 		return
 	}
 	h := rw.Header()
@@ -97,7 +97,7 @@ func (s *Server) setup(*http.Request) (any, error) {
 	own := config.ServerAddress(config.LanAddresses())
 	failed := s.dnsFailed.Load()
 	return map[string]any{"address": own.Address, "netmask": own.Netmask, "gateway": config.Gateway(own.Name),
-		"hosts": config.SpeidelHosts[:2], "dns": s.DNS && !failed, "dnsFailed": failed}, nil
+		"hosts": config.DeviceHosts, "dns": s.DNS && !failed, "dnsFailed": failed}, nil
 }
 
 func (s *Server) setSettings(r *http.Request) (any, error) {

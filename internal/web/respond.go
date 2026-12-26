@@ -57,30 +57,37 @@ func answer(h func(*http.Request) (any, error)) http.Handler {
 	return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(rw, r.Body, maxBody)
 		out, err := h(r)
-		var refused *httpError
-		var failed *engine.Error
-		var invalid i18n.Msg
-		var conflict *libraryConflict
-		switch {
-		case err == nil:
-			writeJSON(rw, http.StatusOK, out)
-		case errors.As(err, &refused):
-			writeError(rw, refused.status, refused.msg)
-		case errors.As(err, &failed):
-			status, known := engineStatus[failed.Code]
-			if !known {
-				status = http.StatusUnprocessableEntity
-			}
-			writeJSON(rw, status, errorBody{failed.Msg, failed.Code})
-		case errors.As(err, &conflict):
-			writeJSON(rw, http.StatusConflict, conflict)
-		case errors.As(err, &invalid):
-			writeError(rw, http.StatusBadRequest, invalid)
-		default:
-			slog.Error("web request failed", "err", err)
-			writeError(rw, http.StatusInternalServerError, i18n.M("Internal error"))
+		if err != nil {
+			writeFailure(rw, err)
+			return
 		}
+		writeJSON(rw, http.StatusOK, out)
 	})
+}
+
+// writeFailure answers a request that failed.
+func writeFailure(rw http.ResponseWriter, err error) {
+	var refused *httpError
+	var failed *engine.Error
+	var invalid i18n.Msg
+	var conflict *libraryConflict
+	switch {
+	case errors.As(err, &refused):
+		writeError(rw, refused.status, refused.msg)
+	case errors.As(err, &failed):
+		status, known := engineStatus[failed.Code]
+		if !known {
+			status = http.StatusUnprocessableEntity
+		}
+		writeJSON(rw, status, errorBody{failed.Msg, failed.Code})
+	case errors.As(err, &conflict):
+		writeJSON(rw, http.StatusConflict, conflict)
+	case errors.As(err, &invalid):
+		writeError(rw, http.StatusBadRequest, invalid)
+	default:
+		slog.Error("web request failed", "err", err)
+		writeError(rw, http.StatusInternalServerError, i18n.M("Internal error"))
+	}
 }
 
 // readBody reads a request body whose Content-Type is one of types; an empty body needs none.

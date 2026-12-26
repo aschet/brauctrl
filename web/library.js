@@ -8,6 +8,8 @@
 // limits of the device (see RecipeInput in docs/openapi.yaml)
 export const MAX_RESTS = 5;
 export const MAX_HOPS = 6;
+export const MAX_NAME = 15; // characters of a recipe name
+export const MAX_SLOTS = 10; // recipes the device stores
 
 /** random identifier; crypto.randomUUID needs a secure context, which a plain-HTTP LAN address is not */
 function newId() {
@@ -45,8 +47,8 @@ const BASE = new Map([...BASE_FROM].map((c, i) => [c, BASE_TO[i]]));
 BASE.set('\u00a0', ' ');
 /** the text with the characters the device takes only; spaces stay where they are, so it can be used while typing */
 export const nameChars = (text) => [...String(text ?? '').normalize('NFC')].map((c) => BASE.get(c) ?? c).join('').replace(/[^\x20-\x3a\x3c-\x7e\xa1-\xac\xae-\xff]/g, '');
-export const deviceName = (n) => nameChars(n).trim().slice(0, 15).trim();
-export const normName = (n) => deviceName(n).toLowerCase();
+export const deviceName = (n) => nameChars(n).trim().slice(0, MAX_NAME).trim();
+const normName = (n) => deviceName(n).toLowerCase();
 export const recKey = (r) => JSON.stringify([normName(r.name), r.mashIn, (r.rests ?? []).filter((x) => x.min > 0).map((x) => [x.temp, x.min]), r.boilMin, r.boilTemp, (r.hops ?? []).filter((x) => x > 0).sort((a, b) => b - a)]);
 
 /** adds a recipe or replaces the one with the same id; returns the stored recipe */

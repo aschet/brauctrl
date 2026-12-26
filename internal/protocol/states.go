@@ -4,9 +4,7 @@
 
 package protocol
 
-import (
-	"brauctrl/internal/i18n"
-)
+import "brauctrl/internal/i18n"
 
 // stateHopConfirmed follows a confirmed hop addition, or one whose signal has run out.
 const stateHopConfirmed = 3085
@@ -70,33 +68,33 @@ type Alarm struct {
 	Code    *int     `json:"-"`
 }
 
-// ScreenAlarm returns what the screen of a state waits for, nil for other states. Such a screen is left only by a
-// confirmation, also when it does not beep any more: after the program was stopped and continued there, it is silent.
-func ScreenAlarm(code *int) *Alarm {
-	typ := LookupState(code).Alarm
-	if typ == "" {
-		return nil
-	}
+// newAlarm is the alarm of a kind, raised in a state.
+func newAlarm(typ string, code *int) *Alarm {
 	a := alarmText[typ]
 	return &Alarm{Type: typ, Title: i18n.M(a.title), Message: i18n.M(a.message), Code: code}
 }
 
+// ScreenAlarm returns what the screen of a state waits for, nil for other states. Such a screen is left only by a
+// confirmation, also when it does not beep any more: after the program was stopped and continued there, it is silent.
+func ScreenAlarm(code *int) *Alarm {
+	if typ := LookupState(code).Alarm; typ != "" {
+		return newAlarm(typ, code)
+	}
+	return nil
+}
+
 // ActiveAlarm returns the alarm of a status, or nil.
 func ActiveAlarm(st *Status) *Alarm {
-	if st == nil {
+	switch {
+	case st == nil:
+		return nil
+	case st.LidAlarm:
+		return newAlarm("lid", st.Code)
+	case !st.Beep || st.Code != nil && *st.Code == stateHopConfirmed: // there the signal of the addition ends
 		return nil
 	}
-	typ := ""
-	if st.LidAlarm {
-		typ = "lid"
-	} else if st.Beep && !(st.Code != nil && *st.Code == stateHopConfirmed) { // there the signal of the addition ends
-		if typ = LookupState(st.Code).Alarm; typ == "" {
-			typ = "generic"
-		}
+	if typ := LookupState(st.Code).Alarm; typ != "" {
+		return newAlarm(typ, st.Code)
 	}
-	if typ == "" {
-		return nil
-	}
-	a := alarmText[typ]
-	return &Alarm{Type: typ, Title: i18n.M(a.title), Message: i18n.M(a.message), Code: st.Code}
+	return newAlarm("generic", st.Code)
 }

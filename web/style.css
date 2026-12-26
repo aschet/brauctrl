@@ -131,8 +131,6 @@ main { max-width: 1060px; margin: 0 auto; padding: 12px 12px 24px; }
 .conn { color: var(--on-navy-muted); }
 .conn.warn { border-color: #ff5c52; background: #ff5c52; color: #2b0300; }
 
-/* the device waits for the user */
-
 /* steps of the program */
 /* one grid for all steps, so that temperatures and times stand in columns of their own */
 .tl { display: grid; grid-template-columns: 1fr auto auto; column-gap: 16px; list-style: none; margin: 0; padding: 0; }
@@ -152,7 +150,6 @@ main { max-width: 1060px; margin: 0 auto; padding: 12px 12px 24px; }
 
 /* events */
 .events { max-height: 220px; overflow: auto; }
-.panel-head select { width: auto; }
 .events ul { list-style: none; margin: 0; padding: 0; }
 .events li { display: flex; gap: 10px; padding: 4px 0; border-top: 1px solid var(--line); }
 .events li:first-child { border-top: 0; }
@@ -177,7 +174,6 @@ button, input, select, summary { font: inherit; }
 button:disabled { opacity: .4; cursor: not-allowed; }
 .linkbtn { background: none; border: 0; min-height: var(--control); padding: 0; color: var(--link); cursor: pointer; }
 .linkbtn:hover:not(:disabled) { text-decoration: underline; }
-.linkbtn.danger { color: var(--bad); }
 .panel-head .linkbtn { min-height: 0; white-space: nowrap; }
 .icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--control); height: var(--control); padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .icon svg { width: 16px; height: 16px; stroke-width: 1.5; }
@@ -303,7 +299,7 @@ details summary { cursor: pointer; padding: 3px 0; font-size: .85rem; }
   .sendbar { position: sticky; bottom: calc(48px + env(safe-area-inset-bottom)); margin: 8px -10px 0; padding: 8px 10px; }
   .sendbar .btn:last-child { flex: 1; }
   #toasts { bottom: calc(56px + env(safe-area-inset-bottom)); }
-  dialog, dialog.wide { width: 100vw; max-width: 100vw; max-height: 100dvh; margin: auto 0 0; }
+  dialog { width: 100vw; max-width: 100vw; max-height: 100dvh; margin: auto 0 0; }
   dialog:has(input:not([type=checkbox])) { margin: 0 0 auto; } /* stays above the keyboard of the phone */
 }
 /* phone with the keyboard open: the page choice makes room for the input */

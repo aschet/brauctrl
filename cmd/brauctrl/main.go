@@ -200,14 +200,14 @@ func shutdown(srv *http.Server) error {
 // wireLogging connects the engine to the log. The web interface is told the same.
 func wireLogging(eng *engine.Engine, lg logger) {
 	eng.Listen(engine.Listeners{
-		Event: func(ev engine.Event, _ int) {
+		Event: func(ev engine.Event) {
 			if ev.Severity == "alarm" {
 				lg.Warnf("%s", eventFields(ev))
 				return
 			}
 			lg.Printf("%s", eventFields(ev))
 		},
-		Command: func(id, _ string, label i18n.Msg) {
+		Command: func(id string, label i18n.Msg) {
 			lg.Printf("device=%s dir=send type=job msg=%s", textutil.LogValue(id), quoted("Sending to Braumeister: "+label.String()))
 		},
 	})
@@ -305,7 +305,7 @@ func serveDNS(ctx context.Context, lg logger, changes <-chan struct{}, look func
 // startDNS starts the DNS server and returns how to stop it, or nil if it cannot be started.
 func startDNS(lg logger, t dnsTarget) func() {
 	overrides := map[string]string{}
-	for _, h := range config.SpeidelHosts {
+	for _, h := range config.RedirectedHosts {
 		overrides[h] = t.address
 	}
 	d := &dnssrv.Server{Overrides: overrides, Upstream: t.upstream, Log: lg.Println}
@@ -319,6 +319,6 @@ func startDNS(lg logger, t dnsTarget) func() {
 		return nil
 	}
 	lg.Printf("DNS server: port %d, %s resolve to %s, everything else forwarded to %s",
-		dnsPort, strings.Join(config.SpeidelHosts[:2], " & "), t.address, t.upstream)
+		dnsPort, strings.Join(config.DeviceHosts, " & "), t.address, t.upstream)
 	return d.Close
 }

@@ -44,7 +44,7 @@ func TestBrokenFileKeepsDefaults(t *testing.T) {
 
 func TestAppendLine(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "l.jsonl")
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		if err := AppendLine(file, map[string]int{"i": i}); err != nil {
 			t.Fatal(err)
 		}

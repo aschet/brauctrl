@@ -56,7 +56,7 @@ func New(t *testing.T, o Options) *Env {
 	env := &Env{T: t, Clock: &Clock{}, Dir: t.TempDir()}
 	env.Engine = engine.New(env.Dir, engine.WithClock(env.Clock.Now))
 	env.Engine.Listen(engine.Listeners{
-		Event: func(ev engine.Event, _ int) { env.mu.Lock(); env.events = append(env.events, ev); env.mu.Unlock() },
+		Event: func(ev engine.Event) { env.mu.Lock(); env.events = append(env.events, ev); env.mu.Unlock() },
 		Job:   func(j engine.JobInfo) { env.mu.Lock(); env.job = j; env.mu.Unlock() },
 	})
 	ln, err := net.Listen("tcp", "127.0.0.1:0")

@@ -304,8 +304,8 @@ func (r *RestIn) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// IsInt reports whether v is a finite whole number.
-func IsInt(v Num) bool {
+// isInt reports whether v is a finite whole number.
+func isInt(v Num) bool {
 	f := float64(v)
 	return !math.IsNaN(f) && !math.IsInf(f, 0) && f == math.Trunc(f)
 }
@@ -323,22 +323,29 @@ func ValidateRecipe(r *RecipeIn) Validation {
 		v.Errors = append(v.Errors, i18n.M("No recipe"))
 		return v
 	}
-	name := SanitizeName(r.Name)
+	v.checkName(r.Name)
+	v.checkMash(r)
+	v.checkBoil(r)
+	return v
+}
+
+func (v *Validation) checkName(entered string) {
+	name := SanitizeName(entered)
 	if name == "" {
 		v.Errors = append(v.Errors, i18n.M("Name is missing"))
 	}
-	trimmed := []rune(strings.TrimSpace(r.Name))
+	trimmed := []rune(strings.TrimSpace(entered))
 	if len(trimmed) > MaxName {
 		v.Warnings = append(v.Warnings, i18n.M("The name is shortened to {n} characters: “{name}”", i18n.P{"n": MaxName, "name": name}))
 	}
-	short := trimmed
-	if len(short) > MaxName {
-		short = short[:MaxName]
-	}
-	if name != "" && SanitizeName(r.Name) != strings.TrimSpace(string(short)) {
+	if name != "" && name != strings.TrimSpace(string(trimmed[:min(len(trimmed), MaxName)])) {
 		v.Warnings = append(v.Warnings, i18n.M("Special characters replaced: “{name}”", i18n.P{"name": name}))
 	}
-	if !IsInt(r.MashIn) || r.MashIn < 0 || r.MashIn > 105 {
+}
+
+// checkMash checks the mash-in temperature and the rests.
+func (v *Validation) checkMash(r *RecipeIn) {
+	if !isInt(r.MashIn) || r.MashIn < 0 || r.MashIn > 105 {
 		v.Errors = append(v.Errors, i18n.M("Mash-in temperature: whole number 0–105 °C"))
 	} else if r.MashIn < 30 {
 		v.Warnings = append(v.Warnings, i18n.M("A mash-in temperature below 30 °C is unusual"))
@@ -347,10 +354,10 @@ func ValidateRecipe(r *RecipeIn) Validation {
 		v.Errors = append(v.Errors, i18n.M("At most {n} rests", i18n.P{"n": MaxRests}))
 	}
 	for i, x := range r.Rests {
-		if !IsInt(x.Temp) || x.Temp < 0 || x.Temp > 105 {
+		if !isInt(x.Temp) || x.Temp < 0 || x.Temp > 105 {
 			v.Errors = append(v.Errors, i18n.M("Rest {n}: temperature must be a whole number 0–105 °C", i18n.P{"n": i + 1}))
 		}
-		if !IsInt(x.Min) || x.Min < 1 || x.Min > 180 {
+		if !isInt(x.Min) || x.Min < 1 || x.Min > 180 {
 			v.Errors = append(v.Errors, i18n.M("Rest {n}: duration must be a whole number 1–180 min", i18n.P{"n": i + 1}))
 		}
 	}
@@ -362,23 +369,26 @@ func ValidateRecipe(r *RecipeIn) Validation {
 			v.Errors = append(v.Errors, i18n.M("Rest {n} is colder than rest {m}: the Braumeister rejects falling rest temperatures (it can only heat)", i18n.P{"n": i + 1, "m": i}))
 		}
 	}
-	if !IsInt(r.BoilMin) || r.BoilMin < 1 || r.BoilMin > 180 {
+}
+
+// checkBoil checks the boil and the hop additions.
+func (v *Validation) checkBoil(r *RecipeIn) {
+	if !isInt(r.BoilMin) || r.BoilMin < 1 || r.BoilMin > 180 {
 		v.Errors = append(v.Errors, i18n.M("Boil time: whole number 1–180 min"))
 	}
-	if !IsInt(r.BoilTemp) || r.BoilTemp < 70 || r.BoilTemp > 105 {
+	if !isInt(r.BoilTemp) || r.BoilTemp < 70 || r.BoilTemp > 105 {
 		v.Errors = append(v.Errors, i18n.M("Boil temperature: whole number 70–105 °C (usually 100–103)"))
 	}
 	if len(r.Hops) > MaxHops {
 		v.Errors = append(v.Errors, i18n.M("At most {n} hop additions", i18n.P{"n": MaxHops}))
 	}
 	for i, h := range r.Hops {
-		if !IsInt(h) || h < 1 || h > 180 {
+		if !isInt(h) || h < 1 || h > 180 {
 			v.Errors = append(v.Errors, i18n.M("Hop addition {n}: whole number 1–180 min before the end of the boil", i18n.P{"n": i + 1}))
-		} else if IsInt(r.BoilMin) && h > r.BoilMin {
+		} else if isInt(r.BoilMin) && h > r.BoilMin {
 			v.Errors = append(v.Errors, i18n.M("Hop addition {n} ({h} min) is longer than the boil time ({b} min): the Braumeister rejects that", i18n.P{"n": i + 1, "h": int(h), "b": int(r.BoilMin)}))
 		}
 	}
-	return v
 }
 
 // FormatRecipeLine encodes a library recipe as the device's slot line (without the leading "$rz=").
@@ -388,7 +398,7 @@ func ValidateRecipe(r *RecipeIn) Validation {
 func FormatRecipeLine(slot int, r *RecipeIn) string {
 	rests := make([]string, 0, MaxRests)
 	last := int(r.MashIn)
-	for i := 0; i < MaxRests; i++ {
+	for i := range MaxRests {
 		if i < len(r.Rests) {
 			last = int(r.Rests[i].Temp)
 			rests = append(rests, fmt.Sprintf("%dX%d", last, int(r.Rests[i].Min)))
@@ -414,11 +424,11 @@ func FormatRecipeLine(slot int, r *RecipeIn) string {
 
 // ParseRecipeLine decodes one slot line as sent by the device ("0X40X44X20X...X0.Weizen").
 func ParseRecipeLine(line, unit string) *Recipe {
-	dot := strings.Index(line, ".")
-	if dot < 0 {
+	before, after, ok := strings.Cut(line, ".")
+	if !ok {
 		return nil
 	}
-	segs := strings.Split(line[:dot], "X")
+	segs := strings.Split(before, "X")
 	if len(segs) < 20 {
 		return nil
 	}
@@ -437,14 +447,14 @@ func ParseRecipeLine(line, unit string) *Recipe {
 		return v
 	}
 	r := &Recipe{Rests: []Rest{}, Hops: []int{}}
-	for i := 0; i < MaxRests; i++ {
+	for i := range MaxRests {
 		temp, mins := nums[2+i*2], nums[3+i*2]
 		if mins > 0 {
 			r.Rests = append(r.Rests, Rest{Temp: int(math.Round(t(temp))), Min: int(mins)})
 		}
 	}
 	r.Slot = int(nums[0])
-	r.Name = strings.TrimRight(line[dot+1:], "\r\n")
+	r.Name = strings.TrimRight(after, "\r\n")
 	r.MashIn = int(math.Round(t(nums[1])))
 	r.BoilMin = int(nums[12])
 	r.BoilTemp = int(math.Round(t(nums[13])))
@@ -456,31 +466,23 @@ func ParseRecipeLine(line, unit string) *Recipe {
 	return r
 }
 
-// ParseRecipeList parses an "rz" payload: "<count>\r\n<line>\r\n<line>..."
-func ParseRecipeList(payload, unit string) (count int, slots []Recipe) {
-	var lines []string
-	for _, l := range strings.Split(strings.ReplaceAll(payload, "\r\n", "\n"), "\n") {
-		if l = strings.TrimSpace(l); l != "" {
-			lines = append(lines, l)
+// ParseRecipeList parses an "rz" payload: "<count>\r\n<line>\r\n<line>..."; the lines that are recipes count.
+func ParseRecipeList(payload, unit string) []Recipe {
+	slots := []Recipe{}
+	first := true
+	for line := range strings.SplitSeq(payload, "\n") {
+		if line = strings.TrimSpace(line); line == "" {
+			continue
 		}
-	}
-	slots = []Recipe{}
-	countOK := false
-	if len(lines) > 0 {
-		if n, ok := number(lines[0]); ok {
-			count, countOK = int(n), true
+		if first { // the number of recipes
+			first = false
+			continue
 		}
-		lines = lines[1:]
-	}
-	for _, l := range lines {
-		if r := ParseRecipeLine(l, unit); r != nil {
+		if r := ParseRecipeLine(line, unit); r != nil {
 			slots = append(slots, *r)
 		}
 	}
-	if !countOK {
-		count = len(slots)
-	}
-	return count, slots
+	return slots
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -12,6 +12,7 @@ import (
 	"net"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -22,18 +23,12 @@ var nameserverRe = regexp.MustCompile(`^nameserver\s+(\d+\.\d+\.\d+\.\d+)`)
 // else a public name server.
 func ReadUpstream(selfIPs []string, router string) string {
 	if b, err := os.ReadFile("/etc/resolv.conf"); err == nil {
-		for _, l := range strings.Split(string(b), "\n") {
+		for l := range strings.SplitSeq(string(b), "\n") {
 			m := nameserverRe.FindStringSubmatch(l)
 			if len(m) < 2 || strings.HasPrefix(m[1], "127.") {
 				continue
 			}
-			self := false
-			for _, s := range selfIPs {
-				if s == m[1] {
-					self = true
-				}
-			}
-			if !self {
+			if !slices.Contains(selfIPs, m[1]) {
 				return m[1]
 			}
 		}
@@ -48,7 +43,7 @@ func ReadUpstream(selfIPs []string, router string) string {
 func dnsName(buf []byte, off int) (string, int, bool) {
 	var labels []string
 	p, end, jumped := off, off, false
-	for guard := 0; guard < 64; guard++ {
+	for range 64 {
 		if p >= len(buf) {
 			return "", 0, false
 		}

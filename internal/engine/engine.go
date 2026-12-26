@@ -56,13 +56,12 @@ type device struct {
 
 // Listeners are told what happens; any of them may be nil. They run with the engine locked and must not call it.
 type Listeners struct {
-	Status func(Snapshot)
-	// Event gets every event and the number of known devices.
-	Event   func(ev Event, devices int)
+	Status  func(Snapshot)
+	Event   func(Event)
 	Job     func(JobInfo)
 	Recipes func()
-	// Command gets each command that is sent to a device.
-	Command func(deviceID, command string, label i18n.Msg)
+	// Command gets the label of each command that is sent to a device.
+	Command func(deviceID string, label i18n.Msg)
 }
 
 // Engine tracks the state of the devices. All exported methods lock e.mu; the others expect a locked mutex.
@@ -169,7 +168,7 @@ func (e *Engine) HandleMessage(msg *protocol.DeviceMessage) string {
 	if cmd != "" {
 		for _, l := range e.listeners {
 			if l.Command != nil {
-				l.Command(dev.id, cmd, label)
+				l.Command(dev.id, label)
 			}
 		}
 	}
@@ -197,8 +196,7 @@ func (e *Engine) onRecipes(dev *device, payload string) {
 	if dev.status != nil {
 		unit = dev.status.Unit
 	}
-	_, slots := protocol.ParseRecipeList(payload, unit)
-	dev.recipes = &DevRecipes{Unit: unit, Slots: slots}
+	dev.recipes = &DevRecipes{Unit: unit, Slots: protocol.ParseRecipeList(payload, unit)}
 	e.dirty = true
 	if dev.job != nil {
 		dev.job.onRecipes(dev.recipes)

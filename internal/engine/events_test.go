@@ -18,7 +18,7 @@ func brew(t *testing.T) (*Engine, func(code int, beep string), *[]string, *time.
 	now := time.Unix(1_800_000_000, 0)
 	e := New(t.TempDir(), WithClock(func() time.Time { return now }))
 	var events []string
-	e.Listen(Listeners{Event: func(ev Event, _ int) {
+	e.Listen(Listeners{Event: func(ev Event) {
 		if ev.Type == "prompt" || ev.Type == "step" || ev.Type == "alarm" {
 			events = append(events, ev.Type+": "+ev.Title.String())
 		}
@@ -90,7 +90,7 @@ func TestRemove(t *testing.T) {
 func TestRestEventIsNumbered(t *testing.T) {
 	e, _, _, now := brew(t)
 	var got []string
-	e.Listen(Listeners{Event: func(ev Event, _ int) {
+	e.Listen(Listeners{Event: func(ev Event) {
 		if ev.Type == "step" {
 			got = append(got, ev.Title.String()+" | "+ev.Message.String())
 		}
@@ -112,7 +112,7 @@ func TestRestEventIsNumbered(t *testing.T) {
 func TestHopAlarmIsNumbered(t *testing.T) {
 	e, _, _, now := brew(t)
 	var got []string
-	e.Listen(Listeners{Event: func(ev Event, _ int) {
+	e.Listen(Listeners{Event: func(ev Event) {
 		if ev.Type == "alarm" {
 			got = append(got, ev.Title.String())
 		}

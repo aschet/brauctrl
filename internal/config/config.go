@@ -58,7 +58,7 @@ func Load() *Config {
 }
 
 // SpeidelHosts are the host names the device uses (verified in firmware 1.1.27 and 1.1.31).
-var SpeidelHosts = []string{"api2.myspeidel.com", "firmware.myspeidel.com", "gaermeister.myspeidel.com", "www.myspeidel.com"}
+var SpeidelHosts = []string{"api2.myspeidel.com", "firmware.myspeidel.com", "www.myspeidel.com"}
 
 // LanAddress is a network interface address of this computer, shown in the web interface.
 type LanAddress struct {

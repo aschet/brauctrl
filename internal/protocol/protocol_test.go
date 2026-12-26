@@ -6,6 +6,7 @@ package protocol
 
 import (
 	"encoding/json"
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -231,5 +232,16 @@ func TestAHopAdditionThatIsDueHasNoMinutesLeft(t *testing.T) {
 	st := ParseStatus("0X18:12XCX3080X1000X 100.0X3600X0X1X0X0X0X225XA00SXPiX010X0X0X65535")
 	if st == nil || st.MinutesToHop == nil || *st.MinutesToHop != 0 {
 		t.Fatalf("minutes to the hop addition: %+v", st)
+	}
+}
+
+// A Braumeister set to °F reports whole °F: the setpoint of a recipe comes back as the whole °C it was sent as.
+func TestSetpointInFahrenheit(t *testing.T) {
+	for c := 20; c <= 105; c++ {
+		f := c*9/5 + 32
+		s := ParseStatus(fmt.Sprintf("0X20:00XFX2820X%dX 191.5X60X0X1X0X0X0X0XAPHTXPHX000X0X0X0", f*10))
+		if s == nil || s.TargetC == nil || *s.TargetC != float64(c) || *s.TempC != 88.6 {
+			t.Fatalf("%d °C: %+v", c, s)
+		}
 	}
 }

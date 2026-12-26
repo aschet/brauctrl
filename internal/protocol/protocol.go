@@ -155,10 +155,11 @@ func ParseStatus(payload string) *Status {
 	}
 	if at(2) == "F" {
 		st.Unit = "F"
-		for _, t := range []*float64{st.TargetC, st.TempC} {
-			if t != nil {
-				*t = fToC(*t)
-			}
+		if st.TempC != nil {
+			*st.TempC = fToC(*st.TempC)
+		}
+		if st.TargetC != nil { // recipes are whole °C: a Braumeister in °F holds the same setpoint in whole °F
+			*st.TargetC = math.Round(fToC(*st.TargetC))
 		}
 	}
 	st.StepSeconds = num(6)

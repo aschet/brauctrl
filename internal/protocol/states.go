@@ -8,6 +8,9 @@ import (
 	"brauctrl/internal/i18n"
 )
 
+// stateHopConfirmed follows a confirmed hop addition, or one whose signal has run out.
+const stateHopConfirmed = 3085
+
 // StateInfo is the meaning of a state code of the device.
 type StateInfo struct {
 	Text   i18n.Msg
@@ -67,6 +70,17 @@ type Alarm struct {
 	Code    *int     `json:"-"`
 }
 
+// ScreenAlarm returns what the screen of a state waits for, nil for other states. Such a screen is left only by a
+// confirmation, also when it does not beep any more: after the program was stopped and continued there, it is silent.
+func ScreenAlarm(code *int) *Alarm {
+	typ := LookupState(code).Alarm
+	if typ == "" {
+		return nil
+	}
+	a := alarmText[typ]
+	return &Alarm{Type: typ, Title: i18n.M(a.title), Message: i18n.M(a.message), Code: code}
+}
+
 // ActiveAlarm returns the alarm of a status, or nil.
 func ActiveAlarm(st *Status) *Alarm {
 	if st == nil {
@@ -75,7 +89,7 @@ func ActiveAlarm(st *Status) *Alarm {
 	typ := ""
 	if st.LidAlarm {
 		typ = "lid"
-	} else if st.Beep {
+	} else if st.Beep && !(st.Code != nil && *st.Code == stateHopConfirmed) { // there the signal of the addition ends
 		if typ = LookupState(st.Code).Alarm; typ == "" {
 			typ = "generic"
 		}

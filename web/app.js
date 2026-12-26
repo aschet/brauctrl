@@ -7,7 +7,7 @@
 // in the language of the browser when there is a translation for it (locales/<code>.json).
 
 import { upsert, remove, normalize, nameChars, deviceName, recKey, forDevice, fromDevice, move, listKey } from './library.js';
-import { programRest } from './estimate.js';
+import { programRest, sameSubject, hopAdded } from './estimate.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -316,7 +316,7 @@ function stateTitle(d) {
     if (d.status.code === 2810) return t('Heating to rest {n}/{m}', which);
   }
   // the bar below the header names what the device waits for (a hop addition with its number), the status the stage
-  return step && d.waiting?.title.text.startsWith(d.state.text.text) ? step.label : tr(d.state.text);
+  return step && d.waiting && sameSubject(d.waiting.title.text, d.state.text.text) ? step.label : tr(d.state.text);
 }
 
 /** index of the stage the device is in now (or -1 when it cannot be told) */
@@ -361,8 +361,7 @@ function forecast(d) {
 function timeline(d) {
   const f = forecast(d);
   if (!f) return null;
-  const { stages, cur, left } = f;
-  const boilLeft = stages[cur].id === 'boil' ? left : null;
+  const { stages, cur } = f;
   const eta = has(f.sec) ? h('span', { class: 'note eta' }, t('earliest end {clock}', { clock: fmtClock(Date.now() + f.sec * 1000) })) : null;
   return h('section', { class: 'panel' },
     h('div', { class: 'panel-head' }, h('h2', {}, t('Steps')), eta),
@@ -374,7 +373,7 @@ function timeline(d) {
         h('span', { class: 'd' }, x.dur ?? ''), // as in the recipe: what is left stands with the setpoint
         x.hops?.length ? h('span', { class: 'thops' }, h('span', {}, t('Hop additions')),
           h('span', {}, x.hops.flatMap((m, j) => [j ? ', ' : null,
-            h('span', { class: state === 'done' || (has(boilLeft) && boilLeft < m * 60) ? 'done' : '' }, j < x.hops.length - 1 ? m : t('{n} min', { n: m }))]))) : null);
+            h('span', { class: state === 'done' || (state === 'now' && hopAdded(j, d.hop)) ? 'done' : '' }, j < x.hops.length - 1 ? m : t('{n} min', { n: m }))]))) : null);
     })));
 }
 

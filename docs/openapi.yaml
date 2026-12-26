@@ -753,7 +753,7 @@ components:
       properties:
         unit: { type: string, enum: [C, F], description: Temperature unit shown on the Braumeister. }
         code: { type: [integer, "null"], description: State code; Device.state provides its meaning. }
-        targetC: { type: [number, "null"], description: Target temperature, null if none is set. }
+        targetC: { type: [number, "null"], description: Target temperature, null if none is set and outside of the automatic program and manual mode. }
         tempC: { type: [number, "null"], description: Measured temperature. }
         stepSeconds: { type: number, description: Duration of the current step in seconds. }
         sinceStateSeconds: { type: number, description: Elapsed time of the current step in seconds. }

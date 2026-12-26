@@ -69,9 +69,6 @@ func (e *Engine) detectAlarm(dev *device, st *protocol.Status) {
 	if alarm == nil || (before != nil && before.Type == alarm.Type && sameScreen(before.Code, alarm.Code)) {
 		return
 	}
-	if alarm.Type == "finished" {
-		dev.sawFinished = true
-	}
 	e.event(dev, Event{Type: "alarm", Alarm: alarm.Type, Severity: "alarm", Title: alarm.Title, Message: alarm.Message, Notify: true})
 }
 
@@ -85,6 +82,10 @@ func (e *Engine) detectProgram(dev *device, prev, st *protocol.Status) {
 		dev.restCount = 0
 		dev.sawFinished = false
 		dev.boilReported = false
+	}
+	// the screens after the end of the boil; they need no signal to tell that the program is through
+	if running && *st.Code >= 3400 {
+		dev.sawFinished = true
 	}
 	switch {
 	case started:
@@ -144,7 +145,8 @@ func (e *Engine) detectStop(dev *device, prev, st *protocol.Status) {
 	case prev == nil || prev.PausedDialog == st.PausedDialog:
 	case st.PausedDialog:
 		e.event(dev, Event{Type: "program_stop", Severity: "info", Title: i18n.M("Program stopped")})
-	case sameCode(prev.Code, st.Code): // an abort leads to another state
+	// The program goes on in the same group of states (3070 is followed by 3001 or 3010), an abort leaves it.
+	case prev.Code != nil && st.Code != nil && *prev.Code/100 == *st.Code/100:
 		e.event(dev, Event{Type: "program_continue", Severity: "info", Title: i18n.M("Program continued")})
 	}
 }

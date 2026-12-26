@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Forecast of the time the running program still needs. The heating rate comes from the server.
+// What the status of a running program shows: the forecast of the time it still needs (the heating rate comes from the
+// server) and whether the bar below the header already names the state.
 
 const has = (v) => v !== null && v !== undefined;
 
@@ -23,3 +24,12 @@ export function programRest(stages, cur, temp, remainingSec, rate, setpoint) {
   });
   return sec;
 }
+
+/** whether what the Braumeister waits for and its state say the same, one of them possibly in more detail */
+export const sameSubject = (waiting, state) => waiting.startsWith(state) || state.startsWith(waiting);
+
+/**
+ * Whether the hop addition i of the recipe (0-based, in the order of adding) has been made. hop is what the Braumeister
+ * reports during the boil: the next addition, null once all are made.
+ */
+export const hopAdded = (i, hop) => !!hop && (hop.index === null || i < hop.index);

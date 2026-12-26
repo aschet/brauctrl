@@ -47,7 +47,14 @@ func (d *device) waiting(st *protocol.Status) *Waiting {
 	case info.Prompt:
 		return &Waiting{Title: info.Text, Message: i18n.M("The Braumeister is waiting for an input.")}
 	}
-	return nil
+	a := protocol.ScreenAlarm(st.Code)
+	if a == nil {
+		return nil
+	}
+	if a.Type == "hop" {
+		a.Title = d.hopTitle(st, a.Title)
+	}
+	return &Waiting{Title: a.Title, Message: a.Message}
 }
 
 // Snapshot is the complete picture of one device as the web interface shows it. The fields below Running are only set

@@ -629,6 +629,8 @@ Key 1 acts in two steps. The first press opens the notice window "Automatic stop
 - key 1 aborts: the state code changes to the target of key 1 (normally 3999 = reset program, or 2015 = recipe choice);
 - key 4 continues the program.
 
+Continuing during the boil depends on the wort temperature (V1.1.27 and V1.1.31). At 89 °C (191 °F) or above, the boil timer goes on from the elapsed time. Below 89 °C, the Braumeister returns to heating, and the boil timer starts again at 0 once the boil temperature is reached. Confirmed hop additions are not requested again.
+
 The first press of key 1 pauses the program also while a value editor (flag T or Z) is open.
 
 ### 8.4 Brew Control

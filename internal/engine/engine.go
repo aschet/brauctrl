@@ -176,6 +176,10 @@ func (e *Engine) HandleMessage(msg *protocol.DeviceMessage) string {
 }
 
 func (e *Engine) onStatus(dev *device, st *protocol.Status) {
+	// After a program the Braumeister keeps reporting its last setpoint although nothing is regulated any more.
+	if !protocol.IsProgramRunning(st.Code) && !protocol.IsManual(st.Code) {
+		st.TargetC = nil
+	}
 	prev := dev.status
 	dev.status = st
 	dev.statusSeq++

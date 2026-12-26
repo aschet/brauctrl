@@ -6,6 +6,7 @@ package engine
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"brauctrl/internal/protocol"
@@ -36,5 +37,26 @@ func TestProgramStoppedAtTheDevice(t *testing.T) {
 	}
 	if !slices.Equal(kinds, []string{"program_stop", "program_continue"}) {
 		t.Errorf("events: %v", kinds)
+	}
+}
+
+// Switching the Braumeister off after use in manual mode is normal; with pump or heater at work it is a fault.
+func TestLostInManualMode(t *testing.T) {
+	for flags, severity := range map[string]string{"phX": "info", "PhX": "alarm", "qiX": "alarm"} {
+		e := New(t.TempDir())
+		var got []Event
+		e.Listen(Listeners{Event: func(ev Event, _ int) {
+			if ev.Type == "offline" {
+				got = append(got, ev)
+			}
+		}})
+		e.HandleMessage(&protocol.DeviceMessage{Type: "bm_stat", DeviceID: "D1",
+			Payload: "0X17:38XCX4006X380X 20.5X3600X0X1X1X0X0X0XAPHTX" + flags + "X000X0X0X0"})
+		e.lose(e.devices["D1"])
+		if len(got) != 1 || got[0].Severity != severity || got[0].Notify != (severity == "alarm") {
+			t.Errorf("%s: %+v", flags, got)
+		} else if severity == "alarm" && !strings.Contains(got[0].Message.Text, "pump or the heater") {
+			t.Errorf("%s: %s", flags, got[0].Message.Text)
+		}
 	}
 }

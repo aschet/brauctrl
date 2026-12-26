@@ -805,12 +805,14 @@ components:
         deviceId: { type: string }
         type:
           type: string
-          enum: [online, offline, program_start, program_end, program_stop, program_continue, prompt, step, alarm, alarm_repeat, recipes_synced, recipes_failed]
+          enum: [online, offline, program_start, program_end, program_stop, program_continue, prompt, step, alarm, recipes_synced, recipes_failed]
           description: |
             online, offline: the Braumeister has started or stopped sending messages (offline after 3 minutes).
+            offline has severity alarm and notify true if the automatic program was running, or the manual mode
+            with pump or heater on.
             program_start, program_end, program_stop, program_continue: changes of the automatic program.
             prompt: an input is awaited without an acoustic signal. step: start of a rest or of the boil, once each.
-            alarm, alarm_repeat: a confirmation is requested, repeated every 2 minutes. recipes_synced,
+            alarm: a confirmation is requested, reported once. recipes_synced,
             recipes_failed: result of a recipe transfer.
         alarm: { $ref: "#/components/schemas/AlarmType" }
         severity: { type: string, enum: [info, alarm] }

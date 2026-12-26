@@ -195,16 +195,17 @@ func TestTheBoilTimeRunsOnWhileHopsAreDue(t *testing.T) {
 	}
 }
 
-func TestAnAlarmThatIsNotConfirmedIsRepeated(t *testing.T) {
+// The Braumeister beeps by itself until the input: brauctrl reports an alarm once.
+func TestAnAlarmIsReportedOnce(t *testing.T) {
 	env := testenv.New(t, testenv.Options{NoSim: true})
 	waiting := "0X18:12XCX2910X630X 63.0X60X0X1X0X0X0X0XAPHTXPhX010X0X0X0"
 	status(env, waiting)
+	reported := len(env.Events())
 	env.Clock.Advance(2*time.Minute + time.Second)
 	status(env, waiting)
 	env.Engine.Tick()
-	events := env.Events()
-	if last := events[len(events)-1]; last.Type != "alarm_repeat" || last.Message.String() != "Unconfirmed for 2 min." {
-		t.Errorf("reminder: %+v", last)
+	if events := env.Events(); len(events) != reported {
+		t.Errorf("repeated: %+v", events[reported:])
 	}
 }
 

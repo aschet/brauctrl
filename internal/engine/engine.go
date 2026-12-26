@@ -22,8 +22,6 @@ const (
 	onlineFor = 2 * time.Minute
 	// offlineAfter is the silence after which a device is reported as lost.
 	offlineAfter = 3 * time.Minute
-	// alarmRepeat is the time between reminders of an alarm that is not confirmed.
-	alarmRepeat = 2 * time.Minute
 )
 
 // device is everything the engine knows about one device. It is only touched under the engine's lock.
@@ -39,9 +37,7 @@ type device struct {
 	online        bool
 	lostInProgram bool // the device was reported as lost while a program ran
 
-	alarm       *protocol.Alarm
-	alarmSince  int64
-	alarmNotice int64 // when the alarm was last reported
+	alarm *protocol.Alarm
 
 	wasRunning   bool
 	sawFinished  bool
@@ -219,7 +215,7 @@ func (e *Engine) publish(dev *device) {
 	}
 }
 
-// Tick is called every few seconds by the host: offline detection, alarm reminders, retries and saving.
+// Tick is called every few seconds by the host: offline detection, retries and saving.
 func (e *Engine) Tick() {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -227,12 +223,6 @@ func (e *Engine) Tick() {
 		dev := e.devices[id]
 		if dev.online && e.since(dev.lastSeen) > offlineAfter {
 			e.lose(dev)
-		}
-		if dev.online && dev.alarm != nil && e.since(dev.alarmNotice) >= alarmRepeat {
-			dev.alarmNotice = e.millis()
-			e.event(dev, Event{Type: "alarm_repeat", Alarm: dev.alarm.Type, Severity: "alarm", Notify: true,
-				Title:   i18n.M("Reminder: {title}", i18n.P{"title": dev.alarm.Title}),
-				Message: i18n.M("Unconfirmed for {n} min.", i18n.P{"n": int(e.since(dev.alarmSince).Round(time.Minute).Minutes())})})
 		}
 		if dev.job != nil {
 			dev.job.onTick()
@@ -266,11 +256,17 @@ func (e *Engine) Remove(id string) error {
 // lose reports a device that sends nothing any more.
 func (e *Engine) lose(dev *device) {
 	dev.online = false
-	active := dev.status != nil && (protocol.IsProgramRunning(dev.status.Code) || protocol.IsManual(dev.status.Code))
+	// In manual mode with pump and heater off nothing is at work: switching the Braumeister off then is no fault.
+	st := dev.status
+	active := st != nil && (protocol.IsProgramRunning(st.Code) ||
+		protocol.IsManual(st.Code) && (st.Pump != "off" || st.Heater != "off"))
 	ev := Event{Type: "offline", Severity: "info", Title: i18n.M("Braumeister offline"), Notify: active}
 	if active {
 		ev.Severity = "alarm"
 		ev.Message = i18n.M("No message from the Braumeister any more although a program was running. Check WiFi, power and the server!")
+		if protocol.IsManual(st.Code) {
+			ev.Message = i18n.M("No message from the Braumeister any more although the pump or the heater was on. Check WiFi, power and the server!")
+		}
 	}
 	e.event(dev, ev)
 	dev.lostInProgram = active

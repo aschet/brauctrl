@@ -85,6 +85,7 @@ p { margin: 0; }
 .wait { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 6px 16px; border: 0; background: none; color: inherit; text-align: left; }
 .wait + .wait { border-top: 1px solid rgba(43, 26, 0, .3); }
 button.wait { cursor: pointer; }
+.wait.lost { background: var(--bad); color: #fff; }
 .wait-text { display: flex; flex-direction: column; min-width: 0; }
 .wait-text strong { font-size: 1.05rem; }
 .wait-go { font-size: 1.6rem; line-height: 1; }
@@ -247,12 +248,6 @@ input[type=search] { margin-bottom: 6px; }
 .toast { max-width: 92vw; padding: 7px 14px; background: var(--navy); color: #fff; pointer-events: auto; }
 .toast.err { background: var(--bad); }
 dialog { width: min(440px, 94vw); max-height: 92vh; overflow: auto; padding: 14px 16px; border: 2px solid var(--rule); background: var(--surface); color: var(--text); }
-#popup { width: min(360px, 92vw); margin: auto; }
-.notice { display: flex; flex-direction: column; }
-.notice + .notice { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-.notice time { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
-.notice strong { font: 400 1.25rem var(--slab); }
-.notice.sev-alarm strong { color: var(--bad); }
 dialog::backdrop { background: rgba(8, 24, 50, .6); }
 dialog ol { margin: 0 0 8px; padding-left: 1.4rem; }
 .dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }

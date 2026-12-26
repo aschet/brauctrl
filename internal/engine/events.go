@@ -69,8 +69,6 @@ func (e *Engine) detectAlarm(dev *device, st *protocol.Status) {
 	if alarm == nil || (before != nil && before.Type == alarm.Type && sameScreen(before.Code, alarm.Code)) {
 		return
 	}
-	dev.alarmSince = e.millis()
-	dev.alarmNotice = dev.alarmSince
 	if alarm.Type == "finished" {
 		dev.sawFinished = true
 	}

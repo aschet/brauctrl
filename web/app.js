@@ -103,7 +103,7 @@ const fmtStamp = (ms) => (new Date(ms).toDateString() === new Date().toDateStrin
 
 const MAX_SLOTS = 10; // recipe slots of the device
 const MAX_NAME = 15; // characters of a recipe name on the device
-const S = { libRevision: 0, dev: null, devs: {}, names: {}, sel: localStorage.getItem('dev'), recipes: [], events: [], history: [], setup: null, seenEvent: null, job: null, tab: 'live' };
+const S = { libRevision: 0, dev: null, devs: {}, names: {}, sel: localStorage.getItem('dev'), recipes: [], events: [], history: [], setup: null, job: null, tab: 'live' };
 // several devices: S.devs contains the latest snapshot per device id, S.dev is the one shown
 const devName = (d) => S.names[d.id] || d.id;
 function pick() {
@@ -121,8 +121,6 @@ function dropDevice(id) {
   delete S.devs[id];
   delete S.names[id];
   S.events = S.events.filter((e) => e.deviceId !== id);
-  for (const [key, ev] of notices) if (ev.deviceId === id) notices.delete(key);
-  renderPopup();
   if (S.sel === id) { S.sel = null; localStorage.removeItem('dev'); }
   if (S.dev?.id === id) { S.dev = null; S.job = null; }
   pick();
@@ -175,43 +173,20 @@ function systemNotify(ev) {
   try { new Notification(tr(ev.title), { body: tr(ev.message) ?? '', icon: 'icon.svg', tag: 'bm-' + (ev.alarm ?? ev.type), silent: !prefs.sound }); } catch { /* this browser does not allow it */ }
 }
 
-// ------------------------------------------------------------------------------------ popup
+// ------------------------------------------------------------------------------------ what needs attention
 
-// What went wrong stays on the screen until it is closed: one entry per device and kind, the newest first. What the device
-// waits for is shown by the bar below the header until it is confirmed at the device; start and end of a program are only
-// entries of the event list.
-const notices = new Map();
-const WAITING = ['alarm', 'alarm_repeat', 'prompt'];
-const NO_POPUP = [...WAITING, 'program_start', 'program_end'];
-function showNotice(ev) {
-  if (NO_POPUP.includes(ev.type)) return;
-  const key = `${ev.type === 'online' ? 'offline' : ev.type} ${ev.deviceId}`;
-  notices.delete(key);
-  notices.set(key, ev);
-  renderPopup();
-}
+// Nothing has to be closed here: what the Braumeister waits for and a connection lost while it was at work are shown by
+// the band below the header, for as long as that is so. Everything else is an entry of the event list.
+const WAITING = ['alarm', 'prompt'];
 
 // what waits for the user looks different from what went wrong
 const toneOf = (ev) => ([...WAITING, 'program_stop'].includes(ev.type) ? 'ev-wait' : 'sev-' + ev.severity);
 
-// a notice about a device that is not on screen names it
-const otherDevice = (id) => (id && id !== S.dev?.id && S.devs[id] ? `${devName(S.devs[id])}: ` : '');
-
-function renderPopup() {
-  const dlg = $('#popup');
-  if (!notices.size) { if (dlg.open) dlg.close(); return; }
-  fill(dlg,
-    ...[...notices.values()].reverse().map((ev) => h('div', { class: `notice ${toneOf(ev)}` },
-      h('time', {}, fmtStamp(ev.t)), h('strong', {}, otherDevice(ev.deviceId) + tr(ev.title)), ev.message ? h('p', {}, tr(ev.message)) : null)),
-    h('div', { class: 'dlg-actions' }, h('button', { class: 'btn', autofocus: true, onclick: () => dlg.close() }, t('OK'))));
-  if (!dlg.open) dlg.showModal();
-}
-
-/** shows what happened while the page had no connection, for example with the screen of the phone off */
-function showMissed(events) {
-  const last = Math.max(0, ...events.map((ev) => ev.id));
-  if (S.seenEvent !== null) for (const ev of events) if (ev.id > S.seenEvent && ev.notify) showNotice(ev);
-  S.seenEvent = last;
+/** the event of the lost connection, when a Braumeister that was at work is not connected any more */
+function lostEvent(d) {
+  if (d.online) return null;
+  const last = S.events.find((e) => e.deviceId === d.id && (e.type === 'offline' || e.type === 'online')); // newest first
+  return last?.type === 'offline' && last.severity === 'alarm' ? last : null;
 }
 
 // ------------------------------------------------------------------------------------ page: brew (live)
@@ -926,17 +901,21 @@ function updateHeader() {
     }
   }
 
-  // What a device waits for: one bar below the header, the same on every page, until it is confirmed on the device.
-  // A line that is about another device or page leads there.
+  // What a device waits for and a lost connection: one band below the header, the same on every page, until the input is
+  // made on the device or it reports again. A line that is about another device or page leads there.
   const waiting = all.filter((x) => x.waiting).sort((a, b) => (a.id === d?.id ? -1 : b.id === d?.id ? 1 : 0));
   const rows = waiting.map((x) => ({ id: x.id, name: x.id !== d?.id ? `${devName(x)}: ` : '', title: tr(x.waiting.title), text: tr(x.waiting.message) ?? '', go: x.id !== d?.id || S.tab !== 'live' }));
+  for (const x of all) {
+    const ev = lostEvent(x);
+    if (ev) rows.push({ id: x.id, lost: true, name: x.id !== d?.id ? `${devName(x)}: ` : '', title: tr(ev.title), text: tr(ev.message) ?? '', go: x.id !== d?.id || S.tab !== 'live' });
+  }
   if (S.testAlarm) rows.push({ id: null, name: '', title: t('Test alarm'), text: '', go: false });
   const banner = $('#alarm');
   banner.hidden = !rows.length;
   const key = JSON.stringify(rows);
   if (banner.dataset.key !== key) {
     banner.dataset.key = key;
-    fill(banner, rows.map((row) => h(row.go ? 'button' : 'div', { class: 'wait', onclick: row.go ? () => goTo(row.id) : null },
+    fill(banner, rows.map((row) => h(row.go ? 'button' : 'div', { class: row.lost ? 'wait lost' : 'wait', onclick: row.go ? () => goTo(row.id) : null },
       h('span', { class: 'wait-text' }, h('strong', {}, row.name + row.title), h('span', {}, row.text)),
       row.go ? h('span', { class: 'wait-go', 'aria-hidden': 'true' }, '›') : null)));
   }
@@ -996,7 +975,6 @@ async function refresh() {
   st.devices.forEach(setSnap);
   S.names = st.deviceNames ?? {};
   S.events = st.events.slice().reverse();
-  showMissed(st.events);
   updateAll();
 }
 
@@ -1012,9 +990,9 @@ function connect() {
   es.addEventListener('event', (e) => {
     const ev = JSON.parse(e.data);
     S.events.unshift(ev);
-    S.seenEvent = Math.max(S.seenEvent ?? 0, ev.id);
-    if (ev.notify) { showNotice(ev); systemNotify(ev); }
-    if (ev.type === 'alarm' || ev.type === 'alarm_repeat') beep();
+    updateHeader();
+    if (ev.notify) systemNotify(ev);
+    if (ev.type === 'alarm') beep();
   });
   es.addEventListener('removed', (e) => dropDevice(JSON.parse(e.data).device));
   es.addEventListener('cleared', (e) => dropEvents(JSON.parse(e.data).device));
@@ -1033,7 +1011,6 @@ async function init() {
   darkSystem.addEventListener('change', applyTheme);
   try { await loadLanguage(); } catch { /* English */ }
   applyStaticText();
-  $('#popup').addEventListener('close', () => notices.clear());
   unlockSound();
   document.addEventListener('pointerdown', unlockSound);
   document.addEventListener('keydown', unlockSound);

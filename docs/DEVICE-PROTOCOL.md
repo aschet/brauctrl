@@ -678,6 +678,12 @@ While a notice window is open, the brew program does not advance. The registrati
 
 At these points of a brew the Braumeister waits for a key press, usually with a beep (flags, section [5.5](#55-field-15-flags)). They are suitable triggers for notifications. Codes in the same row show the same screen and are equivalent.
 
+The brew goes on without a key press in two cases: the lid notice does not hold it up (section [5.5](#55-field-15-flags)), and the signal of a hop addition ends by itself 60 s after the addition was due (state code 3085, then 3070).
+
+After the program was stopped and continued at one of these points, the Braumeister shows the same screen without a signal and still waits for the key press. A server should derive what is awaited from the state code, not from the flags alone.
+
+Not every notice on the display is reported: during the notice about the planned pump switch-off near boiling temperature, the flags are 000.
+
 | State codes | Situation |
 |---|---|
 | 2500, 2510 | Mash-in temperature reached, add the malt |

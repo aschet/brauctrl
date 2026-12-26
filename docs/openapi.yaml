@@ -21,9 +21,6 @@ info:
     ## Access
 
     - The API does not require authentication.
-    - Below /api and /ui, the Host header must name the computer by an IP address, by a name without dots or by a
-      name in a local zone (.local, .lan, .home, .home.arpa, .internal, .fritz.box). Other names are answered with
-      status 421.
     - A request with a method other than GET or HEAD that carries an Origin header is accepted only if the origin
       matches the Host header (otherwise status 403). Clients outside of a browser normally send no Origin header.
     - No CORS headers are sent. A web page from another origin cannot read the responses in a browser.
@@ -190,7 +187,6 @@ paths:
                   - { id: 6, t: 1798232727791, deviceId: 0004A30B00112233, type: step, severity: info,
                       title: { text: Boil started }, message: { text: "Boil time {n} min.", params: { n: 70 } }, notify: false }
                 deviceNames: { 0004A30B00112233: Cellar }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/stream:
     get:
@@ -226,7 +222,6 @@ paths:
                 event: job
                 data: {"state":"done","message":{"text":"Done – the recipe list of the Braumeister matches."}}
 
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/history:
     get:
@@ -259,7 +254,6 @@ paths:
               example:
                 points: [{ d: 0004A30B00112233, t: 1798232727791, temp: 100, target: 100, heat: 1 }]
         "404": { $ref: "#/components/responses/UnknownBraumeister" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/history.csv:
     get:
@@ -289,7 +283,6 @@ paths:
                 time,temperature_c,setpoint_c,heater
                 2026-12-26 14:10:51,98,98,1
         "404": { $ref: "#/components/responses/UnknownBraumeister" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/devices/{id}:
     delete:
@@ -314,7 +307,6 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/events:
     delete:
@@ -329,7 +321,6 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Empty" }
         "403": { $ref: "#/components/responses/ForeignOrigin" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/recipes/validate:
     post:
@@ -365,7 +356,6 @@ paths:
         "403": { $ref: "#/components/responses/ForeignOrigin" }
         "413": { $ref: "#/components/responses/TooLarge" }
         "415": { $ref: "#/components/responses/WrongContentType" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/recipes/convert:
     post:
@@ -412,7 +402,6 @@ paths:
         "403": { $ref: "#/components/responses/ForeignOrigin" }
         "413": { $ref: "#/components/responses/TooLarge" }
         "415": { $ref: "#/components/responses/WrongContentType" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/devices/{id}/recipes:
     put:
@@ -471,7 +460,6 @@ paths:
                 code: not_ready
         "413": { $ref: "#/components/responses/TooLarge" }
         "415": { $ref: "#/components/responses/WrongContentType" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
         "422":
           description: |
             The request is rejected and nothing is changed. Code bad_request: number of recipes outside of 1 to 10.
@@ -494,7 +482,6 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Library" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
     put:
       tags: [Library]
       operationId: replaceLibrary
@@ -532,7 +519,6 @@ paths:
                   - { $ref: "#/components/schemas/Library" }
         "413": { $ref: "#/components/responses/TooLarge" }
         "415": { $ref: "#/components/responses/WrongContentType" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/settings:
     put:
@@ -568,7 +554,6 @@ paths:
         "403": { $ref: "#/components/responses/ForeignOrigin" }
         "413": { $ref: "#/components/responses/TooLarge" }
         "415": { $ref: "#/components/responses/WrongContentType" }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/setup:
     get:
@@ -600,7 +585,6 @@ paths:
               example:
                 { address: 192.168.1.10, netmask: 255.255.255.0, gateway: 192.168.1.1,
                   hosts: [api2.myspeidel.com, firmware.myspeidel.com], dns: true, dnsFailed: false }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /ui/version:
     get:
@@ -617,7 +601,6 @@ paths:
                 required: [version]
                 properties:
                   version: { type: string }
-        "421": { $ref: "#/components/responses/MisdirectedHost" }
 
 components:
   responses:
@@ -650,11 +633,6 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
     WrongContentType:
       description: The Content-Type header does not match the expected type of the body.
-      content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-    MisdirectedHost:
-      description: The Host header does not name a computer of the home network.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }

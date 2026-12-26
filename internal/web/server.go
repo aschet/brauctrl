@@ -8,10 +8,8 @@ package web
 
 import (
 	"io/fs"
-	"net"
 	"net/http"
 	"net/url"
-	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -96,33 +94,12 @@ func (s *Server) DNSFailed(failed bool) { s.dnsFailed.Store(failed) }
 // ServeHTTP guards the data against foreign web pages and passes the request on.
 func (s *Server) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
 	if strings.HasPrefix(r.URL.Path, "/api/") || strings.HasPrefix(r.URL.Path, "/ui/") {
-		if !hostAllowed(r.Host) {
-			writeError(rw, http.StatusMisdirectedRequest, i18n.M("Misdirected host"))
-			return
-		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead && !sameOrigin(r) {
 			writeError(rw, http.StatusForbidden, i18n.M("Foreign origin"))
 			return
 		}
 	}
 	s.mux.ServeHTTP(rw, r)
-}
-
-var homeZones = []string{".local", ".lan", ".home", ".home.arpa", ".internal", ".fritz.box"}
-
-// hostAllowed reports whether the Host header names this computer in the home network: an address, a name without
-// dots or a name of a local zone. A foreign page that resolves its own name to this computer is refused that way.
-func hostAllowed(host string) bool {
-	host = strings.ToLower(host)
-	if h, _, err := net.SplitHostPort(host); err == nil {
-		host = h
-	}
-	host = strings.Trim(host, "[]")
-	if host == "" {
-		return false
-	}
-	return net.ParseIP(host) != nil || !strings.Contains(host, ".") ||
-		slices.ContainsFunc(homeZones, func(zone string) bool { return strings.HasSuffix(host, zone) })
 }
 
 // sameOrigin reports whether a request comes from a page of this server (or from no page at all).

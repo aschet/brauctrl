@@ -111,16 +111,8 @@ func TestVersionIsReported(t *testing.T) {
 	}
 }
 
-func TestForeignHostsAndOriginsAreRefused(t *testing.T) {
+func TestForeignOriginsAreRefused(t *testing.T) {
 	w := newWebEnv(t)
-	for _, path := range []string{"/api/state", "/ui/library"} {
-		if code, _, _ := w.do("GET", path, "", "Host", "evil.example.com"); code != http.StatusMisdirectedRequest {
-			t.Errorf("%s, foreign host: %d", path, code)
-		}
-		if code, _, _ := w.do("GET", path, "", "Host", "brauserver.local:8080"); code != http.StatusOK {
-			t.Errorf("%s, local host: %d", path, code)
-		}
-	}
 	for method, path := range map[string]string{"POST": "/api/recipes/validate", "PUT": "/ui/library", "DELETE": "/api/events"} {
 		if code, out, _ := w.do(method, path, `{"revision":0,"recipes":[]}`, "Origin", "http://evil.example.com"); code != http.StatusForbidden {
 			t.Errorf("%s %s, foreign origin: %d %v", method, path, code, out)

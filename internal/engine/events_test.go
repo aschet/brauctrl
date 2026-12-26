@@ -42,7 +42,7 @@ func TestOneEventPerScreenRestAndBoil(t *testing.T) {
 	report(3070, "0")
 	report(3080, "1")
 	report(3070, "0")
-	want := []string{"prompt: Add malt", "step: Rest at 100 °C", "step: Rest at 100 °C", "alarm: Rest finished",
+	want := []string{"prompt: Add malt", "step: Rest", "step: Rest", "alarm: Mashing finished",
 		"step: Boil started", "alarm: Add hops"}
 	if !slices.Equal(*events, want) {
 		t.Errorf("events: %q", *events)
@@ -83,5 +83,47 @@ func TestRemove(t *testing.T) {
 	}
 	if devices, events := e.State(); len(devices) != 0 || len(events) != 0 {
 		t.Errorf("left over: %v %v", devices, events)
+	}
+}
+
+// The event of a rest is numbered like the status: rest and count of rests of the running recipe.
+func TestRestEventIsNumbered(t *testing.T) {
+	e, _, _, now := brew(t)
+	var got []string
+	e.Listen(Listeners{Event: func(ev Event, _ int) {
+		if ev.Type == "step" {
+			got = append(got, ev.Title.String()+" | "+ev.Message.String())
+		}
+	}})
+	send := func(typ, payload string) {
+		*now = now.Add(time.Second)
+		e.HandleMessage(&protocol.DeviceMessage{Type: typ, DeviceID: "D1", Payload: payload})
+	}
+	send("rz", "1\r\n1X52X52X10X62X30X70X15X76X5X76X0X60X100X60X30X10X0X0X0.Altbier")
+	send("bm_stat", "0X10:31XCX2810X520X 49.0X600X1X1X1X0X0X57XA00SXPiX000X0X0X0")
+	send("bm_stat", "0X10:32XCX2820X520X 52.0X600X1X1X1X0X0X57XA00SXPiX000X0X0X0")
+	want := []string{"Rest 1/4 | Setpoint 52 °C, rest time 10 min."}
+	if !slices.Equal(got, want) {
+		t.Errorf("events: %q", got)
+	}
+}
+
+// The alarm of a hop addition is numbered like the status: the due addition and the count of the recipe.
+func TestHopAlarmIsNumbered(t *testing.T) {
+	e, _, _, now := brew(t)
+	var got []string
+	e.Listen(Listeners{Event: func(ev Event, _ int) {
+		if ev.Type == "alarm" {
+			got = append(got, ev.Title.String())
+		}
+	}})
+	send := func(typ, payload string) {
+		*now = now.Add(time.Second)
+		e.HandleMessage(&protocol.DeviceMessage{Type: typ, DeviceID: "D1", Payload: payload})
+	}
+	send("rz", "1\r\n1X52X52X10X62X30X70X15X76X5X76X0X60X100X60X30X10X0X0X0.Altbier")
+	send("bm_stat", "0X13:38XCX3080X1000X 98.0X3600X1801X1X1X5X1X270XA00SXqHX010X0X0X65535")
+	if want := []string{"Add hops 2/3"}; !slices.Equal(got, want) {
+		t.Errorf("events: %q", got)
 	}
 }

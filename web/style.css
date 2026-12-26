@@ -101,22 +101,27 @@ main { max-width: 1060px; margin: 0 auto; padding: 12px 12px 24px; }
 .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; min-height: var(--control); }
 
 /* ---------- the reading */
-.hero { background: var(--navy); color: #fff; padding: 8px 12px; }
+.hero { background: var(--navy); color: #fff; padding: 8px 12px; container-type: inline-size; }
 .hero.stale .big, .hero.stale dd { color: var(--on-navy-muted); }
 .hero h2 { font-size: 1.05rem; }
-/* reading on the left, the values that belong to it as a small table on the right; its height does not change */
-.hero-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 4.6rem; }
+/* the reading, below it three fields with fixed places; neither the height nor the columns change with the values */
 .big { font: 400 3.3rem/1 var(--slab); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .big small { font-size: .36em; letter-spacing: 0; margin-left: .2em; color: var(--sky); vertical-align: top; position: relative; top: .3em; }
-.hero dl { display: grid; grid-template-columns: auto auto; gap: 0 10px; margin: 0; font-size: .82rem; line-height: 1.4; }
-.hero dl > div { display: contents; }
-.hero dt { color: var(--on-navy-muted); }
-.hero dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hero .big { margin: 4px 0 2px; }
+/* fixed shares: the setpoint is short, the third label is the longest */
+.hero dl { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 6fr); gap: 0 8px; margin: 0; line-height: 1.35; }
+.hero dt, .hero dd { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hero dt, .hero dd.more { color: var(--on-navy-muted); font-size: .82rem; }
+.hero dd { margin: 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+/* wide enough: the fields stand together beside the reading instead of being spread over the whole width */
+@container (min-width: 500px) {
+  .reading { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .reading dl { grid-template-columns: 6rem 7.5rem 8.5rem; }
+}
 .bar { height: 6px; margin-top: 6px; border: 1px solid var(--navy-line); }
 .bar > i { display: block; height: 100%; background: var(--sky); transition: width .6s; }
-.hero-foot .info, .eta { display: flex; flex-wrap: wrap; gap: 0 14px; min-width: 0; }
-.eta { flex-basis: 100%; justify-content: space-between; padding: 0 6px; font-size: .8rem; } /* time left on the left, ends on the right */
-.eta .ends { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; }
+.hero-foot .info { display: flex; flex-wrap: wrap; gap: 0 14px; min-width: 0; }
+.eta { margin-left: auto; padding: 0 6px; font-size: .8rem; } /* the end of the program, right of the heading */
 .hero-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 5px; min-height: 1.3rem; color: var(--on-navy-muted); font-size: .82rem; }
 .outs { display: flex; gap: 4px; margin-left: auto; }
 .out, .conn { min-width: 4.6rem; padding: 1px 8px; border: 1px solid var(--navy-line); font-size: .82rem; text-align: center; white-space: nowrap; }
@@ -158,6 +163,7 @@ main { max-width: 1060px; margin: 0 auto; padding: 12px 12px 24px; }
 .events .ev-wait b { color: var(--warn-text); }
 .slot-events .panel-head, .slot-chart .panel-head { min-height: 0; }
 a.linkbtn { display: inline-flex; align-items: center; text-decoration: none; }
+a.linkbtn svg { width: 16px; height: 16px; stroke-width: 1.5; }
 
 /* ---------- controls: thin lines, normal weight */
 button, input, select, summary { font: inherit; }

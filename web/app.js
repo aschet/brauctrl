@@ -177,12 +177,14 @@ function systemNotify(ev) {
 
 // ------------------------------------------------------------------------------------ popup
 
-// What happened stays on the screen until it is closed: one entry per device and kind, the newest first. What the device
-// waits for is not shown here: the bar below the header shows it until it is confirmed at the device.
+// What went wrong stays on the screen until it is closed: one entry per device and kind, the newest first. What the device
+// waits for is shown by the bar below the header until it is confirmed at the device; start and end of a program are only
+// entries of the event list.
 const notices = new Map();
 const WAITING = ['alarm', 'alarm_repeat', 'prompt'];
+const NO_POPUP = [...WAITING, 'program_start', 'program_end'];
 function showNotice(ev) {
-  if (WAITING.includes(ev.type)) return;
+  if (NO_POPUP.includes(ev.type)) return;
   const key = `${ev.type === 'online' ? 'offline' : ev.type} ${ev.deviceId}`;
   notices.delete(key);
   notices.set(key, ev);
@@ -241,7 +243,7 @@ function skeleton(root) {
   if (root.dataset.built) return;
   root.dataset.built = '1';
   const chart = h('section', { class: 'panel slot-chart' },
-    h('div', { class: 'panel-head' }, h('h2', {}, t('Temperature History')), h('a', { id: 'csv', class: 'linkbtn', download: '' }, 'CSV')),
+    h('div', { class: 'panel-head' }, h('h2', {}, t('Temperature History')), h('a', { id: 'csv', class: 'linkbtn', download: '', title: t('Download CSV'), 'aria-label': t('Download CSV'), innerHTML: ICON_DOWNLOAD })),
     h('canvas', { id: 'chart', class: 'chart' }),
     h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'key temp' }), t('Actual value')), h('span', {}, h('i', { class: 'key target' }), t('Setpoint'))));
   root.replaceChildren(
@@ -277,17 +279,22 @@ function hero(d) {
   // pump and heater: a lamp and the name; the state in words only for screen readers and as a tooltip
   const word = { on: t('on'), paused: t('pause'), off: t('off') };
   const out = (label, state) => h('span', { class: `out ${state ?? ''}`, role: 'img', title: `${label}: ${word[state] ?? '–'}`, 'aria-label': `${label}: ${word[state] ?? '–'}` }, label);
-  const fact = (label, value) => h('div', {}, h('dt', {}, label), h('dd', {}, value));
+  // three fields that keep their places, from near to far: the setpoint, the running step, what comes after it.
+  // A field without a value shows a dash, so that nothing moves.
+  const field = ([label, value], more) => h('div', {}, h('dt', {}, label ?? '\u00a0'), h('dd', {}, value ?? '–'),
+    h('dd', { class: 'more' }, more ?? '\u00a0'));
+  const step = has(d.remainingSec) ? [remainingLabel(st?.code), fmtDur(d.remainingSec)]
+    : heating ? [t('Setpoint in'), fmtSpan(((target - st.tempC) / d.heatingRate) * 60)] : [];
+  const mashSec = forecast(d)?.mashSec;
+  const after = d.hop ? nextHop(d) : has(mashSec) ? [t('Mash time left'), fmtSpan(mashSec)] : [];
   return h('section', { class: 'hero' + (d.online && !S.lost ? '' : ' stale') },
     h('h2', {}, d.state ? stateTitle(d) : '–', d.state?.guess ? ' ?' : null),
-    h('div', { class: 'hero-main' },
+    h('div', { class: 'reading' },
       h('div', { class: 'big' }, num(st?.tempC), h('small', {}, '°C')),
       h('dl', {},
-        fact(t('Setpoint'), target !== null ? degrees(target) : '–'),
-        has(d.remainingSec) ? fact(remainingLabel(st?.code), fmtDur(d.remainingSec)) : null,
-        d.hop ? hopFact(d, fact) : null,
-        heating ? fact(t('Heating rate'), `${num(d.heatingRate)} °C/min`) : null,
-        heating ? fact(t('Setpoint in'), fmtSpan(((target - st.tempC) / d.heatingRate) * 60)) : null)),
+        field([t('Setpoint'), target !== null ? degrees(target) : null], heating ? `${num(d.heatingRate)} °C/min` : null),
+        field(step),
+        field(after))),
     has(d.progressPct) ? h('div', { class: 'bar', title: `${d.progressPct} %` }, h('i', { style: `width:${d.progressPct}%` })) : null,
     // the recipe on the left, pump and heater on the right
     h('div', { class: 'hero-foot' },
@@ -296,13 +303,13 @@ function hero(d) {
       h('div', { class: 'outs' }, out(t('Pump'), st?.pump), out(t('Heater'), st?.heater))));
 }
 
-/** the next hop addition, shown like the time that is left */
-function hopFact(d, fact) {
-  if (d.hop.index === null) return fact(t('Hop additions'), t('all added'));
+/** label and value of the next hop addition, shown like the time that is left */
+function nextHop(d) {
+  if (d.hop.index === null) return [t('Hop additions'), t('all added')];
   const m = (d.recipes?.slots?.find((x) => x.slot === d.recipeSlot)?.hops ?? []).length;
   const which = { n: d.hop.index + 1, m: m || '?' };
   const min = d.hop.minutesToNext ?? 0;
-  return min > 0 ? fact(t('Hops {n}/{m} in', which), fmtMin(min)) : fact(t('Hops {n}/{m}', which), t('now'));
+  return [t('Hops {n}/{m}', which), min > 0 ? t('in {time}', { time: fmtMin(min) }) : t('now')];
 }
 
 const remainingLabel = (code) => (code >= 2800 && code < 2900 ? t('Rest time left') : code >= 3000 && code < 3400 ? t('Boil time left') : t('Time left'));
@@ -333,7 +340,8 @@ function stateTitle(d) {
     if (d.status.code === 2820) return t('Rest {n}/{m}', which);
     if (d.status.code === 2810) return t('Heating to rest {n}/{m}', which);
   }
-  return step && d.state.text.text === d.waiting?.title.text ? step.label : tr(d.state.text);
+  // the bar below the header names what the device waits for (a hop addition with its number), the status the stage
+  return step && d.waiting?.title.text.startsWith(d.state.text.text) ? step.label : tr(d.state.text);
 }
 
 /** index of the stage the device is in now (or -1 when it cannot be told) */
@@ -358,7 +366,8 @@ function currentStage(d, stages) {
   return -1;
 }
 
-function timeline(d) {
+// Where the running program stands in its recipe and how long its parts take at least.
+function forecast(d) {
   const rec = d.recipes?.slots?.find((x) => x.slot === d.recipeSlot);
   if (!d.running || !rec) return null;
   const stages = brewStages(rec);
@@ -366,16 +375,20 @@ function timeline(d) {
   if (cur < 0) return null;
   const left = d.remainingSec;
   const secondsTo = (part) => programRest(part, cur, d.status.tempC, left, d.heatingRate, d.status.targetC || null);
-  const boilLeft = stages[cur].id === 'boil' ? left : null;
-  // the program waits at every confirmation, so these are the earliest times; none while it is stopped at the device
-  const clock = (sec) => fmtClock(Date.now() + sec * 1000);
+  // the program waits at every confirmation, so these are the shortest times; none while it is stopped at the device
+  const timed = !d.status.pausedDialog && stages[cur].id !== 'end';
   const lastRest = stages.map((x) => x.rest !== undefined).lastIndexOf(true);
-  const ends = d.status.pausedDialog || stages[cur].id === 'end' ? [] : [
-    cur <= lastRest ? t('earliest end of mashing {clock}', { clock: clock(secondsTo(stages.slice(0, lastRest + 1))) }) : null,
-    t('earliest end {clock}', { clock: clock(secondsTo(stages)) })];
-  const eta = stages[cur].id === 'end' ? null : h('span', { class: 'note eta' },
-    h('span', {}, t('approx. {time} left', { time: fmtSpan(secondsTo(stages)) })),
-    h('span', { class: 'ends' }, ends.filter(Boolean).map((part) => h('span', {}, part))));
+  return { stages, cur, left,
+    mashSec: timed && cur <= lastRest ? secondsTo(stages.slice(0, lastRest + 1)) : null,
+    sec: timed ? secondsTo(stages) : null };
+}
+
+function timeline(d) {
+  const f = forecast(d);
+  if (!f) return null;
+  const { stages, cur, left } = f;
+  const boilLeft = stages[cur].id === 'boil' ? left : null;
+  const eta = has(f.sec) ? h('span', { class: 'note eta' }, t('earliest end {clock}', { clock: fmtClock(Date.now() + f.sec * 1000) })) : null;
   return h('section', { class: 'panel' },
     h('div', { class: 'panel-head' }, h('h2', {}, t('Steps')), eta),
     h('ol', { class: 'tl' }, stages.map((x, i) => {
@@ -528,6 +541,7 @@ const ICON_UP = svg('<path d="m6 15 6-6 6 6"/>');
 const ICON_DOWN = svg('<path d="m6 9 6 6 6-6"/>');
 const ICON_X = svg('<path d="M6 6l12 12M18 6 6 18"/>');
 const ICON_CHECK = svg('<path d="m5 13 4 4L19 7"/>');
+const ICON_DOWNLOAD = svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>');
 function iconBtn(icon, label, onclick, disabled = false, cls = '') {
   return h('button', { class: `icon ${cls}`, title: label, 'aria-label': label, onclick, disabled, innerHTML: icon }); // static markup defined above
 }

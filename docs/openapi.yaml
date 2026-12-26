@@ -188,7 +188,7 @@ paths:
                     heatingRate: 1.2
                 events:
                   - { id: 6, t: 1798232727791, deviceId: 0004A30B00112233, type: step, severity: info,
-                      title: { text: Boil started }, message: { text: "{n} min", params: { n: 70 } }, notify: false }
+                      title: { text: Boil started }, message: { text: "Boil time {n} min.", params: { n: 70 } }, notify: false }
                 deviceNames: { 0004A30B00112233: Cellar }
         "421": { $ref: "#/components/responses/MisdirectedHost" }
 

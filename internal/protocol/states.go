@@ -52,7 +52,7 @@ func IsMainMenu(st *Status) bool {
 
 var alarmText = map[string]struct{ title, message string }{
 	"mash_in":  {i18n.N("Mash-in temperature reached"), i18n.N("Malt can be added now.")},
-	"rest_end": {i18n.N("Rest finished"), i18n.N("Please confirm on the Braumeister (remove the malt pipe).")},
+	"rest_end": {i18n.N("Mashing finished"), i18n.N("Please confirm on the Braumeister (remove the malt pipe).")},
 	"lid":      {i18n.N("Remove the lid"), i18n.N("The wort is about to boil – take the lid off.")},
 	"hop":      {i18n.N("Add hops"), i18n.N("A hop addition is due now.")},
 	"finished": {i18n.N("Brew finished"), i18n.N("The brew is done.")},

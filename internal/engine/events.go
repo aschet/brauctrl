@@ -62,6 +62,9 @@ func (e *Engine) detectEvents(dev *device, prev, st *protocol.Status) {
 // detectAlarm reports that the device is beeping or shows the lid warning.
 func (e *Engine) detectAlarm(dev *device, st *protocol.Status) {
 	alarm, before := protocol.ActiveAlarm(st), dev.alarm
+	if alarm != nil && alarm.Type == "hop" {
+		alarm.Title = dev.hopTitle(st, alarm.Title)
+	}
 	dev.alarm = alarm
 	if alarm == nil || (before != nil && before.Type == alarm.Type && sameScreen(before.Code, alarm.Code)) {
 		return
@@ -118,16 +121,17 @@ func (e *Engine) detectStep(dev *device, prev, st *protocol.Status) {
 	if st.Code != nil && *st.Code != 0 {
 		dev.lastCode = *st.Code
 	}
-	length := i18n.M("{n} min", i18n.P{"n": int(math.Round(st.StepSeconds / 60))})
+	minutes := int(math.Round(st.StepSeconds / 60))
 	switch {
 	case isCode(st.Code, 2820) && !withinRest(before):
 		if prev != nil {
 			dev.restCount++
 		}
-		e.event(dev, Event{Type: "step", Severity: "info", Title: i18n.M("Rest at {temp}", i18n.P{"temp": temperature(st.TargetC)}), Message: length})
+		e.event(dev, Event{Type: "step", Severity: "info", Title: dev.restTitle(st),
+			Message: i18n.M("Setpoint {temp}, rest time {n} min.", i18n.P{"temp": temperature(st.TargetC), "n": minutes})})
 	case isCode(st.Code, 3070) && !dev.boilReported:
 		dev.boilReported = true
-		e.event(dev, Event{Type: "step", Severity: "info", Title: i18n.M("Boil started"), Message: length})
+		e.event(dev, Event{Type: "step", Severity: "info", Title: i18n.M("Boil started"), Message: i18n.M("Boil time {n} min.", i18n.P{"n": minutes})})
 	}
 }
 
@@ -147,15 +151,39 @@ func (e *Engine) detectStop(dev *device, prev, st *protocol.Status) {
 	}
 }
 
-func (d *device) recipeName(st *protocol.Status) string {
+// recipe is the recipe of the running program, nil when the list of the device does not have it.
+func (d *device) recipe(st *protocol.Status) *protocol.Recipe {
 	if d.recipes != nil && st.RecipeSlot != nil {
-		for _, s := range d.recipes.Slots {
-			if s.Slot == *st.RecipeSlot {
-				return s.Name
+		for i := range d.recipes.Slots {
+			if d.recipes.Slots[i].Slot == *st.RecipeSlot {
+				return &d.recipes.Slots[i]
 			}
 		}
 	}
+	return nil
+}
+
+func (d *device) recipeName(st *protocol.Status) string {
+	if r := d.recipe(st); r != nil {
+		return r.Name
+	}
 	return ""
+}
+
+// hopTitle numbers the hop addition that is due: "Add hops 2/3". Without the recipe the title stays as it is.
+func (d *device) hopTitle(st *protocol.Status, title i18n.Msg) i18n.Msg {
+	if r := d.recipe(st); r != nil && st.HopIndex != nil && *st.HopIndex >= 0 && *st.HopIndex < len(r.Hops) {
+		return i18n.M("Add hops {n}/{m}", i18n.P{"n": *st.HopIndex + 1, "m": len(r.Hops)})
+	}
+	return title
+}
+
+// restTitle numbers the rest like the status does: "Rest 2/4".
+func (d *device) restTitle(st *protocol.Status) i18n.Msg {
+	if r := d.recipe(st); r != nil && st.RestIndex != nil && *st.RestIndex >= 0 && *st.RestIndex < len(r.Rests) {
+		return i18n.M("Rest {n}/{m}", i18n.P{"n": *st.RestIndex + 1, "m": len(r.Rests)})
+	}
+	return i18n.M("Rest")
 }
 
 func temperature(c *float64) string {

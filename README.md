@@ -29,7 +29,7 @@ Not supported:
 
 The suffix PLUS in a model name denotes the double jacket and occurs with both controllers.
 
-Validation: Mainly tested on a Braumeister BM20 with firmware V1.1.31, the latest version for Generation 2015; other sizes and versions are untested. A Braumeister with a higher firmware version is not supported.
+Validation: Tested on a Braumeister BM20 with firmware V1.1.31, the latest version for Generation 2015. Firmware V1.1.27 is tested with the [virtual Braumeister emulator](https://github.com/DanielP-1337/virtual-braumeister-atxmega256a3-emulator): recipe transfer, mashing, wort boiling and hop additions. Other sizes and versions are untested. A Braumeister with a higher firmware version is not supported.
 
 ## Features
 

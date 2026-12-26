@@ -135,7 +135,7 @@ main { max-width: 1060px; margin: 0 auto; padding: 12px 12px 24px; }
 .tl li.now { background: var(--accent); border-color: var(--accent); color: #fff; }
 .tl .d { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .tl li.now .d, .tl li.now .thops { color: #fff; }
-.thops { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: .78rem; color: var(--muted); }
+.thops { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; color: var(--muted); }
 .thops .done { text-decoration: line-through; }
 
 /* chart */

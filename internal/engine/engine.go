@@ -77,8 +77,9 @@ type Engine struct {
 	seq     int // number of the last event
 	dirty   bool
 
-	devStore    store.JSONFile
-	historyFile string
+	devStore     store.JSONFile
+	historyFile  string
+	historySaved int64 // when the history file was last rewritten
 }
 
 // Option customizes an Engine.
@@ -231,6 +232,9 @@ func (e *Engine) Tick() {
 		if dev.job != nil {
 			dev.job.onTick()
 		}
+	}
+	if e.since(e.historySaved) > historyFor { // the file only grows in between
+		e.saveHistory()
 	}
 	e.flush()
 }

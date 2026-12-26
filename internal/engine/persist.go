@@ -5,6 +5,7 @@
 package engine
 
 import (
+	"bytes"
 	"encoding/json"
 	"log/slog"
 	"maps"
@@ -56,6 +57,7 @@ func (e *Engine) loadDevices() {
 
 // loadHistory reads the points of the last day and drops the older ones from the file.
 func (e *Engine) loadHistory() {
+	e.historySaved = e.millis()
 	b, err := os.ReadFile(e.historyFile)
 	if err != nil {
 		if !os.IsNotExist(err) {
@@ -63,18 +65,31 @@ func (e *Engine) loadHistory() {
 		}
 		return
 	}
-	var keep strings.Builder
-	for _, line := range strings.Split(string(b), "\n") {
+	for line := range strings.SplitSeq(string(b), "\n") {
 		var p HistPoint
 		if json.Unmarshal([]byte(line), &p) != nil {
 			continue // empty or broken line
 		}
-		if dev, ok := e.devices[p.D]; ok && e.since(p.T) <= historyFor {
+		if dev, ok := e.devices[p.D]; ok {
 			dev.history = append(dev.history, p)
-			keep.WriteString(line + "\n")
 		}
 	}
-	if err := store.WriteFile(e.historyFile, []byte(keep.String())); err != nil {
+	e.saveHistory()
+}
+
+// saveHistory rewrites the file with the points of the last day.
+func (e *Engine) saveHistory() {
+	e.historySaved = e.millis()
+	var keep bytes.Buffer
+	lines := json.NewEncoder(&keep)
+	for _, id := range e.order {
+		dev := e.devices[id]
+		dev.history = slices.DeleteFunc(dev.history, func(p HistPoint) bool { return e.since(p.T) > historyFor })
+		for _, p := range dev.history {
+			_ = lines.Encode(p) // cannot fail: the values are finite numbers
+		}
+	}
+	if err := store.WriteFile(e.historyFile, keep.Bytes()); err != nil {
 		slog.Warn("history not saved", "err", err)
 	}
 }

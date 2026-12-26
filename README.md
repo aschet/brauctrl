@@ -120,7 +120,7 @@ For detailed analysis, brauctrl is started with -debug. It then logs the message
 
 ## Build
 
-Requirements: Go 1.25 or later, no third-party libraries.
+Requirements: Go 1.24 or later, no third-party libraries.
 
     go build -o brauctrl ./cmd/brauctrl
 

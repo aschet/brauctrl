@@ -6,7 +6,7 @@
 
 # Installs brauctrl as a service on a Raspberry Pi / Debian / Ubuntu / Fedora / Arch, and updates it when run again.
 # Run in the project folder:  sudo ./deploy/install.sh
-# Builds brauctrl with Go 1.25 or later. Without it, bin/brauctrl is installed, built on another computer.
+# Builds brauctrl with Go 1.24 or later. Without it, bin/brauctrl is installed, built on another computer.
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then echo "Please run with sudo." >&2; exit 1; fi
@@ -21,7 +21,7 @@ find_go() {
   for g in "$(command -v go || true)" /usr/local/go/bin/go /snap/bin/go; do
     [ -x "$g" ] || continue
     v=$(cd / && "$g" env GOVERSION 2>/dev/null) || continue
-    if printf '%s\n' go1.25 "$v" | sort -V -C; then echo "$g"; return; fi
+    if printf '%s\n' go1.24 "$v" | sort -V -C; then echo "$g"; return; fi
   done
 }
 
@@ -34,7 +34,7 @@ if [ -n "$go" ]; then
   (cd "$src" && HOME=/root CGO_ENABLED=0 "$go" build -buildvcs=false -trimpath -ldflags '-s -w' -o "$tmp/brauctrl" ./cmd/brauctrl)
   bin="$tmp/brauctrl"
 elif [ -f "$bin" ]; then
-  echo "No Go 1.25 or later found, installing $bin of $(date -r "$bin" '+%Y-%m-%d %H:%M')"
+  echo "No Go 1.24 or later found, installing $bin of $(date -r "$bin" '+%Y-%m-%d %H:%M')"
 else
   case $(uname -m) in
     aarch64) arch="GOARCH=arm64" ;;
@@ -43,7 +43,7 @@ else
     x86_64) arch="GOARCH=amd64" ;;
     *) arch="GOARCH=$(uname -m)" ;;
   esac
-  echo "Neither Go 1.25 or later nor bin/brauctrl found. Build on a computer with Go and copy the file here:" >&2
+  echo "Neither Go 1.24 or later nor bin/brauctrl found. Build on a computer with Go and copy the file here:" >&2
   echo "  GOOS=linux $arch CGO_ENABLED=0 go build -trimpath -o bin/brauctrl ./cmd/brauctrl" >&2
   exit 1
 fi

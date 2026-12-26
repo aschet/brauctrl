@@ -128,7 +128,11 @@ func runServer(ctx context.Context, lg logger) error {
 		start := func(t dnsTarget) func() { return startDNS(lg, t) }
 		var dns sync.WaitGroup
 		defer dns.Wait()
-		dns.Go(func() { serveDNS(ctx, lg, changes, findDNSTarget, start, handler.DNSFailed) })
+		dns.Add(1)
+		go func() {
+			defer dns.Done()
+			serveDNS(ctx, lg, changes, findDNSTarget, start, handler.DNSFailed)
+		}()
 	}
 	tick := time.NewTicker(5 * time.Second)
 	defer tick.Stop()

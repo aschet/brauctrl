@@ -84,6 +84,10 @@ jobs:
           $result = $LASTEXITCODE
           Stop-Process $server
           exit $result
+      - uses: actions/setup-node@v7
+        if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
+        with:
+          node-version: 24
       - name: Test the web interface
         if: matrix.os == 'ubuntu-latest' && matrix.go == 'stable'
         run: node --test tests/web/*.test.js

@@ -2,11 +2,21 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Loads the unchanged web interface (web/app.js) with a minimal stand-in for the browser: the elements of index.html,
+// Loads the unchanged web interface (web/app.js and its modules) with a minimal stand-in for the browser: the elements of index.html,
 // the calls to the server, the event stream and the few browser functions the page uses. Each call of openPage gives a
 // new page.
 
 import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+
+// The modules of the page hold its state. A query on app.js is passed on to what it imports, so each page gets its own.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    const found = nextResolve(specifier, context);
+    const page = context.parentURL ? new URL(context.parentURL).search : '';
+    return page && found.url.includes('/web/') ? { ...found, url: found.url + page } : found;
+  },
+});
 
 const file = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 export const states = JSON.parse(file('testdata/states.json'));

@@ -37,7 +37,6 @@ A message of the Braumeister goes from `internal/devsrv` through `internal/proto
 - Add a test with a new feature. For a fixed bug, add a test that fails without the fix.
 - Write tests that need no Braumeister, use their own ports and directories and set the engine's clock instead of waiting.
 - After a change of the states the engine produces, run `go test ./internal/engine -run WebFixtures -update` and read the difference: the page tests run `app.js` with these states.
-- Add a new script or page file with visible texts to the list in `assets_test.go`.
 - To see what the firmware does, try it with the virtual Braumeister linked under [Compatibility](README.md#compatibility), in each firmware version named there. Its timing and its kettle differ from the real ones.
 - Look at a change of the page in a browser, at the width of a phone and of a desktop.
 

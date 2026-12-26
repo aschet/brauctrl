@@ -52,7 +52,11 @@ func usedTexts(t *testing.T) map[string]string {
 			found[text] = where
 		}
 	}
-	for _, name := range []string{"app.js", "library.js", "estimate.js", "index.html"} {
+	names, err := fs.Glob(Web, "*.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range append(names, "index.html") {
 		b, err := fs.ReadFile(Web, name)
 		if err != nil {
 			t.Fatal(err)
@@ -64,7 +68,7 @@ func usedTexts(t *testing.T) map[string]string {
 			add(m[1], name)
 		}
 	}
-	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
+	err = filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 			return err
 		}

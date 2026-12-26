@@ -14,12 +14,11 @@ import (
 )
 
 const (
-	commandTTL  = 20 * time.Second // a command the device does not fetch in this time is dropped
-	stepRetry   = 9 * time.Second  // an unconfirmed command is sent again after this time
-	stepTries   = 4
-	verifyWait  = 20 * time.Second // the time the device has to send the new list back
-	maxSilence  = 15 * time.Second // a device that was silent longer is not written to
-	maxReplaced = 5                // overwritten recipe lists kept per device
+	commandTTL = 20 * time.Second // a command the device does not fetch in this time is dropped
+	stepRetry  = 9 * time.Second  // an unconfirmed command is sent again after this time
+	stepTries  = 4
+	verifyWait = 20 * time.Second // the time the device has to send the new list back
+	maxSilence = 15 * time.Second // a device that was silent longer is not written to
 )
 
 // Error is a refused operation; Code names the reason for the web layer.
@@ -140,15 +139,6 @@ func (e *Engine) StartUpload(deviceID string, recipes []*protocol.RecipeIn) (Job
 		}
 		return JobInfo{}, engErr("not_ready", i18n.M("{reasons}", i18n.P{"reasons": texts}))
 	}
-	if dev.recipes == nil {
-		return JobInfo{}, engErr("no_backup", i18n.M("The current recipe list of the Braumeister is not known yet, so no backup is possible. Wait until the Braumeister sends it."))
-	}
-	// keep what the transfer overwrites
-	dev.replaced = append(dev.replaced, *dev.recipes)
-	dev.replaced = dev.replaced[max(0, len(dev.replaced)-maxReplaced):]
-	e.dirty = true
-	e.flush()
-
 	job := &uploadJob{e: e, dev: dev, state: jobSending, steps: []jobStep{{protocol.CmdDeleteAllRecipes(), 0, i18n.M("Clear the recipe list")}}}
 	for i, r := range recipes {
 		line := protocol.FormatRecipeLine(i, r)

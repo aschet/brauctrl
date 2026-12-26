@@ -34,8 +34,7 @@ type device struct {
 	status    *protocol.Status
 	statusSeq int // counts the status messages
 
-	recipes  *DevRecipes
-	replaced []DevRecipes // lists that transfers have overwritten on the device, the newest last
+	recipes *DevRecipes
 
 	online        bool
 	lostInProgram bool // the device was reported as lost while a program ran
@@ -242,7 +241,7 @@ func (e *Engine) Tick() {
 	e.flush()
 }
 
-// Remove forgets a device that is not connected, with its saved recipe lists.
+// Remove forgets a device that is not connected.
 func (e *Engine) Remove(id string) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()

@@ -68,7 +68,7 @@ func (s *Server) historyCSV(rw http.ResponseWriter, r *http.Request) {
 	out.Flush()
 }
 
-// removeDevice forgets a Braumeister that is not connected, with its name and saved recipe lists.
+// removeDevice forgets a Braumeister that is not connected, with its name.
 func (s *Server) removeDevice(r *http.Request) (any, error) {
 	id := r.PathValue("id")
 	if err := s.Engine.Remove(id); err != nil {

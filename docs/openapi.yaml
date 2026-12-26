@@ -424,9 +424,6 @@ paths:
         Transfer Recipes before use: a failed transfer can leave the list empty or partial. The Braumeister
         must be in its main menu with no transfer running (field readiness of Device). The response is returned
         immediately; the section Transfer Recipes describes how to determine the result.
-
-        Before the transfer, brauctrl stores the previous list in the file settings.json of its data directory
-        (entry replacedRecipes, the last 5 lists). The API does not return these lists.
       parameters:
         - name: id
           in: path
@@ -463,7 +460,7 @@ paths:
         "409":
           description: |
             The transfer is not possible at present. Code not_ready: the parameter reasons contains the reasons of
-            the readiness object. Code no_backup: the current recipe list has not been received yet; repeat later.
+            the readiness object.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -678,7 +675,7 @@ components:
         error: { $ref: "#/components/schemas/Message" }
         code:
           type: string
-          enum: [no_device, not_ready, no_backup, connected, bad_request, invalid_recipe]
+          enum: [no_device, not_ready, connected, bad_request, invalid_recipe]
           description: Present only in errors with one of the listed codes; other errors have no code.
 
     DeviceNames:

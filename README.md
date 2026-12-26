@@ -81,7 +81,7 @@ brauctrl.exe is [built](#build) on Windows or cross-compiled with GOOS=windows, 
 
 Data is stored in the folder data below the start directory; the service uses /opt/brauctrl/data.
 
-- settings.json: settings, known Braumeisters and the last five overwritten recipe lists
+- settings.json: settings and known Braumeisters
 - library.json: recipes
 - history.jsonl: temperature history
 

@@ -18,7 +18,7 @@
   "Delete": "Löschen",
   "Delete “{name}”?": "„{name}“ löschen?",
   "Discard": "Verwerfen",
-  "Do not use the Braumeister during the transfer. The old list is backed up.": "Braumeister während der Übertragung nicht bedienen.",
+  "Do not use the Braumeister during the transfer.": "Braumeister während der Übertragung nicht bedienen.",
   "Done": "Programmende",
   "Duplicate": "Duplizieren",
   "Events": "Ereignisse",
@@ -263,7 +263,6 @@
   "The Braumeister is not ready.": "Braumeister nicht bereit.",
   "Braumeister online": "Braumeister verbunden",
   "{n} min": "{n} min",
-  "The current recipe list of the Braumeister is not known yet, so no backup is possible. Wait until the Braumeister sends it.": "Rezeptliste des Braumeisters unbekannt, Sicherung nicht möglich.",
   "Every recipe must be an object with an id.": "Jedes Rezept muss ein Objekt mit ID sein.",
   "The library is too large.": "Die Bibliothek ist zu groß.",
   "The library takes at most {max} recipes.": "Die Bibliothek fasst höchstens {max} Rezepte.",
@@ -277,7 +276,6 @@
   "in {time}": "in {time}",
   "Hops {n}/{m}": "Hopfengabe {n}/{m}",
   "now": "jetzt",
-  "Delete “{name}” with its saved recipe lists?": "„{name}“ mit den gespeicherten Rezeptlisten löschen?",
   "Continue or cancel on the Braumeister.": "Am Braumeister fortsetzen oder abbrechen.",
   "The Braumeister is connected.": "Der Braumeister ist verbunden."
 }

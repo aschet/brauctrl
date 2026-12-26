@@ -5,7 +5,6 @@
 package e2e
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -109,7 +108,7 @@ func TestRawDeviceServerToleratesModuleQuirks(t *testing.T) {
 	}
 }
 
-func TestRecipeUploadReplacesListVerifiesAndBacksUp(t *testing.T) {
+func TestRecipeUploadReplacesListAndVerifies(t *testing.T) {
 	env := testenv.New(t, testenv.Options{})
 	env.WaitRecipes()
 	if done := upload(env, twoRecipes()); done.State != "done" || done.Message.Text != matches {
@@ -117,9 +116,6 @@ func TestRecipeUploadReplacesListVerifiesAndBacksUp(t *testing.T) {
 	}
 	if got := strings.Join(env.Sim.Names(), "|"); got != "Märzen|Helles" {
 		t.Fatalf("device has: %s", got)
-	}
-	if n := replacedLists(t, env.Dir); n != 1 {
-		t.Fatalf("kept lists: %d", n)
 	}
 	if r := env.Sim.Received(); len(r) == 0 || r[0] != "$d=A" {
 		t.Fatalf("received: %v", r)
@@ -289,28 +285,6 @@ func TestUploadToBothFirmwareVersions(t *testing.T) {
 	}
 }
 
-// replacedLists counts the overwritten recipe lists kept in the settings file.
-func replacedLists(t *testing.T, dir string) int {
-	t.Helper()
-	b, err := os.ReadFile(filepath.Join(dir, "settings.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var doc struct {
-		Devices map[string]struct {
-			Replaced []json.RawMessage `json:"replacedRecipes"`
-		} `json:"devices"`
-	}
-	if err := json.Unmarshal(b, &doc); err != nil {
-		t.Fatal(err)
-	}
-	n := 0
-	for _, d := range doc.Devices {
-		n += len(d.Replaced)
-	}
-	return n
-}
-
 // The list is replaced again and again: growing, shrinking, the same list twice. Every field must arrive, not only the names.
 func TestRecipeUploadRepeatedListsAreIdentical(t *testing.T) {
 	env := testenv.New(t, testenv.Options{})
@@ -330,9 +304,6 @@ func TestRecipeUploadRepeatedListsAreIdentical(t *testing.T) {
 				t.Fatalf("transfer %d, slot %d: device %+v, sent %+v", i+1, k, got[k], *want)
 			}
 		}
-	}
-	if n := replacedLists(t, env.Dir); n != 5 {
-		t.Fatalf("one kept list per transfer: %d", n)
 	}
 }
 

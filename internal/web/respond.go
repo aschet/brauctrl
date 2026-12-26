@@ -34,7 +34,7 @@ type errorBody struct {
 	Code  string   `json:"code,omitempty"`
 }
 
-var engineStatus = map[string]int{"no_device": http.StatusNotFound, "not_ready": http.StatusConflict, "no_backup": http.StatusConflict, "connected": http.StatusConflict}
+var engineStatus = map[string]int{"no_device": http.StatusNotFound, "not_ready": http.StatusConflict, "connected": http.StatusConflict}
 
 func writeJSON(rw http.ResponseWriter, status int, v any) {
 	b, err := json.Marshal(v)

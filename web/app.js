@@ -812,7 +812,7 @@ function confirmUpload(picked) {
   fill(dlg, h('h3', {}, t('Replace the Recipes on the Braumeister?')),
     S.plan?.changed ? h('p', { class: 'msg warn' }, t('The list on the Braumeister has changed. Sending overwrites it.')) : null,
     h('ol', {}, picked.map((r) => h('li', {}, r.name))),
-    h('p', { class: 'note' }, t('Do not use the Braumeister during the transfer. The old list is backed up.')),
+    h('p', { class: 'note' }, t('Do not use the Braumeister during the transfer.')),
     h('div', { class: 'dlg-actions' },
       h('button', { class: 'btn secondary', onclick: () => dlg.close() }, t('Cancel')),
       h('button', { class: 'btn', onclick: async () => {
@@ -827,7 +827,7 @@ function confirmUpload(picked) {
 const deviceKey = () => Object.keys(S.devs).sort().join();
 
 async function removeDevice(id) {
-  if (!confirm(t('Delete “{name}” with its saved recipe lists?', { name: devName(S.devs[id]) }))) return;
+  if (!confirm(t('Delete “{name}”?', { name: devName(S.devs[id]) }))) return;
   try { await api(`/api/devices/${encodeURIComponent(id)}`, { method: 'DELETE' }); dropDevice(id); } catch (e) { toast(e.message, true); }
 }
 function renderSettings() {

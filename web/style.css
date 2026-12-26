@@ -58,7 +58,7 @@
   --bad-bg: #3d161a; --bad-text: #ffb3b6;
 }
 * { box-sizing: border-box; border-radius: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-y: scroll; } /* short and long pages have the same width */
 body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.35 var(--font); -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

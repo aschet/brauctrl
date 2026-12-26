@@ -55,7 +55,7 @@ func (e *Engine) detectEvents(dev *device, prev, st *protocol.Status) {
 	e.detectAlarm(dev, st)
 	e.detectProgram(dev, prev, st)
 	if prev == nil || !sameCode(prev.Code, st.Code) {
-		e.detectStep(dev, st)
+		e.detectStep(dev, prev, st)
 	}
 }
 
@@ -83,10 +83,7 @@ func (e *Engine) detectProgram(dev *device, prev, st *protocol.Status) {
 	if started {
 		dev.restCount = 0
 		dev.sawFinished = false
-	}
-	// counted by entries into the rest state, not after a pump pause; a heuristic
-	if isCode(st.Code, 2820) && prev != nil && !isCode(prev.Code, 2820) && !isCode(prev.Code, 2801) && !isCode(prev.Code, 0) {
-		dev.restCount++
+		dev.boilReported = false
 	}
 	switch {
 	case started:
@@ -106,18 +103,37 @@ func (e *Engine) detectProgram(dev *device, prev, st *protocol.Status) {
 }
 
 // detectStep reports what a new state code means for the user: a prompt without beep or the start of a timed step.
-func (e *Engine) detectStep(dev *device, st *protocol.Status) {
-	if info := protocol.LookupState(st.Code); info.Prompt && dev.alarm == nil && protocol.IsProgramRunning(st.Code) {
+// Each is reported once: a pump pause, a changed time or a hop addition leads back to the same rest or boil.
+func (e *Engine) detectStep(dev *device, prev, st *protocol.Status) {
+	info := protocol.LookupState(st.Code)
+	switch {
+	case !info.Prompt:
+		dev.prompt = ""
+	case dev.prompt != info.Text.Text && dev.alarm == nil && protocol.IsProgramRunning(st.Code):
+		dev.prompt = info.Text.Text // one screen has several codes
 		e.event(dev, Event{Type: "prompt", Severity: "info", Title: info.Text, Message: i18n.M("The Braumeister is waiting for an input."), Notify: true})
+	}
+	// the last code that tells where the program is (0 is a transition)
+	before := dev.lastCode
+	if st.Code != nil && *st.Code != 0 {
+		dev.lastCode = *st.Code
 	}
 	length := i18n.M("{n} min", i18n.P{"n": int(math.Round(st.StepSeconds / 60))})
 	switch {
-	case isCode(st.Code, 2820):
+	case isCode(st.Code, 2820) && !withinRest(before):
+		if prev != nil {
+			dev.restCount++
+		}
 		e.event(dev, Event{Type: "step", Severity: "info", Title: i18n.M("Rest at {temp}", i18n.P{"temp": temperature(st.TargetC)}), Message: length})
-	case isCode(st.Code, 3070):
+	case isCode(st.Code, 3070) && !dev.boilReported:
+		dev.boilReported = true
 		e.event(dev, Event{Type: "step", Severity: "info", Title: i18n.M("Boil started"), Message: length})
 	}
 }
+
+// withinRest reports whether a code belongs to a rest that has begun: the rest itself, its pump pause or a change of
+// its time.
+func withinRest(code int) bool { return code == 2801 || code >= 2820 && code < 2830 }
 
 // detectStop notes that the program was stopped or continued at the device (window "Automatic stopped"). Meanwhile pump
 // and heater are off and the step time stands still.

@@ -8,6 +8,7 @@ package engine
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
@@ -43,12 +44,17 @@ type device struct {
 	alarmSince  int64
 	alarmNotice int64 // when the alarm was last reported
 
-	wasRunning  bool
-	sawFinished bool
-	restCount   int
+	wasRunning   bool
+	sawFinished  bool
+	restCount    int
+	lastCode     int    // last state code other than 0
+	boilReported bool   // the start of the boil of this program is in the event list
+	prompt       string // text of the prompt that was reported last
 
 	history     []HistPoint
 	lastHistory int64
+	currentRate float64 // heating rate of the running or the last heating, °C/min (0: none)
+	keptRate    float64 // the last rate of a long heating, saved for the next brew
 
 	job *uploadJob
 }
@@ -234,6 +240,28 @@ func (e *Engine) Tick() {
 		}
 	}
 	e.flush()
+}
+
+// Remove forgets a device that is not connected, with its saved recipe lists.
+func (e *Engine) Remove(id string) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	dev, err := e.device(id)
+	if err != nil {
+		return err
+	}
+	if dev.online && e.since(dev.lastSeen) < onlineFor {
+		return engErr("connected", i18n.M("The Braumeister is connected."))
+	}
+	if dev.job != nil && dev.job.active() {
+		dev.job.fail(i18n.M("The Braumeister is no longer reachable"))
+	}
+	delete(e.devices, id)
+	e.order = slices.DeleteFunc(e.order, func(other string) bool { return other == id })
+	e.events = slices.DeleteFunc(e.events, func(ev Event) bool { return ev.DeviceID == id })
+	e.dirty = true
+	e.flush()
+	return nil
 }
 
 // lose reports a device that sends nothing any more.

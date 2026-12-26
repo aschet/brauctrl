@@ -7,7 +7,7 @@
 // in the language of the browser when there is a translation for it (locales/<code>.json).
 
 import { upsert, remove, normalize, nameChars, deviceName, recKey, forDevice, fromDevice, move, listKey } from './library.js';
-import { DEFAULT_RATE, heatingRate, programRest } from './estimate.js';
+import { programRest } from './estimate.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -114,8 +114,19 @@ function pick() {
 }
 function setSnap(snap) {
   S.devs[snap.id] = snap;
-  if (!snap.alarm) dropNotice(snap.id);
   pick();
+}
+/** forgets a device that was removed */
+function dropDevice(id) {
+  delete S.devs[id];
+  delete S.names[id];
+  S.events = S.events.filter((e) => e.deviceId !== id);
+  for (const [key, ev] of notices) if (ev.deviceId === id) notices.delete(key);
+  renderPopup();
+  if (S.sel === id) { S.sel = null; localStorage.removeItem('dev'); }
+  if (S.dev?.id === id) { S.dev = null; S.job = null; }
+  pick();
+  updateAll();
 }
 const prefs = {
   get sound() { return localStorage.getItem('sound') !== '0'; },
@@ -166,23 +177,20 @@ function systemNotify(ev) {
 
 // ------------------------------------------------------------------------------------ popup
 
-// What wants attention stays on the screen until it is confirmed: one entry per device and kind, the newest first.
+// What happened stays on the screen until it is closed: one entry per device and kind, the newest first. What the device
+// waits for is not shown here: the bar below the header shows it until it is confirmed at the device.
 const notices = new Map();
+const WAITING = ['alarm', 'alarm_repeat', 'prompt'];
 function showNotice(ev) {
-  const kind = ev.type === 'alarm_repeat' ? 'alarm' : ev.type === 'online' ? 'offline' : ev.type;
-  const key = `${kind} ${ev.deviceId}`;
+  if (WAITING.includes(ev.type)) return;
+  const key = `${ev.type === 'online' ? 'offline' : ev.type} ${ev.deviceId}`;
   notices.delete(key);
   notices.set(key, ev);
   renderPopup();
 }
 
-/** takes back what is no longer so: the device does not wait any more */
-function dropNotice(deviceId) {
-  if (notices.delete(`alarm ${deviceId}`)) renderPopup();
-}
-
 // what waits for the user looks different from what went wrong
-const toneOf = (ev) => (ev.type === 'alarm' || ev.type === 'alarm_repeat' || ev.type === 'test' ? 'ev-wait' : 'sev-' + ev.severity);
+const toneOf = (ev) => ([...WAITING, 'program_stop'].includes(ev.type) ? 'ev-wait' : 'sev-' + ev.severity);
 
 // a notice about a device that is not on screen names it
 const otherDevice = (id) => (id && id !== S.dev?.id && S.devs[id] ? `${devName(S.devs[id])}: ` : '');
@@ -202,7 +210,6 @@ function showMissed(events) {
   const last = Math.max(0, ...events.map((ev) => ev.id));
   if (S.seenEvent !== null) for (const ev of events) if (ev.id > S.seenEvent && ev.notify) showNotice(ev);
   S.seenEvent = last;
-  for (const d of Object.values(S.devs)) if (!d.alarm) dropNotice(d.id);
 }
 
 // ------------------------------------------------------------------------------------ page: brew (live)
@@ -234,7 +241,7 @@ function skeleton(root) {
   if (root.dataset.built) return;
   root.dataset.built = '1';
   const chart = h('section', { class: 'panel slot-chart' },
-    h('h2', {}, t('Temperature History')),
+    h('div', { class: 'panel-head' }, h('h2', {}, t('Temperature History')), h('a', { id: 'csv', class: 'linkbtn', download: '' }, 'CSV')),
     h('canvas', { id: 'chart', class: 'chart' }),
     h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'key temp' }), t('Actual value')), h('span', {}, h('i', { class: 'key target' }), t('Setpoint'))));
   root.replaceChildren(
@@ -251,6 +258,7 @@ function renderLive() {
     return;
   }
   skeleton(root);
+  $('#csv').href = `/api/history.csv?device=${encodeURIComponent(d.id)}`;
   part('hero', null, () => hero(d));
   part('steps', null, () => timeline(d));
   const events = S.events.filter((e) => !e.deviceId || e.deviceId === d.id); // the page belongs to one device
@@ -263,8 +271,9 @@ function renderLive() {
 function hero(d) {
   const st = d.status;
   const target = has(st?.targetC) && st.targetC !== 0 ? st.targetC : null;
-  const heating = st?.heater === 'on' && target !== null && has(st.tempC) && target > st.tempC + 0.5;
-  const rate = heatRate();
+  // while the boil timer runs the device regulates only slightly: the setpoint may never be reached
+  const boiling = st?.code >= 3020 && st.code < 3400;
+  const heating = !boiling && st?.heater === 'on' && target !== null && has(st.tempC) && target > st.tempC + 0.5;
   // pump and heater: a lamp and the name; the state in words only for screen readers and as a tooltip
   const word = { on: t('on'), paused: t('pause'), off: t('off') };
   const out = (label, state) => h('span', { class: `out ${state ?? ''}`, role: 'img', title: `${label}: ${word[state] ?? '–'}`, 'aria-label': `${label}: ${word[state] ?? '–'}` }, label);
@@ -276,29 +285,29 @@ function hero(d) {
       h('dl', {},
         fact(t('Setpoint'), target !== null ? degrees(target) : '–'),
         has(d.remainingSec) ? fact(remainingLabel(st?.code), fmtDur(d.remainingSec)) : null,
-        heating ? fact(t('Heating rate'), `${num(rate)} °C/min`) : null,
-        heating ? fact(t('Setpoint in'), fmtSpan(((target - st.tempC) / rate) * 60)) : null)),
+        d.hop ? hopFact(d, fact) : null,
+        heating ? fact(t('Heating rate'), `${num(d.heatingRate)} °C/min`) : null,
+        heating ? fact(t('Setpoint in'), fmtSpan(((target - st.tempC) / d.heatingRate) * 60)) : null)),
     has(d.progressPct) ? h('div', { class: 'bar', title: `${d.progressPct} %` }, h('i', { style: `width:${d.progressPct}%` })) : null,
-    // recipe and hop addition on the left, pump and heater on the right
+    // the recipe on the left, pump and heater on the right
     h('div', { class: 'hero-foot' },
       h('span', { class: 'info' }, [(S.lost || !d.online) && d.lastSeen ? t('Last data {time}', { time: fmtStamp(d.lastSeen) }) : null,
-        d.recipeName, d.hop ? hopText(d) : null].filter(Boolean).map((part) => h('span', {}, part))),
+        d.recipeName].filter(Boolean).map((part) => h('span', {}, part))),
       h('div', { class: 'outs' }, out(t('Pump'), st?.pump), out(t('Heater'), st?.heater))));
+}
+
+/** the next hop addition, shown like the time that is left */
+function hopFact(d, fact) {
+  if (d.hop.index === null) return fact(t('Hop additions'), t('all added'));
+  const m = (d.recipes?.slots?.find((x) => x.slot === d.recipeSlot)?.hops ?? []).length;
+  const which = { n: d.hop.index + 1, m: m || '?' };
+  const min = d.hop.minutesToNext ?? 0;
+  return min > 0 ? fact(t('Hops {n}/{m} in', which), fmtMin(min)) : fact(t('Hops {n}/{m}', which), t('now'));
 }
 
 const remainingLabel = (code) => (code >= 2800 && code < 2900 ? t('Rest time left') : code >= 3000 && code < 3400 ? t('Boil time left') : t('Time left'));
 
 // ---- brew timeline: the stages of the running recipe, derived from the state code (see docs/DEVICE-PROTOCOL.md)
-
-/** °C/min: measured from the running heating phase, else the rate measured before (kept in the browser). */
-function heatRate() {
-  const before = Number(localStorage.getItem('heatRate')) || DEFAULT_RATE;
-  const now = heatingRate(S.history ?? [], Date.now(), before);
-  if (!now) return S.rate ?? before;
-  S.rate = now.value;
-  if (now.minutes >= 10) localStorage.setItem('heatRate', now.value.toFixed(2));
-  return S.rate;
-}
 
 const fmtSpan = (sec) => fmtMin(Math.max(1, Math.round(sec / 60)));
 
@@ -314,14 +323,6 @@ function brewStages(r) {
   ];
 }
 
-function hopText(d) {
-  const n = (d.recipes?.slots?.find((x) => x.slot === d.recipeSlot)?.hops ?? []).length;
-  if (d.hop.index === null) return t('All hops added');
-  const which = { n: d.hop.index + 1, m: n || '?' };
-  const min = d.hop.minutesToNext ?? 0;
-  return min > 0 ? t('Hops {n} of {m} in {min} min', { ...which, min }) : t('Hops {n} of {m}', which); // 0: due now
-}
-
 /** the title of the status: the rest counted like the hop additions; while the alarm above says what to do, the step */
 function stateTitle(d) {
   const rec = d.recipes?.slots?.find((x) => x.slot === d.recipeSlot);
@@ -332,7 +333,7 @@ function stateTitle(d) {
     if (d.status.code === 2820) return t('Rest {n}/{m}', which);
     if (d.status.code === 2810) return t('Heating to rest {n}/{m}', which);
   }
-  return step && d.state.text.text === d.alarm?.title.text ? step.label : tr(d.state.text);
+  return step && d.state.text.text === d.waiting?.title.text ? step.label : tr(d.state.text);
 }
 
 /** index of the stage the device is in now (or -1 when it cannot be told) */
@@ -364,13 +365,19 @@ function timeline(d) {
   const cur = currentStage(d, stages);
   if (cur < 0) return null;
   const left = d.remainingSec;
-  const rest = programRest(stages, cur, d.status.tempC, left, heatRate());
+  const secondsTo = (part) => programRest(part, cur, d.status.tempC, left, d.heatingRate, d.status.targetC || null);
   const boilLeft = stages[cur].id === 'boil' ? left : null;
-  // the program waits at every confirmation, so this is the earliest end; none while it is stopped at the device
-  const eta = stages[cur].id === 'end' ? [] : [t('approx. {time} left', { time: fmtSpan(rest) }),
-    d.status.pausedDialog ? null : t('earliest end {clock}', { clock: fmtClock(Date.now() + rest * 1000) })];
+  // the program waits at every confirmation, so these are the earliest times; none while it is stopped at the device
+  const clock = (sec) => fmtClock(Date.now() + sec * 1000);
+  const lastRest = stages.map((x) => x.rest !== undefined).lastIndexOf(true);
+  const ends = d.status.pausedDialog || stages[cur].id === 'end' ? [] : [
+    cur <= lastRest ? t('earliest end of mashing {clock}', { clock: clock(secondsTo(stages.slice(0, lastRest + 1))) }) : null,
+    t('earliest end {clock}', { clock: clock(secondsTo(stages)) })];
+  const eta = stages[cur].id === 'end' ? null : h('span', { class: 'note eta' },
+    h('span', {}, t('approx. {time} left', { time: fmtSpan(secondsTo(stages)) })),
+    h('span', { class: 'ends' }, ends.filter(Boolean).map((part) => h('span', {}, part))));
   return h('section', { class: 'panel' },
-    h('div', { class: 'panel-head' }, h('h2', {}, t('Steps')), h('span', { class: 'note eta' }, eta.filter(Boolean).map((part) => h('span', {}, part)))),
+    h('div', { class: 'panel-head' }, h('h2', {}, t('Steps')), eta),
     h('ol', { class: 'tl' }, stages.map((x, i) => {
       const state = i < cur ? 'done' : i === cur ? 'now' : 'next';
       return h('li', { class: state, 'aria-current': state === 'now' ? 'step' : undefined },
@@ -804,6 +811,11 @@ function confirmUpload(picked) {
 // ------------------------------------------------------------------------------------ page: settings
 
 const deviceKey = () => Object.keys(S.devs).sort().join();
+
+async function removeDevice(id) {
+  if (!confirm(t('Delete “{name}” with its saved recipe lists?', { name: devName(S.devs[id]) }))) return;
+  try { await api(`/api/devices/${encodeURIComponent(id)}`, { method: 'DELETE' }); dropDevice(id); } catch (e) { toast(e.message, true); }
+}
 function renderSettings() {
   S.settingsKey = deviceKey();
   const check = (label, get, set, disabled = false) => h('label', { class: 'check' }, label, h('input', { type: 'checkbox', checked: get(), disabled, onchange: (e) => set(e.target.checked) }));
@@ -818,7 +830,9 @@ function renderSettings() {
     h('button', { class: 'btn secondary', onclick: async () => {
       if (prefs.sound) { audio ??= new AudioContext(); await audio.resume(); }
       beep();
-      showNotice({ type: 'test', deviceId: null, severity: 'alarm', title: t('Test alarm'), t: Date.now() });
+      clearTimeout(S.testAlarm);
+      S.testAlarm = setTimeout(() => { S.testAlarm = null; updateHeader(); }, 8000);
+      updateHeader();
       systemNotify({ title: t('Test alarm'), type: 'test' });
     } }, t('Test alarm')),
     h('p', { class: 'note' }, t('Alarm output requires an open page.')));
@@ -827,15 +841,21 @@ function renderSettings() {
     h('select', { onchange: (e) => onchange(e.target.value) }, options.map(([value, text]) => h('option', { value, selected: value === chosen }, text))));
   const view = h('section', { class: 'panel' }, h('h2', {}, t('Display')),
     choice(t('Appearance'), (v) => { prefs.theme = v; applyTheme(); }, [['system', t('As the system')], ['light', t('Light')], ['dark', t('Dark')]], prefs.theme));
-  // one name per device; without one the device ID is shown
+  // one name per device; without one the device ID is shown. A single Braumeister needs no name: it is shown nowhere.
   const ids = Object.keys(S.devs).sort();
-  const devices = ids.length ? h('section', { class: 'panel' }, h('h2', {}, t('Braumeisters')), ids.map((id) => h('label', { class: 'choice device' }, id,
-    h('input', { type: 'text', maxLength: 30, placeholder: t('Name'), value: S.names[id] ?? '', onchange: async (e) => {
+  const devices = ids.length > 1 ? h('section', { class: 'panel' }, h('h2', {}, t('Braumeisters')), ids.map((id) => {
+    const bin = iconBtn(ICON_X, t('Delete'), () => removeDevice(id));
+    Object.assign(bin, { hidden: S.devs[id].online });
+    bin.dataset.remove = id;
+    return h('div', { class: 'choice device' }, h('span', {}, id),
+    h('input', { type: 'text', maxLength: 30, placeholder: t('Name'), 'aria-label': `${t('Name')} ${id}`, value: S.names[id] ?? '', onchange: async (e) => {
       try {
         S.names = (await api('/api/settings', { method: 'PUT', body: { deviceNames: { ...S.names, [id]: e.target.value } } })).deviceNames;
         updateHeader();
       } catch (err) { toast(err.message, true); }
-    } })))) : null;
+    } }),
+    bin);
+  })) : null;
   // two columns that fill from the top, so that no gap is left beside a high panel
   $('#tab-settings').replaceChildren(h('div', { class: 'col' }, alarm, view), h('div', { class: 'col' }, devices, setupPanel()),
     h('p', { class: 'version' },
@@ -884,7 +904,7 @@ function updateHeader() {
   const sel = $('#devsel');
   sel.hidden = all.length < 2;
   if (all.length > 1) {
-    const options = all.map((x) => [x.id, `${x.alarm ? '⚠ ' : ''}${devName(x)}`]);
+    const options = all.map((x) => [x.id, `${x.waiting ? '⚠ ' : ''}${devName(x)}`]);
     const key = JSON.stringify([options, d?.id]);
     if (sel.dataset.key !== key) { // an open selection list closes when its options are replaced
       sel.dataset.key = key;
@@ -894,8 +914,9 @@ function updateHeader() {
 
   // What a device waits for: one bar below the header, the same on every page, until it is confirmed on the device.
   // A line that is about another device or page leads there.
-  const waiting = all.filter((x) => x.alarm).sort((a, b) => (a.id === d?.id ? -1 : b.id === d?.id ? 1 : 0));
-  const rows = waiting.map((x) => ({ id: x.id, name: x.id !== d?.id ? `${devName(x)}: ` : '', title: tr(x.alarm.title), text: tr(x.alarm.message) ?? '', go: x.id !== d?.id || S.tab !== 'live' }));
+  const waiting = all.filter((x) => x.waiting).sort((a, b) => (a.id === d?.id ? -1 : b.id === d?.id ? 1 : 0));
+  const rows = waiting.map((x) => ({ id: x.id, name: x.id !== d?.id ? `${devName(x)}: ` : '', title: tr(x.waiting.title), text: tr(x.waiting.message) ?? '', go: x.id !== d?.id || S.tab !== 'live' }));
+  if (S.testAlarm) rows.push({ id: null, name: '', title: t('Test alarm'), text: '', go: false });
   const banner = $('#alarm');
   banner.hidden = !rows.length;
   const key = JSON.stringify(rows);
@@ -917,6 +938,8 @@ function updateAll() {
   updateHeader();
   // a Braumeister that appears is listed at once; not drawn again otherwise, that would clear a name being typed
   if (S.tab === 'settings' && deviceKey() !== S.settingsKey) renderSettings();
+  // only a Braumeister that is not connected can be removed
+  for (const b of document.querySelectorAll('[data-remove]')) b.hidden = !!S.devs[b.dataset.remove]?.online;
   if (S.tab !== 'live') return;
   renderLive();
   if (S.dev && S.histDev !== S.dev.id) loadHistory();
@@ -953,6 +976,9 @@ function applyStaticText() {
 // the whole state once: at the start, regularly, after a lost connection and when the page becomes visible again
 async function refresh() {
   const st = await api('/api/state');
+  const known = new Set(st.devices.map((d) => d.id)); // what was removed meanwhile goes
+  for (const id of Object.keys(S.devs)) if (!known.has(id)) delete S.devs[id];
+  pick();
   st.devices.forEach(setSnap);
   S.names = st.deviceNames ?? {};
   S.events = st.events.slice().reverse();
@@ -976,6 +1002,7 @@ function connect() {
     if (ev.notify) { showNotice(ev); systemNotify(ev); }
     if (ev.type === 'alarm' || ev.type === 'alarm_repeat') beep();
   });
+  es.addEventListener('removed', (e) => dropDevice(JSON.parse(e.data).device));
   es.addEventListener('cleared', (e) => dropEvents(JSON.parse(e.data).device));
   es.addEventListener('job', (e) => { S.job = JSON.parse(e.data); refreshRecipes(); });
   es.addEventListener('recipes', refreshRecipes);

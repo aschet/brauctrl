@@ -40,6 +40,8 @@ type savedDevice struct {
 	Recipes  *DevRecipes `json:"recipes"`
 	// Replaced contains the lists that transfers have overwritten on the device, the newest last.
 	Replaced []DevRecipes `json:"replacedRecipes,omitempty"`
+	// HeatingRate in °C/min was measured in the last long heating.
+	HeatingRate float64 `json:"heatingRate,omitempty"`
 }
 
 func (e *Engine) loadDevices() {
@@ -50,6 +52,7 @@ func (e *Engine) loadDevices() {
 	for _, id := range slices.Sorted(maps.Keys(doc.Devices)) {
 		saved, dev := doc.Devices[id], e.add(id)
 		dev.lastSeen, dev.recipes, dev.replaced = saved.LastSeen, saved.Recipes, saved.Replaced
+		dev.keptRate = saved.HeatingRate
 	}
 }
 
@@ -92,6 +95,7 @@ func (e *Engine) sampleHistory(dev *device, st *protocol.Status) {
 		dev.history = dev.history[1:]
 	}
 	_ = store.AppendLine(e.historyFile, p)
+	e.measureRate(dev)
 }
 
 // Flush writes pending device data to disk.
@@ -107,7 +111,7 @@ func (e *Engine) flush() {
 	}
 	out := map[string]savedDevice{}
 	for id, d := range e.devices {
-		out[id] = savedDevice{LastSeen: d.lastSeen, Recipes: d.recipes, Replaced: d.replaced}
+		out[id] = savedDevice{LastSeen: d.lastSeen, Recipes: d.recipes, Replaced: d.replaced, HeatingRate: d.keptRate}
 	}
 	if err := e.devStore.Set(devicesKey, out); err != nil {
 		slog.Warn("devices not saved", "err", err)

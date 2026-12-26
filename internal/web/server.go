@@ -56,12 +56,14 @@ func New(o Options) *Server {
 	s.mux.Handle("GET /api/state", answer(s.state))
 	s.mux.HandleFunc("GET /api/stream", s.stream)
 	s.mux.Handle("GET /api/history", answer(s.history))
+	s.mux.HandleFunc("GET /api/history.csv", s.historyCSV)
 	s.mux.Handle("DELETE /api/events", answer(s.clearEvents))
 	s.mux.Handle("GET /api/setup", answer(s.setup))
 	s.mux.Handle("PUT /api/settings", answer(s.setSettings))
 	s.mux.Handle("POST /api/recipes/validate", answer(validateRecipe))
 	s.mux.Handle("POST /api/recipes/convert", answer(convertRecipes))
 	s.mux.Handle("PUT /api/devices/{id}/recipes", answer(s.writeRecipes))
+	s.mux.Handle("DELETE /api/devices/{id}", answer(s.removeDevice))
 	s.mux.Handle("/api/", answer(func(*http.Request) (any, error) {
 		return nil, &httpError{http.StatusNotFound, i18n.M("Unknown endpoint")}
 	}))

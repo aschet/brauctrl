@@ -64,7 +64,7 @@ info:
     ## Read the State
 
     Poll GET /api/state, or keep GET /api/stream open. To evaluate the progress of a program, use the fields state,
-    running, remainingSec, restNumber, restIndex, hop and alarm of Device. The object status contains the values of
+    running, remainingSec, restNumber, restIndex, hop, alarm and waiting of Device. The object status contains the values of
     the status message as received.
 
     ## Transfer Recipes
@@ -184,6 +184,8 @@ paths:
                     restIndex: null
                     hop: { index: 0, minutesToNext: 5 }
                     alarm: null
+                    waiting: null
+                    heatingRate: 1.2
                 events:
                   - { id: 6, t: 1798232727791, deviceId: 0004A30B00112233, type: step, severity: info,
                       title: { text: Boil started }, message: { text: "{n} min", params: { n: 70 } }, notify: false }
@@ -208,6 +210,7 @@ paths:
         | job     | Job, progress of a recipe transfer; the data does not name the Braumeister           |
         | recipes | {}, a recipe list was received; read it with GET /api/state                          |
         | cleared | {"device": "..."}, events were removed; an empty value stands for all Braumeister    |
+        | removed | {"device": "..."}, a Braumeister was removed                                         |
       responses:
         "200":
           description: The event stream.
@@ -256,6 +259,61 @@ paths:
               example:
                 points: [{ d: 0004A30B00112233, t: 1798232727791, temp: 100, target: 100, heat: 1 }]
         "404": { $ref: "#/components/responses/UnknownBraumeister" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/history.csv:
+    get:
+      tags: [Monitoring]
+      operationId: getHistoryCSV
+      summary: Download the Temperature History
+      description: |
+        The points of GET /api/history as a CSV file with the columns time (local time of the computer that runs
+        brauctrl), temperature_c, setpoint_c (empty without a target) and heater (0 or 1).
+      parameters:
+        - name: device
+          in: query
+          required: true
+          description: ID of the Braumeister.
+          schema: { type: string }
+        - name: minutes
+          in: query
+          description: Time span before now in minutes, clamped to the range 5 to 1440.
+          schema: { type: integer, default: 1440 }
+      responses:
+        "200":
+          description: The file, oldest point first.
+          content:
+            text/csv:
+              schema: { type: string }
+              example: |
+                time,temperature_c,setpoint_c,heater
+                2026-12-26 14:10:51,98,98,1
+        "404": { $ref: "#/components/responses/UnknownBraumeister" }
+        "421": { $ref: "#/components/responses/MisdirectedHost" }
+
+  /api/devices/{id}:
+    delete:
+      tags: [Settings]
+      operationId: removeBraumeister
+      summary: Remove a Braumeister
+      description: |
+        Removes a Braumeister that is not online, together with its name, its events and the recipe lists stored by
+        brauctrl. It appears again with its next message.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the Braumeister.
+          schema: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/Empty" }
+        "403": { $ref: "#/components/responses/ForeignOrigin" }
+        "404": { $ref: "#/components/responses/UnknownBraumeister" }
+        "409":
+          description: The Braumeister is online (code connected).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
         "421": { $ref: "#/components/responses/MisdirectedHost" }
 
   /api/events:
@@ -620,7 +678,7 @@ components:
         error: { $ref: "#/components/schemas/Message" }
         code:
           type: string
-          enum: [no_device, not_ready, no_backup, bad_request, invalid_recipe]
+          enum: [no_device, not_ready, no_backup, connected, bad_request, invalid_recipe]
           description: Present only in errors with one of the listed codes; other errors have no code.
 
     DeviceNames:
@@ -631,9 +689,9 @@ components:
     Device:
       type: object
       description: |
-        State of one Braumeister. The fields state to alarm are filled as far as the current program step provides
+        State of one Braumeister. The fields state to waiting are filled as far as the current program step provides
         them. After a restart of brauctrl, status is null until the next message.
-      required: [id, online, status, recipes, readiness, state, running, progressPct, remainingSec, recipeSlot, restNumber, restIndex, hop, alarm]
+      required: [id, online, status, recipes, readiness, state, running, progressPct, remainingSec, recipeSlot, restNumber, restIndex, hop, alarm, waiting, heatingRate]
       properties:
         id: { type: string, description: ID sent by the Braumeister. }
         online: { type: boolean, description: The last message is less than 2 minutes old. }
@@ -675,7 +733,7 @@ components:
               required: [index, minutesToNext]
               properties:
                 index: { type: [integer, "null"], description: Starting at 0; null when all additions are made. }
-                minutesToNext: { type: [number, "null"], description: Minutes until the addition; 0 when it is due. }
+                minutesToNext: { type: [number, "null"], description: "Minutes until the addition, a started minute counted; 0 when it is due." }
             - { type: "null" }
         alarm:
           description: Confirmation requested by the Braumeister while it beeps or warns.
@@ -687,6 +745,22 @@ components:
                 title: { $ref: "#/components/schemas/Message" }
                 message: { $ref: "#/components/schemas/Message" }
             - { type: "null" }
+        waiting:
+          description: |
+            What the Braumeister waits for, with or without an acoustic signal: an alarm, an input or a program that
+            has been stopped. null when nothing is awaited or the Braumeister is not online.
+          oneOf:
+            - type: object
+              required: [title, message]
+              properties:
+                title: { $ref: "#/components/schemas/Message" }
+                message: { $ref: "#/components/schemas/Message" }
+            - { type: "null" }
+        heatingRate:
+          type: number
+          description: |
+            Heating rate in °C per minute for forecasts: measured during the running or the last heating, 1.2 as long
+            as none has been measured.
 
     AlarmType:
       type: string
@@ -760,7 +834,7 @@ components:
           description: |
             online, offline: the Braumeister has started or stopped sending messages (offline after 3 minutes).
             program_start, program_end, program_stop, program_continue: changes of the automatic program.
-            prompt: an input is awaited without an acoustic signal. step: start of a rest or of the boil.
+            prompt: an input is awaited without an acoustic signal. step: start of a rest or of the boil, once each.
             alarm, alarm_repeat: a confirmation is requested, repeated every 2 minutes. recipes_synced,
             recipes_failed: result of a recipe transfer.
         alarm: { $ref: "#/components/schemas/AlarmType" }

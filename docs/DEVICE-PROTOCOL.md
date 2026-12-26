@@ -484,7 +484,7 @@ Two letters: pump, heater. P, H: on. p, h: off, not requested. q, i: off althoug
 Three characters:
 
 1. Notice window open: 1 (in some situations 2), otherwise 0. While it is open, the seconds counter (field 7) stops.
-2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500, 2900, 3010, 3075, 3500); 2 = "Automatic stopped" window; D instead of 1 in state code 3010 = remove lid; otherwise 0.
+2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500, 2900, 3010, 3075, 3400); 2 = "Automatic stopped" window; D instead of 1 in state code 3010 = remove lid; otherwise 0.
 3. Highlighted field: T = the target temperature field is highlighted for editing; Z = the time field is highlighted; otherwise 0. Measured: in a rest (state code 2820) and in the boil before the hop countdown (3010) the first press of key 4 sets T without a change of the state code, a second press sets Z. In manual mode the state code changes to 4007 while the target temperature is edited.
 
 ### 5.6 Units

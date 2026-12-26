@@ -5,11 +5,13 @@
 package web
 
 import (
+	"encoding/csv"
 	"net/http"
 	"strconv"
 	"time"
 
 	"brauctrl/internal/config"
+	"brauctrl/internal/engine"
 	"brauctrl/internal/i18n"
 )
 
@@ -25,16 +27,62 @@ const (
 	maxHistory     = 24 * time.Hour
 )
 
-func (s *Server) history(r *http.Request) (any, error) {
-	span := defaultHistory
+// points returns the part of the history a request asks for; without "minutes" the last span.
+func (s *Server) points(r *http.Request, span time.Duration) ([]engine.HistPoint, error) {
 	if m, err := strconv.Atoi(r.URL.Query().Get("minutes")); err == nil {
 		span = min(maxHistory, max(minHistory, time.Duration(m)*time.Minute))
 	}
-	points, err := s.Engine.History(r.URL.Query().Get("device"), span)
+	return s.Engine.History(r.URL.Query().Get("device"), span)
+}
+
+func (s *Server) history(r *http.Request) (any, error) {
+	points, err := s.points(r, defaultHistory)
 	if err != nil {
 		return nil, err
 	}
 	return map[string]any{"points": points}, nil
+}
+
+// historyCSV serves the history as a file for a spreadsheet; without "minutes" everything that is kept.
+func (s *Server) historyCSV(rw http.ResponseWriter, r *http.Request) {
+	points, err := s.points(r, maxHistory)
+	if err != nil {
+		answer(func(*http.Request) (any, error) { return nil, err }).ServeHTTP(rw, r)
+		return
+	}
+	h := rw.Header()
+	h.Set("Content-Type", "text/csv; charset=utf-8")
+	h.Set("Content-Disposition", `attachment; filename="brauctrl-`+time.Now().Format("2006-01-02")+`.csv"`)
+	h.Set("Cache-Control", "no-store")
+	number := func(v *float64) string {
+		if v == nil {
+			return ""
+		}
+		return strconv.FormatFloat(*v, 'f', -1, 64)
+	}
+	out := csv.NewWriter(rw)
+	_ = out.Write([]string{"time", "temperature_c", "setpoint_c", "heater"})
+	for _, p := range points {
+		_ = out.Write([]string{time.UnixMilli(p.T).Format("2006-01-02 15:04:05"), number(p.Temp), number(p.Target), strconv.Itoa(p.Heat)})
+	}
+	out.Flush()
+}
+
+// removeDevice forgets a Braumeister that is not connected, with its name and saved recipe lists.
+func (s *Server) removeDevice(r *http.Request) (any, error) {
+	id := r.PathValue("id")
+	if err := s.Engine.Remove(id); err != nil {
+		return nil, err
+	}
+	names := s.Settings.DeviceNames()
+	if _, named := names[id]; named {
+		delete(names, id)
+		if _, err := s.Settings.SetDeviceNames(names); err != nil {
+			return nil, err
+		}
+	}
+	s.send("removed", map[string]string{"device": id}) // the other open pages drop it as well
+	return struct{}{}, nil
 }
 
 func (s *Server) clearEvents(r *http.Request) (any, error) {

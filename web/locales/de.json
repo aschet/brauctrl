@@ -3,7 +3,6 @@
   "+ Rest": "+ Rast",
   "Add to the Braumeister": "In Braumeister-Liste aufnehmen",
   "Alarm": "Alarm",
-  "All hops added": "Alle Hopfengaben erfolgt",
   "At most {max} recipes.": "Maximal {max} Rezepte.",
   "Boil": "Würzekochen",
   "Boil temperature": "Kochtemperatur",
@@ -28,8 +27,6 @@
   "Heating rate": "Aufheizrate",
   "Hop additions": "Hopfengaben",
   "Hops {n}": "Hopfengabe {n}",
-  "Hops {n} of {m}": "Hopfengabe {n}/{m}",
-  "Hops {n} of {m} in {min} min": "Hopfengabe {n}/{m} in {min} min",
   "Import": "Importieren",
   "Library": "Bibliothek",
   "Mash-in": "Einmaischen",
@@ -273,5 +270,13 @@
   "Invalid request": "Ungültige Anfrage",
   "Misdirected host": "Falscher Hostname",
   "1 note": "1 Hinweis",
-  "Or name entries in the router": "Oder Namenseinträge im Router"
+  "Or name entries in the router": "Oder Namenseinträge im Router",
+  "all added": "erfolgt",
+  "Hops {n}/{m} in": "Hopfengabe {n}/{m} in",
+  "Hops {n}/{m}": "Hopfengabe {n}/{m}",
+  "now": "jetzt",
+  "earliest end of mashing {clock}": "Maischeende frühestens {clock}",
+  "Delete “{name}” with its saved recipe lists?": "„{name}“ mit den gespeicherten Rezeptlisten löschen?",
+  "Continue or cancel on the Braumeister.": "Am Braumeister fortsetzen oder abbrechen.",
+  "The Braumeister is connected.": "Der Braumeister ist verbunden."
 }

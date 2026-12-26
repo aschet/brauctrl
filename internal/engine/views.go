@@ -31,6 +31,25 @@ type HopSnap struct {
 	MinutesToNext *float64 `json:"minutesToNext"`
 }
 
+// Waiting tells what the device waits for.
+type Waiting struct {
+	Title   i18n.Msg `json:"title"`
+	Message i18n.Msg `json:"message"`
+}
+
+// waiting returns what a connected device waits for, with or without a beep, or nil.
+func (d *device) waiting(st *protocol.Status) *Waiting {
+	switch info := protocol.LookupState(st.Code); {
+	case d.alarm != nil:
+		return &Waiting{Title: d.alarm.Title, Message: d.alarm.Message}
+	case st.PausedDialog:
+		return &Waiting{Title: i18n.M("Program stopped"), Message: i18n.M("Continue or cancel on the Braumeister.")}
+	case info.Prompt:
+		return &Waiting{Title: info.Text, Message: i18n.M("The Braumeister is waiting for an input.")}
+	}
+	return nil
+}
+
 // Snapshot is the complete picture of one device as the web interface shows it. The fields below Running are only set
 // as far as the state of the device gives them.
 type Snapshot struct {
@@ -51,6 +70,8 @@ type Snapshot struct {
 	RestIndex    *int            `json:"restIndex"`
 	Hop          *HopSnap        `json:"hop"`
 	Alarm        *protocol.Alarm `json:"alarm"`
+	Waiting      *Waiting        `json:"waiting"`
+	HeatingRate  float64         `json:"heatingRate"` // °C/min, for forecasts
 }
 
 // progressEnd is the value of the status field "progress" at the end of the program.
@@ -58,10 +79,14 @@ const progressEnd = 318
 
 func (e *Engine) snapshot(dev *device) Snapshot {
 	s := Snapshot{ID: dev.id, Online: dev.online && e.since(dev.lastSeen) < onlineFor, LastSeen: dev.lastSeen,
-		Status: dev.status, Recipes: dev.recipes, Readiness: e.readiness(dev), Alarm: dev.alarm}
+		Status: dev.status, Recipes: dev.recipes, Readiness: e.readiness(dev), Alarm: dev.alarm,
+		HeatingRate: math.Round(dev.rate()*100) / 100}
 	st := dev.status
 	if st == nil {
 		return s
+	}
+	if s.Online {
+		s.Waiting = dev.waiting(st)
 	}
 	info := protocol.LookupState(st.Code)
 	s.State = &StateSnap{Text: info.Text, Guess: info.Guess}
@@ -95,9 +120,22 @@ func (d *device) addProgram(s *Snapshot, st *protocol.Status) {
 	if code >= 3070 && code < 3400 && st.HopIndex != nil {
 		s.Hop = &HopSnap{}
 		if *st.HopIndex >= 0 {
-			s.Hop.Index, s.Hop.MinutesToNext = st.HopIndex, st.MinutesToHop
+			s.Hop.Index, s.Hop.MinutesToNext = st.HopIndex, minutesToHop(st)
 		}
 	}
+}
+
+// minutesToHop counts a started minute like the other times that are left: the device reports whole minutes and 0 for the
+// whole last one. 0 here means that the addition is due.
+func minutesToHop(st *protocol.Status) *float64 {
+	if st.MinutesToHop == nil {
+		return nil
+	}
+	left := *st.MinutesToHop + 1
+	if protocol.LookupState(st.Code).Alarm == "hop" {
+		left = 0
+	}
+	return &left
 }
 
 // State returns all devices and the events, both oldest first.

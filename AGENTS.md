@@ -59,7 +59,8 @@ A message of the Braumeister goes from `internal/devsrv` through `internal/proto
 
 ## Documents
 
-- Record every new finding about messages, values or behavior in `docs/DEVICE-PROTOCOL.md`. Describe what a server sees and sends, speaking of the Braumeister and the server only, in plain text without bold or inline code.
+- Record every new finding about messages, values or behavior in `docs/DEVICE-PROTOCOL.md`, in plain text without bold or inline code.
+- Write that document for the author of any server: what the Braumeister sends, shows and accepts, and what a reply needs for it to work. Every sentence there is true whether or not brauctrl exists. What brauctrl makes of a message, such as an alarm, two signals counted as one or a time limit, goes into a code comment, or into `docs/openapi.yaml` when a client sees it.
 - Keep `docs/openapi.yaml` detailed enough to write a client from it.
 - Keep `README.md` short and written for users: one line per feature, no backticks or highlighting, commands as indented blocks, other documents as links, all prerequisites before the steps. Keep its Unofficial and Safety paragraphs.
 - Write short headings in Title Case: "Endpoints", not "Endpoint Reference". Write technically, without colloquial wording or filler.

@@ -54,7 +54,6 @@ Conventions.
   - [8.1 Key Press](#81-key-press)
   - [8.2 Response Time](#82-response-time)
   - [8.3 Key Behavior](#83-key-behavior)
-  - [8.4 Brew Control](#84-brew-control)
 - [9. State Codes](#9-state-codes)
   - [9.1 Ranges](#91-ranges)
   - [9.2 Waiting States](#92-waiting-states)
@@ -90,7 +89,7 @@ Endpoints on the server (the Braumeister is the client; port 80, plain HTTP, one
 |---|---|---|---|---|---|---|
 | POST | api2.myspeidel.com | /braumeister/connect | fixed Basic Authorization header; form body with one message of type bm_stat, rz or code | 200; body Start, optional command line, optional Code, OK, Done | yes | [2](#2-transport), [3](#3-message-format), [4](#4-messages), [7](#7-commands) |
 | GET | firmware.myspeidel.com | /version.txt | fixed Basic Authorization header | 200; BrewControl_V0.0.0.hex | yes | [10](#10-update-check) |
-| GET | firmware.myspeidel.com | /getfw.php?… | sent only after an update offer | 404 | no | [10](#10-update-check) |
+| GET | firmware.myspeidel.com | /getfw.php?… | sent only after an update offer | – | no | [10](#10-update-check) |
 
 ### 1.3 Message Flow
 
@@ -112,16 +111,11 @@ The order of bm_stat and rz messages follows a counter (section [4.2](#42-timing
 Minimum requirements for a server:
 
 1. Resolve api2.myspeidel.com and firmware.myspeidel.com to the server (section [2.1](#21-name-resolution)).
-2. Accept POST /braumeister/connect on port 80 and reply to every request with 200 and the body Start\r\nOK\r\nDone\r\n (section [2.3](#23-reply-server--braumeister)). Send the same reply if the body cannot be parsed.
+2. Accept POST /braumeister/connect on port 80 and reply to every request with 200 and the body Start\r\nOK\r\nDone\r\n (section [2.3](#23-reply-server--braumeister)).
 3. Add the line Code to the reply when the status of the message has state code 8901 (section [4.3](#43-registration)).
 4. Reply to GET /version.txt with BrewControl_V0.0.0.hex (section [10](#10-update-check)). Without a firmware file name in the reply the Braumeister repeats the request about every 33 seconds and sends no status.
 
-Status evaluation, recipes and commands are optional. Recommendations for a complete server:
-
-- Identify each Braumeister by the Braumeister ID in its messages; one server can serve several.
-- Reply immediately. The Braumeister waits for each reply before it continues and resets its network connection if the message cycle stalls.
-- Keep a command queue per Braumeister and put at most one command into each reply (section [7](#7-commands)).
-- Mark a Braumeister as offline only after 30 s or more without a message, because the message interval is variable (section [4.2](#42-timing)).
+Status evaluation, recipes and commands are optional.
 
 ## 2. Transport
 
@@ -188,7 +182,7 @@ Done\r\n
 | \<type> | bm_stat, rz or code (section [4.1](#41-message-types)) |
 | \<version> | software version string, for example V1.1.31 Sep 16 2026 |
 | \<device-id> | 8 bytes as 16 hex characters, fixed per Braumeister (8 zero bytes if the Braumeister could not read its ID) |
-| \<time> | unsigned decimal number: seconds since 1970-01-01 00:00:00 of the clock set on the Braumeister, counted without time-zone or daylight-saving correction, so it is the local time shown by the Braumeister. Use it only as "roughly now" |
+| \<time> | unsigned decimal number: seconds since 1970-01-01 00:00:00 of the clock set on the Braumeister, counted without time-zone or daylight-saving correction, so it is the local time shown by the Braumeister, as exact as that clock is set |
 | \<payload> | status payload (section [5](#5-status-payload-bm_stat)), recipe list (section [6](#6-recipes)) or e-mail address |
 | \<mail-crc> | CRC-32 of the e-mail address entered on the Braumeister, 8 hex digits (section [3.4](#34-e-mail-checksum-and-e-mail-address)) |
 | \<crc> | CRC-32 of the message (section [3.3](#33-crc)) |
@@ -320,7 +314,6 @@ In steady state the sequence is therefore: rz (c = 10), nine bm_stat (c = 9…1)
 | Reply deadline | the Braumeister resets the WiFi module if a step of its network sequence does not change for 5 s. The server should reply immediately and close the connection |
 | Command latency | a command is delivered with the next reply, after the current message cycle (a few seconds, section [8.2](#82-response-time)) |
 | Commands per message | at most one. Writing 10 recipes takes at least 10 messages, and each command also triggers the rz sequence above |
-| Offline detection | mark the Braumeister as offline after 30 s or more without a message |
 
 ### 4.3 Registration
 
@@ -339,7 +332,7 @@ The timeout for each reply is 25 s. Without OK (no reply, no keyword or Error) t
 
 ### 4.4 Server-Side Registration
 
-The server stores no registration data. It only selects the keywords of its replies:
+Registration needs no data on the server, only the right keywords in the replies:
 
 ```python
 def reply_words(msg):
@@ -405,7 +398,7 @@ General:
 
 | # | Name | Meaning |
 |---|---|---|
-| 0 | lang | Language of the Braumeister's own screen texts, one digit: 0 = German, 1 = English, 2 = French, 3 = Spanish. Not required by a server |
+| 0 | lang | Language of the Braumeister's own screen texts, one digit: 0 = German, 1 = English, 2 = French, 3 = Spanish |
 | 1 | clock | Clock of the Braumeister, HH:MM |
 | 2 | unit | C or F. With F, fields 4 and 5 and the recipe list are in °F (section [5.6](#56-units)) |
 
@@ -491,7 +484,7 @@ Lid notice. It appears in state code 3010 once the actual temperature is within 
 
 ### 5.6 Units
 
-With unit F the Braumeister reports temperatures and recipes in °F. Convert for display: °C = (°F − 32) × 5 / 9. The Braumeister expects °C in received commands and recipes (section [6.3](#63-writing-recipes-server--braumeister)).
+With unit F the Braumeister reports temperatures and recipes in °F. °C = (°F − 32) × 5 / 9. The Braumeister expects °C in received commands and recipes (section [6.3](#63-writing-recipes-server--braumeister)).
 
 ### 5.7 Parsing
 
@@ -500,11 +493,10 @@ def parse_bm_stat(payload):
     f = payload.split("X")
     if len(f) != 19:
         return None
-    to_c = (lambda v: v) if f[2] == "C" else (lambda v: (v - 32) * 5 / 9)
     return {
         "lang": int(f[0]), "clock": f[1], "unit": f[2], "state": int(f[3]),
-        "target": None if f[4] == "-1000" else to_c(int(f[4]) / 10),
-        "actual": to_c(float(f[5])),
+        "target": None if f[4] == "-1000" else int(f[4]) / 10,
+        "actual": float(f[5]),
         "step_s": int(f[6]), "elapsed_s": int(f[7]),
         "recipes": int(f[8]), "slot": int(f[9]), "rest": int(f[10]),
         "hop": int(f[11]), "progress": int(f[12]),
@@ -575,7 +567,7 @@ Unused rests: in the default recipe of the Braumeister, an unused fifth rest has
 
 The Braumeister stores the name bytes unchanged up to the first NUL, CR or LF, at most 15 bytes; no character is rejected. Its display uses the character set Windows-1252, so send one byte per character (Ä is 0xC4), not UTF-8. In reported names it escapes space, %, &, + and = (section [3.2](#32-escaping)), but not ;, which corrupts the message structure. Use printable ISO-8859-1 characters without ;. Version 1.1.27 also ends the name at the first dot.
 
-Replacing all recipes: send $d=A, then one $rz command per recipe with increasing slot numbers, one command per reply. Each command is followed by an rz message; compare its list with the intended list to confirm acceptance.
+The command $d=A followed by one $rz command per recipe with increasing slot numbers replaces the whole list. Each command is followed by an rz message with the stored list, the only sign that a line was accepted.
 
 ## 7. Commands
 
@@ -614,17 +606,16 @@ Measured on a Braumeister with V1.1.31 with the server in the same local network
 | between two Braumeister messages | 1.8 s | 95 % within 1.9 s |
 | from the reply with the command to the next bm_stat (325 commands) | 1.2 s | at most 2.4 s |
 
-The total latency from user input to visible result is about 1 to 4 s. It depends on the WiFi module, the network and the response time of the server.
+A command and its visible result are about 1 to 4 s apart. The span depends on the WiFi module, the network and the response time of the server.
 
 - Each key press requires one message cycle; menu navigation requires one cycle per entry.
 - Because presses are not acknowledged and early presses are discarded, a client must confirm each step by the status before it sends the next one.
-- A remote user sees a delayed state. Time-critical switching should be done at the Braumeister.
 
 ### 8.3 Key Behavior
 
 Status field 13 indicates the current key functions (section [5.3](#53-field-13-key-letters)); the resulting state code is reported in the next bm_stat message. Keys 2, 3 and 4 act immediately.
 
-Menu lists: key 2 (Down) moves to the next entry, key 3 (Up) to the previous one, and the list wraps around (measured in the settings list and in the recipe list). The status does not report the marked entry of a list, except the recipe cursor in field 9. A client that needs the marked entry of the settings list must count its own key presses; presses at the Braumeister are not reported.
+Menu lists: key 2 (Down) moves to the next entry, key 3 (Up) to the previous one, and the list wraps around (measured in the settings list and in the recipe list). The status does not report the marked entry of a list, except the recipe cursor in field 9. Presses of the keys on the Braumeister are not reported.
 
 Key 1 acts in two steps. The first press opens the window "Automatic stopped" (status field 15: characters 1 and 2 are set). While the window is open the program does not advance and the elapsed seconds (field 7) stop counting. Then:
 
@@ -634,12 +625,6 @@ Key 1 acts in two steps. The first press opens the window "Automatic stopped" (s
 Continuing during the boil depends on the wort temperature (V1.1.27 and V1.1.31). At 89 °C (with unit F 191 °F) or above, the boil timer goes on from the elapsed time. Below that temperature, the Braumeister returns to heating, and the boil timer starts again at 0 once the boil temperature is reached. Confirmed hop additions are not requested again.
 
 The first press of key 1 pauses the program also while a value editor (flag T or Z) is open.
-
-### 8.4 Brew Control
-
-1. Determine the current key functions from the state code (field 3) and the key letters (field 13) of the latest bm_stat.
-2. Send one key press. Check state code and key letters in the following bm_stat before the next press.
-3. Select a recipe with the menu keys (state codes 2000–2015) or directly with $A=n.
 
 In manual mode, key presses switch the heater and the pump (keys P and H).
 

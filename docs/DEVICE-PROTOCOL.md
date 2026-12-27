@@ -4,8 +4,6 @@ Unofficial. This document is not published, endorsed or supported by the manufac
 
 Versions. Braumeister software V1.1.31 ("V1.1.31 Sep 16 2026") and V1.1.27 ("V1.1.27 Sep 12 2018"). The differences are listed in section [11](#11-version-differences); one server can serve both.
 
-Validation. V1.1.31: partly measured on a Braumeister. V1.1.27: not validated on a Braumeister.
-
 Conventions.
 
 - The words must, should and may are used as in RFC 2119. Grammars use ABNF (RFC 5234); %s"…" marks a case-sensitive string (RFC 7405), plain strings in quotes ignore case.

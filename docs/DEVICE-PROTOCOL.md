@@ -487,7 +487,7 @@ Three characters:
 2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500, 2900, 3010, 3075, 3400); 2 = "Automatic stopped" window; D instead of 1 in state code 3010 = remove lid; 1 in state code 3070 = the signal of a lid notice that has not ended; otherwise 0.
 3. Highlighted field: T = the target temperature field is highlighted for editing; Z = the time field is highlighted; otherwise 0. Measured: in a rest (state code 2820) and in the boil before the hop countdown (3010) the first press of key 4 sets T without a change of the state code, a second press sets Z. In manual mode the state code changes to 4007 while the target temperature is edited.
 
-Lid notice. It appears in state code 3010 once the actual temperature is within 4 degrees of the boil target (4 °C, with unit F 4 °F). The brew does not wait for it: heating goes on, and the boil starts (state code 3070) when the target is reached. Key 4 ends the notice (3011). Without a key press it ends by itself once field 7 has counted 60 s since it appeared. Field 7 starts again at 0 each time the actual temperature rises by 0.3 degrees or falls by 1 degree, so the notice stays while the wort keeps heating and ends only after 60 s without such a change. Neither has yet been measured on a Braumeister. A notice that has not ended when the boil starts keeps its signal: kind 1 in state code 3070, until key 4 or the end of the signal of the first hop addition. A server should treat it as the same notice.
+Lid notice. It appears in state code 3010 once the actual temperature is within 4 degrees of the boil target (4 °C, with unit F 4 °F). The brew does not wait for it: heating goes on, and the boil starts (state code 3070) when the target is reached. Key 4 ends the notice (3011). Without a key press it ends by itself once field 7 has counted 60 s since it appeared. Field 7 starts again at 0 each time the actual temperature rises by 0.3 degrees or falls by 1 degree, so the notice stays while the wort keeps heating and ends only after 60 s without such a change. Neither has yet been measured on a Braumeister. A notice that has not ended when the boil starts keeps its signal: kind 1 in state code 3070, until key 4 or the end of the signal of the first hop addition.
 
 ### 5.6 Units
 
@@ -641,7 +641,7 @@ The first press of key 1 pauses the program also while a value editor (flag T or
 2. Send one key press. Check state code and key letters in the following bm_stat before the next press.
 3. Select a recipe with the menu keys (state codes 2000–2015) or directly with $A=n.
 
-In manual mode, key presses switch the heater and the pump (keys P and H). Implementations should send key presses only on explicit user request, for example only in manual mode on its key screen (state code 4006).
+In manual mode, key presses switch the heater and the pump (keys P and H).
 
 ## 9. State Codes
 
@@ -676,11 +676,11 @@ The registration state codes 8901 to 8935 are described in section [4.3](#43-reg
 
 ### 9.2 Waiting States
 
-At these points of a brew the Braumeister waits for a key press, usually with a beep (flags, section [5.5](#55-field-15-flags)). They are suitable triggers for notifications. Codes in the same row show the same screen and are equivalent.
+At these points of a brew the Braumeister waits for a key press, usually with a beep (flags, section [5.5](#55-field-15-flags)). Codes in the same row show the same screen and are equivalent.
 
 The brew goes on without a key press in two cases: the lid notice does not hold it up (section [5.5](#55-field-15-flags)), and the signal of a hop addition ends by itself 60 s after the addition was due (state code 3085, then 3070).
 
-After the program was stopped and continued at one of these points, the Braumeister shows the same screen without a signal and still waits for the key press. A server should derive what is awaited from the state code, not from the flags alone.
+After the program was stopped and continued at one of these points, the Braumeister shows the same screen without a signal and still waits for the key press.
 
 Not every notice on the display is reported: during the notice about the planned pump switch-off near boiling temperature, the flags are 000.
 
@@ -744,7 +744,7 @@ The Braumeister requests GET /version.txt HTTP/1.1 from firmware.myspeidel.com. 
 
 The Braumeister offers an update only if the named version is newer than its own. With an equal or older version it continues with its normal messages. V1.1.31 compares the numbers of the version, V1.1.27 compares the two version strings as text.
 
-The server should therefore reply with HTTP 200 and BrewControl_V0.0.0.hex. This is older than every firmware, so the server does not need to know the version of the Braumeister, which it has not yet reported at this point after a start. The Braumeister then sends no GET /getfw.php?… request; a server should answer such a request with 404.
+The server should therefore reply with HTTP 200 and BrewControl_V0.0.0.hex. This is older than every firmware, so the server does not need to know the version of the Braumeister, which it has not yet reported at this point after a start. The Braumeister then sends no GET /getfw.php?… request.
 
 Observed on a Braumeister with V1.1.31: after a reply with the text no update, or with an empty body, the Braumeister repeated the request about every 33 seconds, sent no status and remained at "looking for new firmware". After a reply naming its own version, BrewControl_V1.1.31.hex, it sent the first status message about two seconds later. A reply naming an older version has not yet been measured.
 

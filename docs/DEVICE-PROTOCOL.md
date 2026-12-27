@@ -480,7 +480,9 @@ Three characters:
 2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500 to 2510, 2900 to 2910, 3075 to 3080, 3400 to 3450); D = remove lid (state code 3010); 2 = "Automatic stopped" window; in state code 3070 a 1 is the signal of a lid notice that has not ended; 0 = none.
 3. Highlighted field: T = the target temperature field is highlighted for editing; Z = the time field is highlighted; otherwise 0. Measured: in a rest (state code 2820) and in the boil before the hop countdown (3010) the first press of key 4 sets T without a change of the state code, a second press sets Z. In manual mode the state code changes to 4007 while the target temperature is edited.
 
-Lid notice. It appears in state code 3010 once the actual temperature is within 4 degrees of the boil target (4 °C, with unit F 4 °F). The brew does not wait for it: heating goes on, and the boil starts (state code 3070) when the target is reached. Key 4 ends the notice (3011). Without a key press it ends by itself once field 7 has counted 60 s since it appeared. Field 7 starts again at 0 each time the actual temperature rises by 0.3 degrees or falls by 1 degree, so the notice stays while the wort keeps heating and ends only after 60 s without such a change. Neither has yet been measured on a Braumeister. A notice that has not ended when the boil starts keeps its signal: kind 1 in state code 3070, until key 4 or the end of the signal of the first hop addition.
+Lid notice. It appears in state code 3010 once the actual temperature is within 4 degrees of the boil target (4 °C, with unit F 4 °F). The brew does not wait for it: heating goes on, and the boil starts as described below. Key 4 ends the notice (3011). Without a key press it ends by itself once field 7 has counted 60 s since it appeared. Field 7 starts again at 0 each time the actual temperature rises by 0.3 degrees or falls by 1 degree (°C or °F, the unit of the Braumeister), so the notice stays while the wort keeps heating and ends only after 60 s without such a change. Neither has yet been measured on a Braumeister. A notice that has not ended when the boil starts keeps its signal: kind 1 in state code 3070, until key 4 or the end of the signal of the first hop addition.
+
+Start of the boil. While the Braumeister heats to the boil (state code 3010), the boil starts (state code 3070) when the actual temperature reaches the target. At 89 °C (with unit F 191 °F) or above it also starts below the target when the temperature stops rising: when no further temperature step follows within twice a time stored in the Braumeister (60 to 600 s, preset 300 s) plus the duration of the last step. This has not yet been measured on a Braumeister.
 
 ### 5.6 Units
 
@@ -547,7 +549,7 @@ The payload is escaped (section [3.2](#32-escaping)); a space in the name is tra
 
 ### 6.3 Writing Recipes (Server → Braumeister)
 
-The server sends one recipe line per command ($rz=\<line>, section [7](#7-commands)). The Braumeister expects °C and converts to °F if required (°C × 9 / 5 + 32, truncated). Version 1.1.31 validates each line and discards a line that violates a rule, without an error message; version 1.1.27 does not validate. A server should send only lines that pass these checks:
+The server sends one recipe line per command ($rz=\<line>, section [7](#7-commands)). The Braumeister expects °C and converts to °F if required (°C × 9 / 5 + 32, truncated). Version 1.1.31 validates each line and discards a line that violates a rule, without an error message; version 1.1.27 does not validate. A server should send only lines that pass these checks. The line is in °C with either unit, and so are the limits:
 
 | Rule | Limit |
 |---|---|
@@ -563,7 +565,7 @@ The server sends one recipe line per command ($rz=\<line>, section [7](#7-comman
 
 Measured on a Braumeister with V1.1.31: ten recipes with five rests and six hops each were stored and reported unchanged, as were the limits in the table (mash-in 0 and 105 °C, boil time 1 and 180 min, boil temperature 70 and 105 °C, hops of 1 and 180 min) and a name of 15 characters. Repeated replacement (the same list twice in a row, a shorter list, another order) always resulted in the transmitted list.
 
-Unused rests: in the default recipe of the Braumeister, an unused fifth rest has the temperature of the previous rest and duration 0 (…X78X0). Unused hops are 0. Version 1.1.31 rejects 0X0 as a placeholder. When a recipe is loaded for brewing, the Braumeister applies the limits again (in °F: mash-in 32–221, boil 158–221).
+Unused rests: in the default recipe of the Braumeister, an unused fifth rest has the temperature of the previous rest and duration 0 (…X78X0). Unused hops are 0. Version 1.1.31 rejects 0X0 as a placeholder. When a recipe is loaded for brewing, the Braumeister applies the limits again (with unit F: mash-in and rest temperatures 32–221 °F, boil temperature 158–221 °F).
 
 The Braumeister stores the name bytes unchanged up to the first NUL, CR or LF, at most 15 bytes; no character is rejected. Its display uses the character set Windows-1252, so send one byte per character (Ä is 0xC4), not UTF-8. In reported names it escapes space, %, &, + and = (section [3.2](#32-escaping)), but not ;, which corrupts the message structure. Use printable ISO-8859-1 characters without ;. Version 1.1.27 also ends the name at the first dot.
 

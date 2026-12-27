@@ -124,7 +124,7 @@
 <text x="454" y="1247.0" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">next hop addition</text>
 <rect x="540" y="544" width="380" height="128" rx="7" fill="#fff8f6" stroke="#cf222e" stroke-width="1.5"/>
 <text x="554" y="566" font-size="14" font-weight="bold" fill="#cf222e" text-anchor="start">Abort in any state</text>
-<text x="554" y="586" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">Key 1 opens the notice window</text>
+<text x="554" y="586" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">Key 1 opens the window</text>
 <text x="554" y="601" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">&quot;Automatic stopped&quot;; the program waits.</text>
 <text x="554" y="616" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">Key 1 again aborts: the state code</text>
 <text x="554" y="631" font-size="12" font-weight="normal" fill="#24292f" text-anchor="start">becomes the target of key 1, normally</text>

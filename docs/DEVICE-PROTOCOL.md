@@ -427,7 +427,7 @@ Timing of the current step:
 | # | Name | Meaning |
 |---|---|---|
 | 6 | step-s | Duration of the current step in seconds |
-| 7 | elapsed-s | Seconds since the state code was entered; 0 while a notice window is open or when not applicable. Remaining time = step-s − elapsed-s |
+| 7 | elapsed-s | Seconds since the state code was entered; 0 when not applicable. It stands still while the window "Automatic stopped" is open. Remaining time = step-s − elapsed-s |
 | 17 | delay-s | Seconds until a delayed start (state codes 2120 and 2752, otherwise 0). Set in steps of 1800 s up to 57600 s (16 h), then counted down |
 | 18 | hop-min | Minutes to the next hop addition (state codes 3070…3399 while another addition exists, otherwise 0): (step-s − elapsed-s) / 60 minus the hop time of the next addition. At zero the Braumeister enters state code 3075 ("add hops"). A negative difference is sent as an unsigned 16-bit number: 65535 = −1, measured with an addition due at the start of the boil |
 
@@ -447,7 +447,7 @@ Keys, outputs and display:
 |---|---|---|
 | 13 | keys | Four key letters, one per key 1–4 (section [5.3](#53-field-13-key-letters)) |
 | 14 | outputs | Two letters: pump, heater (section [5.4](#54-field-14-pump-and-heater)) |
-| 15 | flags | Three characters: notice window, kind of notice, highlighted field (section [5.5](#55-field-15-flags)) |
+| 15 | flags | Three characters: program stopped, kind of notice, highlighted field (section [5.5](#55-field-15-flags)) |
 
 Reserved:
 
@@ -470,8 +470,8 @@ One letter per key (keys 1–4, left to right), according to the symbol displaye
 | 3 | U | Up |
 | 3 | H | Heater |
 | 4 | R | Recipe |
-| 4 | S | Select / OK (no notice window open) |
-| 4 | F | Continue (notice window open) |
+| 4 | S | Select / OK (window "Automatic stopped" closed) |
+| 4 | F | Continue (window "Automatic stopped" open) |
 | 4 | T | Temperature |
 | – | 0 | no symbol |
 
@@ -483,7 +483,7 @@ Two letters: pump, heater. P, H: on. p, h: off, not requested. q, i: off althoug
 
 Three characters:
 
-1. Notice window open: 1 (in some situations 2), otherwise 0. While it is open, the seconds counter (field 7) stops.
+1. Program stopped: 1 (in some situations 2) while the Braumeister shows the window "Automatic stopped", otherwise 0. While this window is open, the program does not advance and the seconds counter (field 7) stands still. The other notices (mash-in temperature, end of mashing, hop addition, lid) leave this character at 0.
 2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500, 2900, 3010, 3075, 3400); 2 = "Automatic stopped" window; D instead of 1 in state code 3010 = remove lid; 1 in state code 3070 = the signal of a lid notice that has not ended; otherwise 0.
 3. Highlighted field: T = the target temperature field is highlighted for editing; Z = the time field is highlighted; otherwise 0. Measured: in a rest (state code 2820) and in the boil before the hop countdown (3010) the first press of key 4 sets T without a change of the state code, a second press sets Z. In manual mode the state code changes to 4007 while the target temperature is edited.
 
@@ -509,7 +509,7 @@ def parse_bm_stat(payload):
         "recipes": int(f[8]), "slot": int(f[9]), "rest": int(f[10]),
         "hop": int(f[11]), "progress": int(f[12]),
         "keys": f[13], "pump": f[14][0], "heater": f[14][1],
-        "notice": f[15][0], "kind": f[15][1], "highlight": f[15][2],
+        "stopped": f[15][0], "kind": f[15][1], "highlight": f[15][2],
         "delay_s": int(f[17]), "hop_min": int(f[18]),
     }
 ```
@@ -626,7 +626,7 @@ Status field 13 indicates the current key functions (section [5.3](#53-field-13-
 
 Menu lists: key 2 (Down) moves to the next entry, key 3 (Up) to the previous one, and the list wraps around (measured in the settings list and in the recipe list). The status does not report the marked entry of a list, except the recipe cursor in field 9. A client that needs the marked entry of the settings list must count its own key presses; presses at the Braumeister are not reported.
 
-Key 1 acts in two steps. The first press opens the notice window "Automatic stopped" (status field 15: characters 1 and 2 are set). While the window is open the program does not advance and the elapsed seconds (field 7) stop counting. Then:
+Key 1 acts in two steps. The first press opens the window "Automatic stopped" (status field 15: characters 1 and 2 are set). While the window is open the program does not advance and the elapsed seconds (field 7) stop counting. Then:
 
 - key 1 aborts: the state code changes to the target of key 1 (normally 3999 = reset program, or 2015 = recipe choice);
 - key 4 continues the program.
@@ -672,7 +672,7 @@ Codes reported by a Braumeister with V1.1.31 in the settings menu (key letters A
 
 The recipe menu reports 6010. Manual mode reports 4006 with key letters A P H T, and 4007 with A D U S during editing of the target temperature.
 
-While a notice window is open, the brew program does not advance. The registration state codes 8901 to 8935 are described in section [4.3](#43-registration).
+The registration state codes 8901 to 8935 are described in section [4.3](#43-registration).
 
 ### 9.2 Waiting States
 

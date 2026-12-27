@@ -5,7 +5,7 @@
 // The settings page and what has to be entered to connect a Braumeister.
 
 import { t } from './i18n.js';
-import { $, h, toast, ICON_X, iconBtn } from './dom.js';
+import { $, h, toast, ICON_X, iconBtn, fill } from './dom.js';
 import { api } from './server.js';
 import { S, devName, dropDevice, ui } from './state.js';
 import { prefs, applyTheme } from './prefs.js';
@@ -61,7 +61,21 @@ export function renderSettings() {
   $('#tab-settings').replaceChildren(h('div', { class: 'col' }, alarm, view), h('div', { class: 'col' }, devices, setupPanel()),
     h('p', { class: 'version' },
       S.version ? h('a', { href: 'https://github.com/aschet/brauctrl', target: '_blank', rel: 'noopener noreferrer' }, t('Version {v}', { v: S.version })) : null,
-      h('a', { href: 'https://github.com/aschet/brauctrl/blob/main/LICENSE', target: '_blank', rel: 'noopener noreferrer' }, t('License: {name}', { name: 'MIT' }))));
+      S.licenses ? h('button', { class: 'linkbtn', onclick: showLicenses }, t('Licenses')) : null));
+}
+
+// The license texts have fixed line breaks; joined into paragraphs they fit any width. A list item starts its own.
+const paragraphs = (text) => text.split(/\n\s*\n|\n(?=\s*\* )/).map((p) => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+
+function showLicenses() {
+  const dlg = $('#dlg');
+  fill(dlg, h('h3', {}, t('Licenses')),
+    S.licenses.map((l) => h('details', { class: 'license' },
+      h('summary', {}, l.name, h('span', { class: 'note' }, l.license)),
+      paragraphs(l.text).map((p) => h('p', {}, p)))),
+    h('div', { class: 'dlg-actions stay' }, h('button', { class: 'btn', onclick: () => dlg.close() }, t('Close'))));
+  dlg.showModal();
+  dlg.scrollTop = 0;
 }
 
 // What has to be entered so that the device reaches this server: with the built-in DNS server on the device, else in the router.
@@ -80,6 +94,7 @@ export function setupPanel(intro) {
 }
 export async function loadSetup() {
   try { S.version ??= (await api('/ui/version')).version; } catch { /* the line stays empty */ }
+  try { S.licenses ??= await api('/ui/licenses'); } catch { /* the button stays away */ }
   try { S.setup = await api('/api/setup'); } catch { return; }
   if (S.tab === 'settings') renderSettings(); else ui.updateAll();
 }

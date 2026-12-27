@@ -111,7 +111,7 @@
   "Version {v}": "Version {v}",
   "earliest end {clock}": "Programmende ab {clock}",
   "Synchronization currently not possible: {reason}": "Synchronisierung derzeit nicht möglich: {reason}",
-  "License: {name}": "Lizenz: {name}",
+  "Licenses": "Lizenzen",
   "Appearance": "Darstellung",
   "As the system": "Systemeinstellung",
   "Light": "Hell",

@@ -286,7 +286,19 @@ test('a single Braumeister needs no name', async () => {
   const page = await settings({ state: states.idle });
   assert.doesNotMatch(page.text('tab-settings'), /Braumeisters/);
   assert.match(page.text('tab-settings'), /Braumeister Setup/);
-  assert.match(page.text('tab-settings'), /Version 1\.2\.3 License: MIT/);
+  assert.match(page.text('tab-settings'), /Version 1\.2\.3/);
+});
+
+test('the licenses are listed, their texts joined into paragraphs', async () => {
+  const page = await settings({ state: states.idle });
+  assert.ok(!page.$('dlg').open);
+  await page.click(page.button('tab-settings', 'Licenses'));
+  assert.ok(page.$('dlg').open);
+  assert.match(page.text('dlg'), /Licenses brauctrl ?MIT/);
+  const texts = page.find('dlg', (e) => e.tagName === 'p' && e.parentNode.tagName === 'details').map((e) => e.textContent);
+  assert.deepEqual(texts, ['Permission is hereby granted.', '* one', '* two']);
+  await page.click(page.button('dlg', 'Close'));
+  assert.ok(!page.$('dlg').open);
 });
 
 test('with two Braumeisters each can be named and a lost one removed', async () => {

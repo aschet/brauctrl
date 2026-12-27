@@ -602,6 +602,26 @@ paths:
                 properties:
                   version: { type: string }
 
+  /ui/licenses:
+    get:
+      tags: [Settings]
+      operationId: getLicenses
+      summary: Get the Licenses
+      responses:
+        "200":
+          description: The license of brauctrl and those of what it contains.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [name, license, text]
+                  properties:
+                    name: { type: string, description: What the license covers. }
+                    license: { type: string, description: Name of the license. }
+                    text: { type: string }
+
 components:
   responses:
     Empty:

@@ -14,6 +14,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"brauctrl"
 	"brauctrl/internal/engine"
 	"brauctrl/internal/i18n"
 	"brauctrl/internal/library"
@@ -30,6 +31,8 @@ type Options struct {
 	Assets fs.FS
 	// Version is shown in the web interface.
 	Version string
+	// Licenses are listed on the settings page.
+	Licenses []brauctrl.License
 	// DNS is set when the built-in DNS server is switched on.
 	DNS bool
 }
@@ -66,6 +69,7 @@ func New(o Options) *Server {
 		return nil, &httpError{http.StatusNotFound, i18n.M("Unknown endpoint")}
 	}))
 	s.mux.Handle("GET /ui/version", answer(func(*http.Request) (any, error) { return map[string]string{"version": o.Version}, nil }))
+	s.mux.Handle("GET /ui/licenses", answer(func(*http.Request) (any, error) { return o.Licenses, nil }))
 	s.mux.Handle("GET /ui/library", answer(s.readLibrary))
 	s.mux.Handle("PUT /ui/library", answer(s.writeLibrary))
 	s.mux.HandleFunc("/", s.asset)

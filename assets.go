@@ -8,6 +8,7 @@ package brauctrl
 import (
 	"embed"
 	"io/fs"
+	"strings"
 )
 
 //go:embed web
@@ -23,3 +24,29 @@ func sub(dir string) fs.FS {
 
 // Web is the web interface: index.html, app.js, … and locales/<code>.json.
 var Web = sub("web")
+
+//go:embed LICENSE third_party/go/LICENSE LICENSES/Apache-2.0.txt
+var licenseFiles embed.FS
+
+// License is a license that has to go with a copy of the program.
+type License struct {
+	Name string `json:"name"`    // what it covers
+	Type string `json:"license"` // name of the license
+	Text string `json:"text"`
+}
+
+// Licenses are the license of the program and those of what it contains.
+func Licenses() []License {
+	read := func(file string) string {
+		text, err := licenseFiles.ReadFile(file)
+		if err != nil {
+			panic(err) // the file is embedded at compile time
+		}
+		return strings.Trim(string(text), "\n")
+	}
+	return []License{
+		{"brauctrl", "MIT", read("LICENSE")},
+		{"Go", "BSD 3-Clause", read("third_party/go/LICENSE")},
+		{"Roboto Slab", "Apache 2.0", "Copyright 2018 The Roboto Slab Project Authors (https://github.com/googlefonts/robotoslab)\n\n" + read("LICENSES/Apache-2.0.txt")},
+	}
+}

@@ -129,6 +129,7 @@ export async function openPage({ state = { devices: [], events: [], history: [] 
     'GET /ui/library': () => ({ recipes: library, revision: 1 }),
     'PUT /ui/library': (doc) => ({ revision: doc.revision + 1 }),
     'GET /ui/version': () => ({ version: '1.2.3' }),
+    'GET /ui/licenses': () => [200, [{ name: 'brauctrl', license: 'MIT', text: 'Permission is\nhereby granted.\n\n* one\n  * two' }]],
     'GET /api/setup': () => ({ address: '192.0.2.10', dns: true, netmask: '255.255.255.0', gateway: '192.0.2.1', hosts: ['api2.myspeidel.com'] }),
     'POST /api/recipes/validate': () => ({ errors: [], warnings: [] }),
     ...routes,

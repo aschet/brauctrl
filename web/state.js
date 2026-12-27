@@ -15,7 +15,7 @@ export const S = {
   events: [], history: [], histDev: null, // the history and the device it belongs to
   recipes: [], libRevision: 0, query: '', // the library and what is searched in it
   plan: null, job: null, // the edited list of the device and the last transfer
-  setup: null, version: null, testAlarm: null,
+  setup: null, version: null, licenses: null, testAlarm: null,
   recipesKey: '', settingsKey: '', // what the pages were drawn from
 };
 // several devices: S.devs contains the latest snapshot per device id, S.dev is the one shown

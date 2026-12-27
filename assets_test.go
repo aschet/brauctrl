@@ -153,3 +153,20 @@ func TestEveryLanguageIsComplete(t *testing.T) {
 		})
 	}
 }
+
+// The program is passed on alone, so it carries the licenses of what it contains.
+func TestLicensesAreEmbedded(t *testing.T) {
+	var all string
+	for _, l := range Licenses() {
+		all += l.Text + "\n"
+	}
+	for _, name := range []string{"LICENSE", "third_party/go/LICENSE", "LICENSES/Apache-2.0.txt"} {
+		text, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(all, strings.TrimSpace(string(text))) {
+			t.Errorf("the licenses lack %s", name)
+		}
+	}
+}

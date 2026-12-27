@@ -213,6 +213,11 @@ input[type=checkbox]:checked::after { left: 18px; }
 .choice.device { grid-template-columns: minmax(max-content, 1fr) minmax(0, 12rem) var(--control); }
 .version { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 14px; margin: 0; color: var(--muted); font-size: .8rem; }
 .version a { color: inherit; }
+.version .linkbtn { min-height: 0; color: inherit; text-decoration: underline; }
+.license { border-top: 1px solid var(--line); }
+.license summary { padding: 6px 0; font-size: inherit; }
+.license summary .note { float: right; }
+.license p { margin: 0 0 8px; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .row.between { justify-content: space-between; }
 .msg { margin-top: 8px; padding: 5px 10px; font-size: .85rem; }
@@ -249,6 +254,7 @@ dialog ol { margin: 0 0 8px; padding-left: 1.4rem; }
 .dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .dlg-actions .first { margin-right: auto; }
 .dlg-actions .pair { display: flex; gap: 8px; margin-left: auto; }
+.dlg-actions.stay { position: sticky; bottom: -14px; margin-bottom: -14px; padding: 8px 0 14px; background: var(--surface); }
 .eline { display: grid; grid-template-columns: 6.6rem 1fr; align-items: center; gap: 6px; padding: 3px 0; }
 .elabel { color: var(--muted); font-size: .85rem; }
 .cells { display: flex; align-items: center; gap: 5px; min-width: 0; }

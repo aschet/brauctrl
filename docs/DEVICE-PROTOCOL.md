@@ -426,8 +426,8 @@ Timing of the current step:
 
 | # | Name | Meaning |
 |---|---|---|
-| 6 | step-s | Duration of the current step in seconds |
-| 7 | elapsed-s | Seconds since the state code was entered; 0 when not applicable. It stands still while the window "Automatic stopped" is open. Remaining time = step-s − elapsed-s |
+| 6 | step-s | Duration in seconds of the current rest or boil, already set while heating to it (state codes 2810, 3010). In other states it is 0 or left over from an earlier step |
+| 7 | elapsed-s | Seconds counted in the current step. The count goes on across the state codes of a step: in state code 3080 it is the time since the boil started. 0 while no time is counted. It stands still while the window "Automatic stopped" is open. In a rest and in the boil the remaining time is step-s − elapsed-s |
 | 17 | delay-s | Seconds until a delayed start (state codes 2120 and 2752, otherwise 0). Set in steps of 1800 s up to 57600 s (16 h), then counted down |
 | 18 | hop-min | Minutes to the next hop addition (state codes 3070…3399 while another addition exists, otherwise 0): (step-s − elapsed-s) / 60 minus the hop time of the next addition. At zero the Braumeister enters state code 3075 ("add hops"). A negative difference is sent as an unsigned 16-bit number: 65535 = −1, measured with an addition due at the start of the boil |
 
@@ -484,7 +484,7 @@ Two letters: pump, heater. P, H: on. p, h: off, not requested. q, i: off althoug
 Three characters:
 
 1. Program stopped: 1 (in some situations 2) while the Braumeister shows the window "Automatic stopped", otherwise 0. While this window is open, the program does not advance and the seconds counter (field 7) stands still. The other notices (mash-in temperature, end of mashing, hop addition, lid) leave this character at 0.
-2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500, 2900, 3010, 3075, 3400); 2 = "Automatic stopped" window; D instead of 1 in state code 3010 = remove lid; 1 in state code 3070 = the signal of a lid notice that has not ended; otherwise 0.
+2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500 to 2510, 2900 to 2910, 3075 to 3080, 3400 to 3450); D = remove lid (state code 3010); 2 = "Automatic stopped" window; in state code 3070 a 1 is the signal of a lid notice that has not ended; 0 = none.
 3. Highlighted field: T = the target temperature field is highlighted for editing; Z = the time field is highlighted; otherwise 0. Measured: in a rest (state code 2820) and in the boil before the hop countdown (3010) the first press of key 4 sets T without a change of the state code, a second press sets Z. In manual mode the state code changes to 4007 while the target temperature is edited.
 
 Lid notice. It appears in state code 3010 once the actual temperature is within 4 degrees of the boil target (4 °C, with unit F 4 °F). The brew does not wait for it: heating goes on, and the boil starts (state code 3070) when the target is reached. Key 4 ends the notice (3011). Without a key press it ends by itself once field 7 has counted 60 s since it appeared. Field 7 starts again at 0 each time the actual temperature rises by 0.3 degrees or falls by 1 degree, so the notice stays while the wort keeps heating and ends only after 60 s without such a change. Neither has yet been measured on a Braumeister. A notice that has not ended when the boil starts keeps its signal: kind 1 in state code 3070, until key 4 or the end of the signal of the first hop addition.
@@ -518,11 +518,11 @@ Derived values:
 
 | Value | Rule |
 |---|---|
-| remaining seconds of the step | step-s − elapsed-s |
+| remaining seconds of a rest or of the boil | step-s − elapsed-s |
 | program running | state code 2000…3999 |
 | manual mode | state code 4000…5999 |
 | progress in percent | progress / 318 × 100, unless 9999 |
-| waiting for the user | flags character 1 is not 0, or keys contains F |
+| program stopped | flags character 1 is not 0 |
 
 ## 6. Recipes
 
@@ -631,7 +631,7 @@ Key 1 acts in two steps. The first press opens the window "Automatic stopped" (s
 - key 1 aborts: the state code changes to the target of key 1 (normally 3999 = reset program, or 2015 = recipe choice);
 - key 4 continues the program.
 
-Continuing during the boil depends on the wort temperature (V1.1.27 and V1.1.31). At 89 °C (191 °F) or above, the boil timer goes on from the elapsed time. Below 89 °C, the Braumeister returns to heating, and the boil timer starts again at 0 once the boil temperature is reached. Confirmed hop additions are not requested again.
+Continuing during the boil depends on the wort temperature (V1.1.27 and V1.1.31). At 89 °C (with unit F 191 °F) or above, the boil timer goes on from the elapsed time. Below that temperature, the Braumeister returns to heating, and the boil timer starts again at 0 once the boil temperature is reached. Confirmed hop additions are not requested again.
 
 The first press of key 1 pauses the program also while a value editor (flag T or Z) is open.
 
@@ -746,7 +746,7 @@ The Braumeister offers an update only if the named version is newer than its own
 
 The server should therefore reply with HTTP 200 and BrewControl_V0.0.0.hex. This is older than every firmware, so the server does not need to know the version of the Braumeister, which it has not yet reported at this point after a start. The Braumeister then sends no GET /getfw.php?… request.
 
-Observed on a Braumeister with V1.1.31: after a reply with the text no update, or with an empty body, the Braumeister repeated the request about every 33 seconds, sent no status and remained at "looking for new firmware". After a reply naming its own version, BrewControl_V1.1.31.hex, it sent the first status message about two seconds later. A reply naming an older version has not yet been measured.
+Observed on a Braumeister with V1.1.31: after a reply with the text no update, or with an empty body, the Braumeister repeated the request about every 33 seconds, sent no status and remained at "looking for new firmware". After a reply naming its own version, BrewControl_V1.1.31.hex, it sent the first status message about two seconds later. After BrewControl_V0.0.0.hex it sent its first status message about a second later.
 
 ## 11. Version Differences
 

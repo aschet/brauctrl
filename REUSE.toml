@@ -4,7 +4,7 @@ version = 1
 path = [
   "README.md", "AGENTS.md", "LICENSE", "go.mod", ".editorconfig", ".gitignore",
   "web/index.html", "web/icon.svg", "web/manifest.webmanifest", "web/locales/*.json", "docs/screenshot.png", "docs/braumeister-2015.png",
-  "docs/*.md", "docs/*.svg",
+  "docs/*.md", "docs/*.svg", "docs/openapi.json",
   "cmd/brauctrl/brauctrl.ico", "cmd/brauctrl/rsrc_windows_amd64.syso",
 ]
 SPDX-FileCopyrightText = "2026 Thomas Ascher <thomas.ascher@gmx.at>"

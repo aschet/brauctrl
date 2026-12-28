@@ -49,3 +49,8 @@ func Licenses() []License {
 		{"Roboto Slab", "Copyright 2018 The Roboto Slab Project Authors (https://github.com/googlefonts/robotoslab)\n\n" + read("LICENSES/Apache-2.0.txt")},
 	}
 }
+
+// APIDescription is the OpenAPI description of the HTTP API, served at /openapi.json.
+//
+//go:embed docs/openapi.json
+var APIDescription []byte

@@ -131,7 +131,7 @@ Tests:
 
 ## HTTP API
 
-Third-party applications can access brauctrl through its HTTP API, which is defined in the [OpenAPI description](docs/openapi.yaml).
+Third-party applications can access brauctrl through its HTTP API, which is defined in the [OpenAPI description](docs/openapi.json). A running brauctrl serves it at /openapi.json.
 
 ## Protocol
 

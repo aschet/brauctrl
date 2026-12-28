@@ -31,6 +31,8 @@ type Options struct {
 	Assets fs.FS
 	// Version is shown in the web interface.
 	Version string
+	// APIDescription is served at /openapi.json.
+	APIDescription []byte
 	// Licenses are listed on the settings page.
 	Licenses []brauctrl.License
 	// DNS is set when the built-in DNS server is switched on.
@@ -72,6 +74,7 @@ func New(o Options) *Server {
 	s.mux.Handle("GET /ui/licenses", answer(func(*http.Request) (any, error) { return o.Licenses, nil }))
 	s.mux.Handle("GET /ui/library", answer(s.readLibrary))
 	s.mux.Handle("PUT /ui/library", answer(s.writeLibrary))
+	s.mux.HandleFunc("GET /openapi.json", s.apiDescription)
 	s.mux.HandleFunc("/", s.asset)
 
 	s.subscribe()

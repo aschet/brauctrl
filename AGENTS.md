@@ -2,7 +2,7 @@
 
 [README.md](README.md) describes the program, the [supported Braumeister](README.md#compatibility), installation, [configuration](README.md#configuration) and [build and tests](README.md#build). This file adds what you need to change the code.
 
-Read [docs/DEVICE-PROTOCOL.md](docs/DEVICE-PROTOCOL.md) before changing how messages of the Braumeister are read or written, and [docs/openapi.yaml](docs/openapi.yaml) before changing the HTTP API.
+Read [docs/DEVICE-PROTOCOL.md](docs/DEVICE-PROTOCOL.md) before changing how messages of the Braumeister are read or written, and [docs/openapi.json](docs/openapi.json) before changing the HTTP API.
 
 ## Commands
 
@@ -60,8 +60,8 @@ A message of the Braumeister goes from `internal/devsrv` through `internal/proto
 ## Documents
 
 - Record every new finding about messages, values or behavior in `docs/DEVICE-PROTOCOL.md`, in plain text without bold or inline code.
-- Write that document for the author of any server: what the Braumeister sends, shows and accepts, and what a reply needs for it to work. Every sentence there is true whether or not brauctrl exists. What brauctrl makes of a message, such as an alarm, two signals counted as one or a time limit, goes into a code comment, or into `docs/openapi.yaml` when a client sees it.
-- Keep `docs/openapi.yaml` detailed enough to write a client from it.
+- Write that document for the author of any server: what the Braumeister sends, shows and accepts, and what a reply needs for it to work. Every sentence there is true whether or not brauctrl exists. What brauctrl makes of a message, such as an alarm, two signals counted as one or a time limit, goes into a code comment, or into `docs/openapi.json` when a client sees it.
+- Keep `docs/openapi.json` detailed enough to write a client from it.
 - Keep `README.md` short and written for users: one line per feature, no backticks or highlighting, commands as indented blocks, other documents as links, all prerequisites before the steps. Keep its Unofficial and Safety paragraphs.
 - Write short headings in Title Case: "Endpoints", not "Endpoint Reference". Write technically, without colloquial wording or filler.
 

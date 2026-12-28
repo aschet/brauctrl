@@ -54,3 +54,12 @@ func (s *Server) asset(rw http.ResponseWriter, r *http.Request) {
 		_, _ = rw.Write(data) //nolint:gosec // embedded static files, not user input
 	}
 }
+
+// apiDescription serves the OpenAPI description of the HTTP API.
+func (s *Server) apiDescription(rw http.ResponseWriter, _ *http.Request) {
+	h := rw.Header()
+	h.Set("Content-Type", "application/json")
+	h.Set("Cache-Control", "no-cache")
+	h.Set("X-Content-Type-Options", "nosniff")
+	_, _ = rw.Write(s.APIDescription)
+}

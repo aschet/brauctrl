@@ -6,11 +6,30 @@ SPDX-License-Identifier: MIT
 
 # brauctrl
 
-brauctrl is a local server for monitoring a Speidel Braumeister of Generation 2015 and for managing its recipes. It replaces the manufacturer's server: the WiFi module of the Braumeister connects to brauctrl. It is operated through a web page in the browser of a computer or phone.
+<p align="center">
+  <img src="docs/icon.png" alt="brauctrl icon" width="128">
+</p>
+
+<p align="center">
+  <a href="https://github.com/aschet/brauctrl/actions/workflows/ci.yml"><img src="https://github.com/aschet/brauctrl/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+</p>
+
+brauctrl is a local server that monitors a Speidel Braumeister of Generation 2015 and manages its recipes. It replaces the manufacturer's server: the WiFi module of the Braumeister connects to brauctrl. The user interface is a web page for the browser of a computer or phone.
 
 Unofficial: brauctrl is not published, endorsed or supported by Speidel. Speidel and Braumeister are names of their respective owners and are used only to identify the product.
 
-Safety: brauctrl is not a safety device. It does not supervise or switch off the Braumeister, and messages or alarms can fail to arrive. A brew must not be left unattended. brauctrl has no login and is intended for trusted networks only.
+Safety: brauctrl is not a safety device. It does not supervise or switch off the Braumeister, and messages or alarms can fail to arrive. A brew must not be left unattended. brauctrl has no login and is intended for trusted networks only. It is provided without warranty; use it at your own risk (see [license](LICENSE)).
+
+## Features
+
+- Monitoring of temperature, program step and remaining time in the browser
+- Alarm in the open page when the Braumeister requires action
+- Recipe editing in the browser and transfer to the Braumeister
+- Recipe library with BeerXML import
+
+<p align="center">
+  <img src="docs/screenshot.png" alt="Brew page while heating to the next rest, with heating rate, temperature history, program steps and events">
+</p>
 
 ## Compatibility
 
@@ -29,57 +48,68 @@ Not supported:
 
 The suffix PLUS in a model name denotes the double jacket and occurs with both controllers.
 
-Validation: Tested on a Braumeister BM20 with firmware V1.1.31, the latest version for Generation 2015. Firmware V1.1.27 is tested with the [virtual Braumeister emulator](https://github.com/DanielP-1337/virtual-braumeister-atxmega256a3-emulator): recipe transfer, mashing, wort boiling and hop additions. Other sizes and versions are untested. A Braumeister with a higher firmware version is not supported.
-
-## Features
-
-- Monitoring of temperature, program step and remaining time in the browser
-- Alarm when the Braumeister requires action, while the page is open
-- Recipe editing on a keyboard and transfer to the Braumeister
-- Recipe library with BeerXML import
-
-<p align="center">
-  <img src="docs/screenshot.png" alt="Brew page while heating to the next rest, with heating rate, temperature history, program steps and events">
-</p>
+Validation: Tested on a Braumeister BM20 with firmware V1.1.31, the latest version for Generation 2015. Firmware V1.1.27 was tested with the [virtual Braumeister emulator](https://github.com/DanielP-1337/virtual-braumeister-atxmega256a3-emulator). Other sizes and versions are untested. A Braumeister with a higher firmware version is not supported.
 
 ## Installation
 
-The computer running brauctrl must be switched on while the Braumeister is in use. It requires a fixed address, which is stored on the Braumeister or in the router. Ports 80 (TCP), 8080 (TCP) and, for the built-in DNS server, 53 (UDP) must be reachable in the home network.
+Requirements:
+
+- A computer that is switched on while the Braumeister is in use
+- A fixed IP address for this computer, for example through a DHCP reservation in the router
+- Ports reachable in the home network: 80 (TCP) for the Braumeister, 8080 (TCP) for the web interface and 53 (UDP) for the built-in DNS server
 
 ### Linux Service
 
-Supported systems are Raspberry Pi OS, Debian, Ubuntu, Fedora and Arch Linux. The installation script is run in the project folder, as root on systems without sudo. If firewalld or ufw is active, the script opens the required ports.
+Supported distributions are Raspberry Pi OS, Debian, Ubuntu, Fedora and Arch Linux. The installation script is run in the project folder, as root on systems without sudo:
 
     sudo ./deploy/install.sh
 
-The script [builds](#build) brauctrl. If Go is not installed, the program must first be built on another computer and copied to bin/brauctrl in the project folder; then the script is run. Build command for a 64-bit Raspberry Pi:
+The script [builds](#build) brauctrl, installs it in /opt/brauctrl and starts it as the systemd service brauctrl. If firewalld or ufw is active, it also opens the ports.
+
+Without Go 1.24 or later on the target computer, the program is built on another computer and copied to bin/brauctrl in the project folder before the script is run. Build command for a 64-bit Raspberry Pi:
 
     GOOS=linux GOARCH=arm64 go build -o bin/brauctrl ./cmd/brauctrl
 
-An update consists of fetching the new sources and running the script again. A copied bin/brauctrl must be rebuilt first. Settings and recipes are preserved.
+To update, fetch the new sources and run the script again. A copied bin/brauctrl must be rebuilt first. Settings and recipes are preserved.
 
 ### Linux Manual Start
 
-The program is [built](#build), granted the permission for ports 80 and 53 once, and started:
+The program is [built](#build), permitted to use ports 80 and 53, and started. The permission must be granted again after each build.
 
     sudo setcap cap_net_bind_service=+ep brauctrl
     ./brauctrl
 
 ### Windows
 
-brauctrl.exe is [built](#build) on Windows or cross-compiled with GOOS=windows, and started in PowerShell. Access for private networks must be allowed when the Windows Firewall prompts for it.
+brauctrl.exe is [built](#build) on Windows, or cross-compiled with GOOS=windows, and started in PowerShell. When the Windows Firewall prompts, access for private networks must be allowed.
 
     go build -o brauctrl.exe ./cmd/brauctrl
     .\brauctrl.exe
 
 ## Usage
 
-1. The web interface is available at http://localhost:8080.
-2. The Braumeister is connected by one of the following methods. The Settings page lists the required values.
-   - Built-in DNS server: the network is configured manually on the Braumeister. The DNS server starts automatically if port 53 is free. A Docker container requires --network host.
-   - Router: local DNS records are added for the manufacturer's host names.
+The web interface is available at http://localhost:8080 on the computer running brauctrl, and at port 8080 of its IP address from other devices.
 
-Data is stored in the folder data below the start directory; the service uses /opt/brauctrl/data.
+### Connecting the Braumeister
+
+The Braumeister finds brauctrl through name resolution, provided either by the built-in DNS server or by the router. The Settings page of the web interface lists the values to enter.
+
+With the built-in DNS server, the network is configured on the Braumeister:
+
+1. Open "Settings", then "WiFi". If the Braumeister is connected, select "Disconnect".
+2. Select "Manual" instead of "DHCP".
+3. Enter an unused IP address of the network, the subnet mask, the gateway and, as DNS server, the IP address of the computer running brauctrl.
+4. Select "Connect".
+
+With the router, the Braumeister keeps DHCP. Local DNS records in the router resolve api2.myspeidel.com and firmware.myspeidel.com to the computer running brauctrl.
+
+In a container, the built-in DNS server requires host networking, with Docker --network host.
+
+The Connection indicator of the web interface turns green when the Braumeister reports.
+
+### Data
+
+brauctrl stores its data in the folder data below the directory it is started in. The Linux service uses /opt/brauctrl/data.
 
 - settings.json: settings and known Braumeisters
 - library.json: recipes
@@ -87,7 +117,7 @@ Data is stored in the folder data below the start directory; the service uses /o
 
 ## Configuration
 
-No configuration is required. The following environment variables override the defaults. For the Linux service, they are set as Environment= lines with sudo systemctl edit brauctrl.
+No configuration is required. The following environment variables override the defaults. For the Linux service, they are set as Environment= lines with sudo systemctl edit brauctrl, followed by sudo systemctl restart brauctrl.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -100,7 +130,7 @@ No configuration is required. The following environment variables override the d
 
 ## Troubleshooting
 
-The check script runs on another computer in the same network. SERVER_IP is the address of the computer running brauctrl.
+The check script tests DNS, HTTP and the web interface from another computer in the same network. SERVER_IP is the IP address of the computer running brauctrl.
 
     # Windows
     powershell -ExecutionPolicy Bypass -File scripts\check-service.ps1 SERVER_IP
@@ -109,18 +139,19 @@ The check script runs on another computer in the same network. SERVER_IP is the 
 
 A non-default web port is passed with -WebPort or --web-port.
 
-- No DNS answer: open UDP port 53; no other program may use it.
-- DNS answers with a different address: another DNS server uses port 53, or brauctrl runs in a container or behind a VPN.
-- HTTP check fails: open TCP port 80; no other web server may use it.
-- Web interface check fails: verify the port and the firewall.
-- Windows: set the network profile to Private and remove firewall rules that block brauctrl.
-- All checks pass, Braumeister remains offline: enter the values from the Settings page on the Braumeister and choose Connect.
+- DNS check reports "no answer": open UDP port 53 and stop any other program that uses it.
+- DNS check reports "answers ... instead of SERVER_IP": stop the other DNS server on port 53. In a container, use host networking. With a VPN on the computer running brauctrl, disconnect it.
+- HTTP check fails: open TCP port 80 and stop any other web server that uses it.
+- Web interface check fails: open TCP port 8080, or the port set as BRAUCTRL_PORT.
+- All checks pass, but the Braumeister remains offline: enter the values of the Settings page on the Braumeister and select "Connect".
 
-For detailed analysis, brauctrl is started with -debug. It then logs the messages to and from the Braumeister to debug.log in the data folder.
+On Windows, the network profile must be Private, and no firewall rule may block brauctrl.
+
+The Linux service writes its log to the journal, shown with journalctl -u brauctrl -f. Started with -debug, brauctrl also logs the messages to and from the Braumeister to debug.log in the data folder.
 
 ## Build
 
-Requirements: Go 1.24 or later, no third-party libraries.
+Requirements: Go 1.24 or later, no third-party libraries. The page tests also require Node.js 24 or later.
 
     go build -o brauctrl ./cmd/brauctrl
 

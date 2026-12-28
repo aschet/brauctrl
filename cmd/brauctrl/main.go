@@ -97,6 +97,11 @@ func runServer(ctx context.Context, lg logger) error {
 		defer file.Close()
 		lg = lg.alsoTo(file)
 	}
+	dataDir, err := filepath.Abs(cfg.DataDir)
+	if err != nil {
+		dataDir = cfg.DataDir
+	}
+	lg.Printf("brauctrl %s starting, data directory %s", version, dataDir)
 	saved := settings.New(cfg.DataDir)
 	eng := engine.New(cfg.DataDir, saved)
 	wireLogging(eng, lg)

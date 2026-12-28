@@ -104,7 +104,7 @@ func (e *Engine) snapshot(dev *device) Snapshot {
 	case info.Timed:
 		left := math.Max(0, st.StepSeconds-st.SinceStateSeconds)
 		s.RemainingSec = &left
-	case isCode(st.Code, 2120) || isCode(st.Code, 2752): // waiting for the delayed start
+	case protocol.IsDelayedStart(st.Code):
 		left := st.DelayRemaining
 		s.RemainingSec = &left
 	}

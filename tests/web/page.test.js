@@ -372,3 +372,14 @@ test('the test alarm shows in the band for a moment', async () => {
   await page.runTimers();
   assert.equal(page.$('alarm').hidden, true);
 });
+
+test('a countdown to a delayed start shows the steps, and they begin after it', async () => {
+  const state = structuredClone(states.resting);
+  const [device] = state.devices;
+  Object.assign(device.status, { code: 2120, tempC: 34, targetC: 63 });
+  device.remainingSec = 1800;
+  const page = await openPage({ state });
+  const steps = timeline(page);
+  assert.equal(steps.length, 6);
+  assert.match(page.text('tab-live'), /earliest end \d\d:\d\d/);
+});

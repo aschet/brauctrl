@@ -39,6 +39,8 @@ type device struct {
 	alarm *protocol.Alarm
 
 	wasRunning   bool
+	wasWaiting   bool // for a delayed start
+	started      bool // the program was reported as started
 	sawFinished  bool
 	restCount    int
 	lastCode     int    // last state code other than 0

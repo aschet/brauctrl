@@ -140,7 +140,7 @@ function currentStage(d, stages) {
   const code = d.status?.code;
   const restIdx = stages.filter((x) => x.rest !== undefined);
   const at = (id) => stages.findIndex((x) => x.id === id);
-  if (code >= 2300 && code < 2800) return at('heat');
+  if (code === 2120 || (code >= 2200 && code < 2800)) return at('heat');
   if (code >= 2800 && code < 2900) {
     if (!restIdx.length) return -1;
     let n = Math.max(0, (d.restNumber ?? 0) - (code === 2820 || code === 2801 ? 1 : 0));
@@ -164,8 +164,11 @@ function forecast(d) {
   const stages = brewStages(rec);
   const cur = currentStage(d, stages);
   if (cur < 0) return null;
-  const left = d.remainingSec;
-  const secondsTo = (part) => programRest(part, cur, d.status.tempC, left, d.heatingRate, d.status.targetC || null);
+  // during a countdown to a delayed start, the time left is not the time of a step: it comes before all of them
+  const waiting = d.status.code === 2120 || d.status.code === 2752;
+  const left = waiting ? null : d.remainingSec;
+  const secondsTo = (part) => (waiting ? d.remainingSec ?? 0 : 0) +
+    programRest(part, cur, d.status.tempC, left, d.heatingRate, d.status.targetC || null);
   // the program waits at every confirmation, so these are the shortest times; none while it is stopped at the device
   const timed = !d.status.pausedDialog && stages[cur].id !== 'end';
   const lastRest = stages.map((x) => x.rest !== undefined).lastIndexOf(true);

@@ -75,10 +75,13 @@ func (e *Engine) detectAlarm(dev *device, st *protocol.Status) {
 // detectProgram reports the start and the end of the automatic program and counts its rests.
 func (e *Engine) detectProgram(dev *device, st *protocol.Status) {
 	running := protocol.IsProgramRunning(st.Code)
-	started := running && !dev.wasRunning
+	waiting := protocol.IsDelayedStart(st.Code)
+	entered := running && !dev.wasRunning
 	ended := !running && dev.wasRunning
-	dev.wasRunning = running
-	if started {
+	waits := waiting && !dev.wasWaiting
+	dev.wasRunning, dev.wasWaiting = running, waiting
+	if entered {
+		dev.started = false
 		dev.restCount = 0
 		dev.sawFinished = false
 		dev.boilReported = false
@@ -88,7 +91,15 @@ func (e *Engine) detectProgram(dev *device, st *protocol.Status) {
 		dev.sawFinished = true
 	}
 	switch {
-	case started:
+	case waits:
+		minutes := int(math.Ceil(st.DelayRemaining / 60))
+		msg := i18n.M("Start in {n} min.", i18n.P{"n": minutes})
+		if name := dev.recipeName(st); name != "" {
+			msg = i18n.M("Recipe “{name}”, start in {n} min.", i18n.P{"name": name, "n": minutes})
+		}
+		e.event(dev, Event{Type: "delayed_start", Severity: "info", Title: i18n.M("Delayed start"), Message: msg})
+	case running && !waiting && !dev.started:
+		dev.started = true
 		msg := i18n.M("Automatic program running")
 		if name := dev.recipeName(st); name != "" {
 			msg = i18n.M("Recipe “{name}”", i18n.P{"name": name})

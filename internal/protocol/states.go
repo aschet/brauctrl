@@ -45,8 +45,13 @@ func LookupState(code *int) StateInfo {
 	return StateInfo{Text: i18n.M("State {code}", i18n.P{"code": c})}
 }
 
-// IsProgramRunning reports whether the automatic program is running.
-func IsProgramRunning(code *int) bool { return code != nil && *code >= 2300 && *code < 4000 }
+// IsProgramRunning reports whether the automatic program is running, the countdown to a delayed start included.
+func IsProgramRunning(code *int) bool {
+	return code != nil && (IsDelayedStart(code) || *code >= 2200 && *code < 4000)
+}
+
+// IsDelayedStart reports whether the program counts down to its start, before or after adding the malt.
+func IsDelayedStart(code *int) bool { return code != nil && (*code == 2120 || *code == 2752) }
 
 // IsManual reports whether the device is in manual mode.
 func IsManual(code *int) bool { return code != nil && *code >= 4000 && *code < 5000 }

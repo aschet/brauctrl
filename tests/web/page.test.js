@@ -184,6 +184,22 @@ test('adding, moving and removing change a copy that is sent on request', async 
   assert.doesNotMatch(page.text('tab-recipes'), /Transferred/);
 });
 
+test('a recipe dragged from the Braumeister into the library is copied there once', async () => {
+  const page = await recipes();
+  const dragIntoLibrary = async () => {
+    const data = {};
+    const dataTransfer = { setData: (type, v) => { data[type] = v; }, getData: (type) => data[type], get types() { return Object.keys(data); } };
+    await fire(tagged(page, 'tab-recipes', 'ol')[0].children[0], 'dragstart', { dataTransfer });
+    await fire(page.find('tab-recipes', (e) => e.tagName === 'section')[0], 'drop', { dataTransfer });
+    await page.settle();
+  };
+  await dragIntoLibrary();
+  await dragIntoLibrary();
+  assert.equal(page.sent('PUT', '/ui/library').length, 1);
+  assert.deepEqual(page.sent('PUT', '/ui/library')[0].body.recipes.map((r) => r.name), ['Pils', 'Altbier']);
+  assert.deepEqual(slotNames(page), ['Altbier', 'Weizen']); // the list of the Braumeister is as before
+});
+
 test('discarding restores the list of the Braumeister', async () => {
   const page = await recipes();
   await page.click(page.button('tab-recipes', 'Remove'));

@@ -241,6 +241,7 @@ input[type=search] { margin-bottom: 6px; }
 .slotno { flex: none; width: 1.4rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .list.slots li.new { background: var(--accent-soft); }
 .list.slots li.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+.panel.drop-into { box-shadow: inset 0 0 0 2px var(--accent); }
 .sendbar { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); background: var(--surface); }
 
 /* ---------- messages and dialogs */

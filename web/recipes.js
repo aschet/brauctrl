@@ -9,7 +9,7 @@ import { $, h, fill, toast, keepScroll, ICON_ADD, ICON_UP, ICON_DOWN, ICON_X, IC
 import { api } from './server.js';
 import { S } from './state.js';
 import { upsert, remove, recKey, forDevice, fromDevice, move, listKey, MAX_SLOTS } from './library.js';
-import { inLibrary, persist } from './store.js';
+import { inLibrary, persist, copyToLibrary } from './store.js';
 import { editRecipe } from './editor.js';
 
 /** adds the recipes that passed the check of the server and are not in the library yet; returns one result per recipe */
@@ -67,6 +67,8 @@ function syncPlan() {
 }
 
 const canDrag = matchMedia('(pointer: fine)').matches; // on a touch screen dragging disturbs scrolling
+// marks a dragged recipe of the Braumeister that the library does not have yet; only the type is readable during the drag
+const NOT_IN_LIBRARY = 'application/x-not-in-library';
 
 /** a recipe in two lines: duration of the mash (the rests, without heating) and of the boil, with the number of rests and hops */
 function brief(r) {
@@ -119,7 +121,11 @@ function renderRecipesNow() {
       : h('p', { class: 'note' }, S.recipes.length ? t('Nothing found.') : t('No recipes yet.')));
   };
   drawLibrary();
-  const libPanel = h('section', { class: 'panel' },
+  const takes = (e) => e.dataTransfer.types.includes(NOT_IN_LIBRARY);
+  const libPanel = h('section', { class: 'panel',
+    ondragover: (e) => { if (takes(e)) { e.preventDefault(); e.currentTarget.classList.toggle('drop-into', true); } },
+    ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.toggle('drop-into', false); },
+    ondrop: (e) => { if (takes(e)) { e.preventDefault(); copyToLibrary(plan.items[Number(e.dataTransfer.getData('text/plain').slice(4))]); } } },
     h('div', { class: 'panel-head' }, h('h2', {}, t('Library')),
       h('span', { class: 'actions' },
         h('button', { class: 'linkbtn', onclick: () => editRecipe(null) }, t('New recipe')),
@@ -141,8 +147,13 @@ function renderRecipesNow() {
   const slotList = h('ol', { class: 'list slots' }, items.map((r, i) => {
     const isNew = !(d?.recipes?.slots ?? []).some((x) => recKey(x) === recKey(r));
     return h('li', { draggable: canDrag, class: isNew ? 'new' : '',
-      ondragstart: (e) => { e.dataTransfer.setData('text/plain', `dev:${i}`); e.dataTransfer.effectAllowed = 'move'; },
-      ondragover: (e) => { e.preventDefault(); mark(e.currentTarget.parentNode, i); },
+      ondragstart: (e) => {
+        e.dataTransfer.setData('text/plain', `dev:${i}`);
+        if (!inLibrary(r)) e.dataTransfer.setData(NOT_IN_LIBRARY, '');
+        e.dataTransfer.effectAllowed = 'copyMove';
+      },
+      // within the list a recipe is moved, one from the library is copied
+      ondragover: (e) => { e.preventDefault(); if (e.dataTransfer.effectAllowed !== 'copy') e.dataTransfer.dropEffect = 'move'; mark(e.currentTarget.parentNode, i); },
       ondrop: (e) => drop(e, e.currentTarget.parentNode, i) },
       h('span', { class: 'slotno' }, String(i + 1)),
       h('button', { class: 'rowmain', onclick: () => editRecipe(r, (x) => { plan.items[i] = { ...x, id: undefined }; }) }, h('b', {}, r.name), brief(r)),

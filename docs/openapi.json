@@ -1098,8 +1098,7 @@
         "properties": {
           "text": {
             "type": "string",
-            "description": "English template",
-            "also used as the translation key.": null
+            "description": "English template, also used as the translation key."
           },
           "params": {
             "type": "object",
@@ -1211,8 +1210,7 @@
                   },
                   "guess": {
                     "type": "boolean",
-                    "description": "The meaning of the state code is assumed",
-                    "not confirmed.": null
+                    "description": "The meaning of the state code is assumed, not confirmed."
                   }
                 }
               },
@@ -1243,16 +1241,14 @@
           },
           "recipeName": {
             "type": "string",
-            "description": "Name of the running recipe",
-            "omitted if unknown.": null
+            "description": "Name of the running recipe, omitted if unknown."
           },
           "recipeSlot": {
             "type": [
               "integer",
               "null"
             ],
-            "description": "Slot of the running recipe",
-            "starting at 0.": null
+            "description": "Slot of the running recipe, starting at 0."
           },
           "restNumber": {
             "type": [
@@ -1266,8 +1262,7 @@
               "integer",
               "null"
             ],
-            "description": "Index of the current rest",
-            "starting at 0.": null
+            "description": "Index of the current rest, starting at 0."
           },
           "hop": {
             "description": "Next hop addition; set during the boil.",
@@ -1413,8 +1408,7 @@
               "number",
               "null"
             ],
-            "description": "Target temperature",
-            "in whole degrees if the Braumeister is set to °F. Null if none is set and outside of the automatic program and manual mode.": null
+            "description": "Target temperature, in whole degrees if the Braumeister is set to °F. Null if none is set and outside of the automatic program and manual mode."
           },
           "tempC": {
             "type": [
@@ -1689,8 +1683,7 @@
         "properties": {
           "slot": {
             "type": "integer",
-            "description": "Position in the list",
-            "starting at 0.": null
+            "description": "Position in the list, starting at 0."
           },
           "name": {
             "type": "string"

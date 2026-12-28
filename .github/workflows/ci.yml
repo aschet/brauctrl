@@ -36,6 +36,12 @@ jobs:
       - uses: golangci/golangci-lint-action@v9
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
+      - name: Vet and lint the key interface
+        run: go vet -tags debugkeys ./...
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          args: --build-tags=debugkeys
       - name: Known vulnerabilities
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
       - uses: actions/setup-python@v7
@@ -69,6 +75,9 @@ jobs:
       - name: Test with race detector
         if: runner.os == 'Linux'
         run: go test -race -count=1 ./...
+      - name: Test the key interface
+        if: runner.os == 'Linux'
+        run: go test -race -count=1 -tags debugkeys ./...
       - name: Test
         if: runner.os != 'Linux' # the race detector needs a C compiler there
         run: go test -count=1 ./...

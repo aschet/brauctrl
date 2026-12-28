@@ -21,6 +21,18 @@ Run a second instance beside the one in use:
 BRAUCTRL_PORT=18080 BRAUCTRL_DEVICE_PORT=18081 BRAUCTRL_DNS=0 BRAUCTRL_DATA_DIR=/tmp/brauctrl-test go run ./cmd/brauctrl -debug
 ```
 
+## Key Presses
+
+For a test on a real Braumeister, a build with the tag debugkeys lets this computer press its keys. Other builds contain none of it.
+
+```bash
+go build -tags debugkeys -o /tmp/brauctrl-keys ./cmd/brauctrl
+curl -X POST http://localhost:8080/api/debug/devices/ID/keys/4
+go test -tags debugkeys ./...
+```
+
+The ID is in GET /api/state. A press goes out with the next answer and is dropped after 10 s without a message. Read the state after each press before the next one: the Braumeister may not act on a press.
+
 ## Architecture
 
 A message of the Braumeister goes from `internal/devsrv` through `internal/protocol` to `internal/engine`; `internal/web` passes what the engine reports to the open pages as server-sent events. The answer to a message carries the next command, at most one.
@@ -83,5 +95,5 @@ A message of the Braumeister goes from `internal/devsrv` through `internal/proto
 
 - Commit captures, logs, the data directory, firmware files, build output or credential values, also not encoded. Examples use made-up Braumeister IDs and addresses.
 - Add a login, tokens, certificates, allow lists, or a setting for something the program can find out itself.
-- Add test tools to the program or the README.
+- Add test tools to a normal build or to the README.
 - Restart the server while a brew program runs.

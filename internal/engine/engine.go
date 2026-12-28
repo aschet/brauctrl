@@ -53,6 +53,7 @@ type device struct {
 	keptRate    float64 // the last rate of a long heating, saved for the next brew
 
 	job *uploadJob
+	key keyPress
 }
 
 // Listeners are told what happens; any of them may be nil. They run with the engine locked and must not call it.
@@ -162,6 +163,9 @@ func (e *Engine) HandleMessage(msg *protocol.DeviceMessage) string {
 		e.onRecipes(dev, msg.Payload)
 	}
 
+	if cmd := dev.key.take(e.now()); cmd != "" {
+		return cmd
+	}
 	if dev.job == nil {
 		return ""
 	}

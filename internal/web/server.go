@@ -76,6 +76,7 @@ func New(o Options) *Server {
 	s.mux.Handle("PUT /ui/library", answer(s.writeLibrary))
 	s.mux.HandleFunc("GET /openapi.json", s.apiDescription)
 	s.mux.HandleFunc("/", s.asset)
+	s.keyRoutes()
 
 	s.subscribe()
 	go s.keepAlive()

@@ -378,7 +378,7 @@ Fields in transmission order:
 | 7 | elapsed-s | uint | seconds, 0…32767 | timing |
 | 8 | rcount | uint | 0…10 | program position |
 | 9 | slot | uint | 0…9 | program position |
-| 10 | rest | uint | 0…4 (0 outside state codes 2400…3999) | program position |
+| 10 | rest | uint | 0…5 (0 outside state codes 2400…3999) | program position |
 | 11 | hop | int | 0…5, −1 = none | program position |
 | 12 | progress | uint | 0…318, 9999 = not computed | program position |
 | 13 | keys | 4 chars | letters E A M D P S U H R F T or 0 (section [5.3](#53-field-13-key-letters)) | operation |
@@ -422,13 +422,13 @@ Timing of the current step:
 | 17 | delay-s | Seconds until a delayed start (state codes 2120 and 2752, otherwise 0). Set in steps of 1800 s up to 57600 s (16 h), then counted down |
 | 18 | hop-min | Minutes to the next hop addition (state codes 3070…3399 while another addition exists, otherwise 0): (step-s − elapsed-s) / 60 minus the hop time of the next addition. At zero the Braumeister enters state code 3075 ("add hops"). A negative difference is sent as an unsigned 16-bit number: 65535 = −1, measured with an addition due at the start of the boil |
 
-Position in the program (valid while a program runs):
+Position in the program and in the recipe list:
 
 | # | Name | Meaning |
 |---|---|---|
-| 8 | rcount | Number of recipes stored in the Braumeister |
-| 9 | slot | Recipe slot (position 0…9 in the recipe memory of the Braumeister) of the running program. In the recipe menu (state code 6010) and in the recipe selection before a brew (2015) it is the cursor of the list: 0 for the first recipe, up to the recipe count for the entry "New" (measured) |
-| 10 | rest | Current rest, 0-based (state codes 2400…3999, otherwise 0). Set to 0 at mash-in, +1 after each rest |
+| 8 | rcount | Recipe count as set by the last recipe command (section [7](#7-commands)): 1 after power-up, whatever number of recipes is stored, then the stored number after every accepted $rz and $d. Changes in the recipe menu of the Braumeister do not update it. The number of stored recipes is the first line of the rz payload (section [6.2](#62-reporting-recipes-braumeister--server)) |
+| 9 | slot | Recipe slot (position 0…9 in the recipe memory of the Braumeister) of the running program (state codes 2020…3999). In state codes 2000…2019 and 4000…7999 it is the cursor of the recipe list: 0 for the first recipe, up to the recipe count for the entry "New" (measured in the recipe menu, 6010, and in the recipe selection, 2015). In manual mode it keeps the last cursor position. 0 in all other states |
+| 10 | rest | Current rest, 0-based (state codes 2400…3999, otherwise 0). Set to 0 at mash-in, +1 after each of the five rest entries, skipped ones included (section [6.3](#63-writing-recipes-server--braumeister)). 5 from the end of mashing on, also during the boil |
 | 11 | hop | Next hop addition, 0-based (state codes 2400…3999, otherwise 0). Starts at 0 when boiling begins, +1 after each addition; −1 = no further addition |
 | 12 | progress | Progress bar in pixels, 0…318 (display width 320; state codes 2400…3999, otherwise 0) = 319 × elapsed / estimated total time, at most 318. 9999 = not computed yet |
 
@@ -609,10 +609,10 @@ Measured on a Braumeister with V1.1.31 with the server in the same local network
 
 | Span | Median | Upper values |
 |---|---|---|
-| between two Braumeister messages | 1.8 s | 95 % within 1.9 s |
+| between two Braumeister messages | 1.6 to 1.8 s | 95 % within 1.7 to 5 s, depending on the session |
 | from the reply with the command to the next bm_stat (325 commands) | 1.2 s | at most 2.4 s |
 
-A command and its visible result are about 1 to 4 s apart. The span depends on the WiFi module, the network and the response time of the server.
+A command and its visible result are about 1 to 4 s apart, up to about 7 s in sessions with longer intervals between messages. The span depends on the WiFi module, the network and the response time of the server.
 
 - Each key press requires one message cycle; menu navigation requires one cycle per entry.
 - Because presses are not acknowledged and early presses are discarded, a client must confirm each step by the status before it sends the next one.

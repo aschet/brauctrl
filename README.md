@@ -18,7 +18,7 @@ brauctrl is a local server that monitors a Speidel Braumeister of Generation 201
 
 Unofficial: brauctrl is not published, endorsed or supported by Speidel. Speidel and Braumeister are names of their respective owners and are used only to identify the product.
 
-Safety: brauctrl is not a safety device. It does not supervise or switch off the Braumeister, and messages or alarms can fail to arrive. A brew must not be left unattended. brauctrl has no login and is intended for trusted networks only. It is provided without warranty; use it at your own risk (see [license](LICENSE)).
+Safety: brauctrl is not a safety device. It does not supervise or switch off the Braumeister, and messages or alarms can fail to arrive. A brew must not be left unattended. brauctrl provides neither authentication nor encryption and is intended for trusted networks only. It is provided without warranty; use it at your own risk (see [license](LICENSE)).
 
 ## Features
 

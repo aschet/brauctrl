@@ -68,9 +68,6 @@ func (v *Validation) checkMash(r *RecipeIn) {
 			v.Errors = append(v.Errors, i18n.M("Rest {n}: duration must be a whole number 1–180 min", i18n.P{"n": i + 1}))
 		}
 	}
-	if len(r.Rests) == 0 {
-		v.Errors = append(v.Errors, i18n.M("At least one rest is required"))
-	}
 	for i := 1; i < len(r.Rests); i++ {
 		if r.Rests[i].Temp < r.Rests[i-1].Temp {
 			v.Errors = append(v.Errors, i18n.M("Rest {n} is colder than rest {m}: the Braumeister rejects falling rest temperatures (it can only heat)", i18n.P{"n": i + 1, "m": i}))

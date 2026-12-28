@@ -148,7 +148,13 @@ func TestValidateRecipe(t *testing.T) {
 		t.Fatalf("valid recipe rejected: %v", e)
 	}
 	bad("empty name", func(r *RecipeIn) { r.Name = "" })
-	bad("no rest", func(r *RecipeIn) { r.Rests = nil })
+	noRest := rin("Test", 40, nil, 90, 100, 60)
+	if e := ValidateRecipe(noRest).Errors; len(e) != 0 {
+		t.Fatalf("recipe without a rest rejected: %v", e)
+	}
+	if got, want := FormatRecipeLine(0, noRest), "0X40X40X0X40X0X40X0X40X0X40X0X90X100X60X0X0X0X0X0.Test"; got != want {
+		t.Fatalf("recipe without a rest: %q, want %q", got, want)
+	}
 	bad("6 rests", func(r *RecipeIn) {
 		r.Rests = make([]RestIn, 6)
 		for i := range r.Rests {

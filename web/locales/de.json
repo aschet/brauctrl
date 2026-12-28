@@ -126,7 +126,6 @@
   "Add malt": "Einmaischen",
   "Additions at the same minute merged (the Braumeister beeps only once)": "Hopfengaben zur selben Minute zusammengefasst (nur ein Signal am Braumeister)",
   "Additions longer than the boil time ({list} min) shortened to {b} min": "Hopfengaben über der Kochzeit ({list} min) auf {b} min gekürzt",
-  "At least one rest is required": "Mindestens eine Rast ist erforderlich",
   "At most {n} hop additions": "Maximal {n} Hopfengaben",
   "At most {n} rests": "Maximal {n} Rasten",
   "Automatic": "Automatisch",

@@ -95,15 +95,15 @@
                         "targetC": 100,
                         "tempC": 100,
                         "stepSeconds": 4200,
-                        "sinceStateSeconds": 600,
+                        "sinceStateSeconds": 330,
                         "recipeCount": 1,
                         "recipeSlot": 0,
-                        "restIndex": 0,
+                        "restIndex": 5,
                         "hopIndex": 0,
-                        "minutesToHop": 5,
-                        "progressRaw": 80,
-                        "buttons": "EMSR",
-                        "pump": "on",
+                        "minutesToHop": 4,
+                        "progressRaw": 230,
+                        "buttons": "A00S",
+                        "pump": "paused",
                         "heater": "on",
                         "beep": false,
                         "lidAlarm": false,
@@ -150,8 +150,8 @@
                         "guess": false
                       },
                       "running": true,
-                      "progressPct": 25,
-                      "remainingSec": 3600,
+                      "progressPct": 72,
+                      "remainingSec": 3870,
                       "recipeName": "Helles",
                       "recipeSlot": 0,
                       "restNumber": 1,
@@ -167,7 +167,7 @@
                   ],
                   "events": [
                     {
-                      "id": 6,
+                      "id": 4,
                       "t": 1798232727791,
                       "deviceId": "0004A30B00112233",
                       "type": "step",
@@ -493,7 +493,7 @@
         ],
         "operationId": "convertRecipes",
         "summary": "Convert a BeerXML Document",
-        "description": "Converts the recipes of a BeerXML document into recipes for the Braumeister. Nothing is stored. To transfer\na converted recipe, send the object recipe of an entry whose list of errors is empty.\n\nConversion rules:\n\n- Each mash step with a duration becomes a rest; steps with a duration of 0 are skipped. More than 5 rests\n  are an error.\n- Temperatures and times are rounded to integers.\n- The mash-in temperature is the temperature of the first rest. The boil temperature is set to 100 °C.\n- Only hop additions with the use Boil or First Wort and a time of at least 1 minute are imported. A first\n  wort addition receives the boil time. Longer times are shortened to the boil time, equal times are merged,\n  and only the 6 longest times are kept.\n- The field name is returned as written in the document. It is truncated and cleaned during validation and\n  transfer.\n\nWarnings report adjustments of this kind.",
+        "description": "Converts the recipes of a BeerXML document into recipes for the Braumeister. Nothing is stored. To transfer\na converted recipe, send the object recipe of an entry whose list of errors is empty.\n\nConversion rules:\n\n- Each mash step with a duration becomes a rest; steps with a duration of 0 are skipped. More than 5 rests\n  are an error.\n- Temperatures and times are rounded to integers.\n- The mash-in temperature is the temperature of the first rest. The boil temperature is set to 100 °C.\n- Only hop additions with the use Boil or First Wort and a time of at least 1 minute are imported. A first\n  wort addition receives the boil time. Longer times are shortened to the boil time, equal times are merged,\n  and only the 6 longest times are kept.\n- The field name is returned as written in the document, Unnamed without one. It is truncated and cleaned during\n  validation and transfer.\n- A missing mash schedule, boil time, or temperature or time of a mash step is an error.\n\nWarnings report adjustments of this kind.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1179,7 +1179,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Values of the last status message; null until one has been received."
           },
           "recipes": {
             "description": "Recipe list most recently received from the Braumeister.",
@@ -1255,14 +1256,14 @@
               "integer",
               "null"
             ],
-            "description": "Number of rests reached so far in this program."
+            "description": "Number of rests of this program that brauctrl has seen begin; null without a running program."
           },
           "restIndex": {
             "type": [
               "integer",
               "null"
             ],
-            "description": "Index of the current rest, starting at 0."
+            "description": "Current rest, starting at 0, during a rest and the heating to it, otherwise null."
           },
           "hop": {
             "description": "Next hop addition; set during the boil.",
@@ -1365,7 +1366,7 @@
       },
       "Status": {
         "type": "object",
-        "description": "Values of the last status message. The fields restIndex, hopIndex and minutesToHop are 0 outside of the\nprogram steps to which they apply; use the fields of the same purpose in Device.",
+        "description": "Values of the last status message as the Braumeister sends them. The fields recipeSlot, restIndex, hopIndex and minutesToHop\nhave a meaning only in the program steps named with them; use the fields of the same purpose in Device.",
         "required": [
           "unit",
           "code",
@@ -1419,7 +1420,7 @@
           },
           "stepSeconds": {
             "type": "number",
-            "description": "Duration of the current step in seconds."
+            "description": "Duration of the current rest or boil in seconds. In other steps 0 or left over from an earlier step."
           },
           "sinceStateSeconds": {
             "type": "number",
@@ -1427,39 +1428,43 @@
           },
           "recipeCount": {
             "type": "integer",
-            "description": "Number of recipes stored on the Braumeister."
+            "description": "Recipe count of the status message: 1 after the Braumeister has been switched on, whatever number of recipes it\nstores, and the stored number after a transfer. Changes in its recipe menu do not update it. The recipes are in\nDevice.recipes."
           },
           "recipeSlot": {
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Slot of the running recipe, starting at 0. In the recipe menu and the recipe selection the cursor of the list, in\nmanual mode its last position, otherwise 0."
           },
           "restIndex": {
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Current rest, starting at 0, while a program heats, mashes or boils, otherwise 0. 5 after the last rest, also\nduring the boil."
           },
           "hopIndex": {
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Next hop addition, starting at 0, while a program boils; -1 when no addition follows, also after the boil. Otherwise 0."
           },
           "minutesToHop": {
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "description": "Whole minutes until the next hop addition during the boil, 0 throughout the last minute. 0 also when no addition\nfollows and outside of the boil."
           },
           "progressRaw": {
             "type": "number",
-            "description": "Program progress on a scale from 0 to 318."
+            "description": "Program progress on a scale from 0 to 318; 9999 while the Braumeister has not computed it."
           },
           "buttons": {
             "type": "string",
-            "description": "Key labels as sent by the Braumeister."
+            "description": "Functions of the four keys, left to right, one letter each, 0 for none. Key 1: E settings, A abort. Key 2: M manual\nmode, D down, P pump. Key 3: S brew start, U up, H heater. Key 4: R recipes, S select, F continue, T temperature.\nThe main menu reports EMSR, the boil A00S."
           },
           "pump": {
             "type": "string",
@@ -1467,7 +1472,8 @@
               "on",
               "off",
               "paused"
-            ]
+            ],
+            "description": "paused: off although the program requests it (pump pause)."
           },
           "heater": {
             "type": "string",
@@ -1475,7 +1481,8 @@
               "on",
               "off",
               "paused"
-            ]
+            ],
+            "description": "paused: off although requested (heater control pause)."
           },
           "beep": {
             "type": "boolean",
@@ -1504,7 +1511,8 @@
         ],
         "properties": {
           "ready": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "true if reasons is empty."
           },
           "reasons": {
             "type": "array",
@@ -1588,7 +1596,8 @@
             "enum": [
               "info",
               "alarm"
-            ]
+            ],
+            "description": "alarm: a confirmation, a failure or a lost connection while something was at work."
           },
           "title": {
             "$ref": "#/components/schemas/Message"
@@ -1618,7 +1627,8 @@
           },
           "t": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "Time of the point."
           },
           "temp": {
             "type": [
@@ -1741,7 +1751,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "At most 15 printable ISO-8859-1 characters except the semicolon. Longer names are truncated; other\ncharacters are replaced or removed."
+            "description": "At most 15 printable ISO-8859-1 characters except the semicolon. Longer names are truncated; other\ncharacters are replaced or removed. A name that is empty after that is an error."
           },
           "mashIn": {
             "type": [

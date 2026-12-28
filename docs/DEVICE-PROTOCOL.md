@@ -304,7 +304,7 @@ The Braumeister selects the message type with a counter c, which it decrements a
 - Then c := c − 1; if c would become negative, c := 10.
 - After every recognized command c := 40.
 
-In steady state the sequence is therefore: rz (c = 10), nine bm_stat (c = 9…1), rz (c = 0), rz (c = 10), nine bm_stat, and so on. After a command the next message is rz and further rz messages follow at every tenth message until c reaches 0. The counter is 0 after power-up, so the first message is rz, the second rz again and the following nine are bm_stat.
+In steady state the sequence is therefore: rz (c = 10), nine bm_stat (c = 9…1), rz (c = 0), rz (c = 10), nine bm_stat, and so on. After a command the next message is rz, and while c is above 10 the Braumeister does not wait 0.74 s between messages. Measured with V1.1.31: after an accepted $rz line three further rz messages arrived within the next nine messages, followed by the steady sequence. The counter is 0 after power-up, so the first message is rz, the second rz again and the following nine are bm_stat.
 
 | Item | Value |
 |---|---|
@@ -478,9 +478,9 @@ Three characters:
 2. Kind of notice: 1 = beep, the Braumeister waits for confirmation (state codes 2500 to 2510, 2900 to 2910, 3075 to 3080, 3400 to 3450); D = remove lid (state code 3010); 2 = "Automatic stopped" window; in state code 3070 a 1 is the signal of a lid notice that has not ended; 0 = none.
 3. Highlighted field: T = the target temperature field is highlighted for editing; Z = the time field is highlighted; otherwise 0. Measured: in a rest (state code 2820) and in the boil before the hop countdown (3010) the first press of key 4 sets T without a change of the state code, a second press sets Z. In manual mode the state code changes to 4007 while the target temperature is edited.
 
-Lid notice. It appears in state code 3010 once the actual temperature is within 4 degrees of the boil target (4 °C, with unit °F 4 °F). The brew does not wait for it: heating goes on, and the boil starts as described below. Key 4 ends the notice (3011). Without a key press it ends by itself once field 7 has counted 60 s since it appeared. Field 7 starts again at 0 each time the actual temperature rises by 0.3 degrees or falls by 1 degree (°C or °F, the unit of the Braumeister), so the notice stays while the wort keeps heating and ends only after 60 s without such a change. Neither has yet been measured on a Braumeister. A notice that has not ended when the boil starts keeps its signal: kind 1 in state code 3070, until key 4 or the end of the signal of the first hop addition.
+Lid notice. It appears in state code 3010 once the actual temperature is within 4 degrees of the boil target (4 °C, with unit °F 4 °F). The brew does not wait for it: heating goes on, and the boil starts as described below. Key 4 ends the notice (3011). Without a key press it also ends by itself, at the earliest once field 7 has counted 60 s, and possibly later. Field 7 starts again at 0 each time the actual temperature rises by 0.3 degrees or falls by 1 degree (°C or °F, the unit of the Braumeister), so the notice stays while the wort keeps heating and cannot end before 60 s without such a change. Below 89 °C (191 °F) field 7 stays 0 in state code 3010, so the notice does not end by itself there. Measured with V1.1.31: the notice appeared at 96 °C with a target of 100 °C, field 7 was 0 below 89 °C, and without a key press the notice ended about 2 min 20 s after it appeared, at 97 °C, 85 to 90 s after the last rise of the actual temperature. A notice that has not ended when the boil starts keeps its signal: kind 1 in state code 3070, until the end of the signal of the first hop addition at the latest. Measured with V1.1.31, with a boil target of 92 °C and state code 3010 beginning at 88 °C, so that the notice appeared together with that state code: a key press at the Braumeister did not end the notice but opened the editor of the target temperature (highlight T). In state code 3070, $k=4 also opened the editor and the signal went on. It ended when the first hop addition was confirmed.
 
-Start of the boil. While the Braumeister heats to the boil (state code 3010), the boil starts (state code 3070) when the actual temperature reaches the target. At 89 °C (with unit °F 191 °F) or above it also starts below the target when the temperature stops rising: when no further temperature step follows within twice a time stored in the Braumeister (60 to 600 s, preset 300 s) plus the duration of the last step. This has not yet been measured on a Braumeister.
+Start of the boil. While the Braumeister heats to the boil (state code 3010), the boil starts (state code 3070) when the actual temperature reaches the target. At 89 °C (with unit °F 191 °F) or above it also starts below the target when the temperature stops rising: when no further temperature step follows within twice a time stored in the Braumeister (60 to 600 s, preset 300 s) plus the duration of the last step. Measured with V1.1.31: with a target of 100 °C the actual temperature stopped at 97 °C, and the boil started 400 s after its last rise. The stored time of this Braumeister was not read.
 
 ### 5.6 Units
 
@@ -563,7 +563,13 @@ The server sends one recipe line per command ($rz=\<line>, section [7](#7-comman
 
 Measured on a Braumeister with V1.1.31: ten recipes with five rests and six hops each were stored and reported unchanged, as were the limits in the table (mash-in 0 and 105 °C, boil time 1 and 180 min, boil temperature 70 and 105 °C, hops of 1 and 180 min) and a name of 15 characters. Repeated replacement (the same list twice in a row, a shorter list, another order) always resulted in the transmitted list.
 
-Unused rests: in the default recipe of the Braumeister, an unused fifth rest has the temperature of the previous rest and duration 0 (…X78X0). Unused hops are 0. Version 1.1.31 rejects 0X0 as a placeholder. When a recipe is loaded for brewing, the Braumeister applies the limits again (with unit °F: mash-in and rest temperatures 32–221 °F, boil temperature 158–221 °F).
+Unused rests: in the default recipe of the Braumeister, an unused fifth rest has the temperature of the previous rest and duration 0 (…X78X0). Unused hops are 0. After a rest with a temperature above 0, version 1.1.31 rejects 0X0 as a placeholder, because the temperature falls.
+
+No minimum applies to the number of rests, a rest temperature or a rest duration, and the name may be empty. A rest with duration 0 or target temperature 0 is skipped in the brew (V1.1.31), so a recipe may have no rest at all.
+
+Measured with V1.1.31: accepted were 0X0 in all five rests, a rest of 105 °C and 180 min, a first rest colder than the mash-in temperature and an empty name. Discarded were 0X0 after a warmer rest, a rest colder than the previous one, a rest of 106 °C and a rest of 181 min. A discarded line leaves the recipe list unchanged, and about 4 s later the Braumeister reconnects, starting with the name resolution of api2.myspeidel.com.
+
+When a recipe is loaded for brewing, the Braumeister applies the limits again (with unit °F: mash-in and rest temperatures 32–221 °F, boil temperature 158–221 °F).
 
 The Braumeister stores the name bytes unchanged up to the first NUL, CR or LF, at most 15 bytes; no character is rejected. Its display uses the character set Windows-1252, so send one byte per character (Ä is 0xC4), not UTF-8. In reported names it escapes space, %, &, + and = (section [3.2](#32-escaping)), but not ;, which corrupts the message structure. Use printable ISO-8859-1 characters without ;. Version 1.1.27 also ends the name at the first dot.
 
@@ -613,7 +619,7 @@ A command and its visible result are about 1 to 4 s apart. The span depends on t
 
 ### 8.3 Key Behavior
 
-Status field 13 indicates the current key functions (section [5.3](#53-field-13-key-letters)); the resulting state code is reported in the next bm_stat message. Keys 2, 3 and 4 act immediately.
+Status field 13 indicates the current key functions (section [5.3](#53-field-13-key-letters)); the resulting state code is reported in the next bm_stat message. Keys 2, 3 and 4 act immediately. Not every press takes effect: measured with V1.1.31, three times on a screen that had just appeared or had just been continued, a first $k=4 changed nothing and a second one did. The next status message shows whether a press took effect.
 
 Menu lists: key 2 (Down) moves to the next entry, key 3 (Up) to the previous one, and the list wraps around (measured in the settings list and in the recipe list). The status does not report the marked entry of a list, except the recipe cursor in field 9. Presses of the keys on the Braumeister are not reported.
 
@@ -622,7 +628,7 @@ Key 1 acts in two steps. The first press opens the window "Automatic stopped" (s
 - key 1 aborts: the state code changes to the target of key 1 (normally 3999 = reset program, or 2015 = recipe choice);
 - key 4 continues the program.
 
-Continuing during the boil depends on the wort temperature (V1.1.27 and V1.1.31). At 89 °C (with unit °F 191 °F) or above, the boil timer goes on from the elapsed time. Below that temperature, the Braumeister returns to heating, and the boil timer starts again at 0 once the boil temperature is reached. Confirmed hop additions are not requested again.
+Continuing during the boil depends on the wort temperature (V1.1.27 and V1.1.31). At 89 °C (with unit °F 191 °F) or above, the boil timer goes on from the elapsed time. Below that temperature, the Braumeister returns to heating, and the boil timer starts again at 0 once the boil temperature is reached. Confirmed hop additions are not requested again. Measured with V1.1.31 at 93 °C: the boil timer stood still while the window was open and went on after key 4.
 
 The first press of key 1 pauses the program also while a value editor (flag T or Z) is open.
 
@@ -691,18 +697,18 @@ A brew program passes through the state codes in the order below. The diagram sh
 | Step | State codes in order | Screen text | Exit |
 |---|---|---|---|
 | Recipe selection | 2000, 2001, 2002, 2005, then 2015 (waits) | Recipe | keys 2, 3: change slot (2011, 2012, then 2005); key 4: 2020; $A=n: 2002 (section [7](#7-commands)) |
-| Start confirmation | 2019, 2020, then 2030 (waits) | Automatic / Water filled in? | key 4: 2200; key 2: 2100, key 3: 2101 (delayed start); key 1: abort |
-| Delayed start | 2100, 2101, 2110, 2111; 2120 | Brewstart now / today at / tomorrow at; Begin in h min | keys 2, 3: shift the start time by 30 min (at most 16 h); key 4: 2120; end of countdown: 2200 |
+| Start confirmation | 2019, 2020, then 2030 (waits) | Automatic / Water filled in? | key 4: 2200; key 3: 2100, key 2: 2101 (delayed start); key 1: abort |
+| Delayed start | 2100, 2101, 2110, 2111; 2120 | Brewstart now / today at / tomorrow at; Begin in h min | key 3: start 30 min later, key 2: 30 min earlier (0 to 16 h); key 4: 2120; in 2120 key 4 starts at once; end of countdown: 2200 |
 | Pump ventilation | 2200, 2201, 2202 … 2309, 2310 | Pump ventilation | automatic: 2400 after the pump pause |
 | Heating | 2400, 2401, 2410 | Heating | automatic: 2500 at mash-in temperature |
 | Mash-in temperature reached | 2500, 2501, then 2510 (waits) | Mashing / is achieved | key 4: 2600 |
 | Add malt | 2600, 2601, then 2610 (waits) | Mashing / Fill in malt! | key 4: 2700 |
-| Malt added | 2700, 2701, then 2705 (waits) | Mashing / Malt filled in? | key 4: 2710, then 2800; key 2: 2750, key 3: 2751 (delayed start after adding the malt: 2750 to 2760; key 4: 2752; key 4 again: 2710) |
-| Rests | 2800, 2801; 2810; 2820; 2850. One pass per rest (up to five), then 2900 | Step | 2810: heating to rest temperature; 2820: rest timer; 2850: next rest or end of mashing. Key 4 in 2800: duration editor (2822; key 2 or 3: 2825 = +60 s, 2826 = −60 s; key 4: 2828, editor closed) |
+| Malt added | 2700, 2701, then 2705 (waits) | Mashing / Malt filled in? | key 4: 2710, then 2800; key 3: 2750, key 2: 2751 (delayed start after adding the malt: 2750 to 2760 with the same keys; key 4: 2752; in 2752 key 4 or the end of the countdown: 2710) |
+| Rests | 2800, 2801; 2810; 2820; 2850. One pass per rest (up to five), then 2900 | Step | 2810: heating to rest temperature; 2820: rest timer; 2850: next rest or end of mashing. Key 4 in 2800: duration editor (2822; key 3: 2825 = +60 s, key 2: 2826 = −60 s; key 4: 2828, editor closed) |
 | End of mashing | 2900, 2901, then 2910 (waits) | End of mashing | key 4: 2920 |
 | Malt pipe | 2920, then 2930 (waits) | Remove malt pipe! | key 4: 2950 |
 | Start of the boil | 2950, then 2960 (waits) | Start boiling? | key 4: 3000 |
-| Boiling | 3000, 3001; 3010 (lid); 3070; 3075 (hops); 3085. After 3085 the sequence returns to 3070 | Boiling; Remove lid; Hop additions in … min; Add hops | key 4 in 3010: confirm lid notice (3011). 3070: countdown to each hop addition, then 3075; key 4: confirm (3085), back to 3070. End of boil time: 3400. Key 4 during the boil: editor for target temperature (3040), then boil time (3050); keys 2, 3: change value (3021, 3022 and 3031, 3032); key 4: step back (3060, 3040) |
+| Boiling | 3000, 3001; 3010 (lid); 3070; 3075 (hops); 3085. After 3085 the sequence returns to 3070 | Boiling; Remove lid; Hop additions in … min; Add hops | key 4 in 3010: confirm lid notice (3011). 3070: countdown to each hop addition, then 3075; key 4: confirm (3085), back to 3070. End of boil time: 3400. Key 4 during the boil: editor for target temperature (3040), then boil time (3050); key 3 raises and key 2 lowers the value (3021, 3022 and 3031, 3032); key 4: step back (3060, 3040) |
 | Brewing completed | 3400, 3401, then 3450 (waits) | Brewing completed | key 1 or 4: 3500 |
 | Whirlpool and cooling | 3500, 3501, then 3510 (waits) | Now whirlpool / then cool / and ferment… | key 4: 3600 |
 | End | 3600, 3601, then 3610 (waits) | Cheers! | key 4: 3999 |

@@ -10,6 +10,7 @@ Run these in addition to the tests of the README:
 
 ```bash
 golangci-lint run ./...
+npx @redocly/cli@2.99.0 lint docs/openapi.json
 reuse lint
 ```
 

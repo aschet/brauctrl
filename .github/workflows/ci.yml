@@ -19,6 +19,7 @@ concurrency:
 
 env:
   GOLANGCI_LINT_VERSION: v2.16.0
+  REDOCLY_CLI_VERSION: 2.99.0
 
 jobs:
   lint:
@@ -42,6 +43,11 @@ jobs:
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
           args: --build-tags=debugkeys
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: API description
+        run: npx --yes "@redocly/cli@$REDOCLY_CLI_VERSION" lint docs/openapi.json
       - name: Known vulnerabilities
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
       - uses: actions/setup-python@v7

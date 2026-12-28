@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Thomas Ascher <thomas.ascher@gmx.at>
+#
+# SPDX-License-Identifier: MIT
+
+# Rules for docs/openapi.json
+extends:
+  - recommended
+
+telemetry: off
+
+rules:
+  # the operations that only read have no error to describe
+  operation-4xx-response: off

@@ -21,13 +21,16 @@ func TestTheCommunicationIsTracedWithoutTheEmailAddress(t *testing.T) {
 	}
 	status := "bm_stat=V1.1.31;0004A30B00000001;1;0X18:12XCX2820X520X 52.0X600X240X1X0X0X0X0XAPHTXPHX000X0X0X0;aaaa;bbbb"
 	send("POST", "/braumeister/connect", status)
-	send("POST", "/braumeister/connect", status) // repeated: traced once
+	send("POST", "/braumeister/connect", status) // repeated: traced again
 	send("POST", "/braumeister/connect", "code=V1.1.31;0004A30B00000001;1;someone%40example.org;aaaa;bbbb")
 	send("GET", "/version.txt", "")
 
 	all := strings.Join(lines, "\n")
-	if len(lines) != 3 {
-		t.Errorf("want 3 lines (status, code, version):\n%s", all)
+	if len(lines) != 7 {
+		t.Errorf("want 7 lines (status and reply twice, code and reply, version):\n%s", all)
+	}
+	if n := strings.Count(all, "dir=recv type=bm_stat"); n != 2 {
+		t.Errorf("the repeated status is traced %d times, want 2:\n%s", n, all)
 	}
 	for _, want := range []string{
 		`device=0004A30B00000001 dir=recv type=bm_stat ip=192.0.2.7 code=2820 state="Rest" target_c=52.0 temp_c=52.0 step_s=600 elapsed_s=240`,

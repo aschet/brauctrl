@@ -14,8 +14,8 @@ import (
 )
 
 // The communication with the Braumeister is traced for debugging, one line per message as key=value pairs for later
-// evaluation: device first ("-" when a request names none), then dir (recv or send) and type. A message is traced when
-// it differs from the one of its type before. Request headers and the e-mail address are never traced.
+// evaluation: device first ("-" when a request names none), then dir (recv or send) and type. Every message and every
+// reply is traced, repeated ones as well. Request headers and the e-mail address are never traced.
 
 func (s *Server) debugf(format string, a ...any) {
 	if s.Debug != nil {
@@ -23,24 +23,7 @@ func (s *Server) debugf(format string, a ...any) {
 	}
 }
 
-// changed reports whether value differs from the one seen last under key, and remembers it.
-func (s *Server) changed(key, value string) bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if old, ok := s.seen[key]; ok && old == value {
-		return false
-	}
-	if s.seen == nil {
-		s.seen = map[string]string{}
-	}
-	s.seen[key] = value
-	return true
-}
-
 func (s *Server) traceMessage(remote string, msg *protocol.DeviceMessage) {
-	if !s.changed(msg.DeviceID+" "+msg.Type, msg.Payload) {
-		return
-	}
 	line := fmt.Sprintf("device=%s dir=recv type=%s ip=%s", textutil.LogValue(msg.DeviceID), textutil.LogValue(msg.Type), remote)
 	raw := strconv.Quote(strings.TrimSpace(msg.Payload))
 	switch msg.Type {
@@ -56,9 +39,7 @@ func (s *Server) traceMessage(remote string, msg *protocol.DeviceMessage) {
 }
 
 func (s *Server) traceReply(deviceID, command string, words []string) {
-	if command != "" || len(words) > 0 {
-		s.debugf("device=%s dir=send type=reply raw=%q", textutil.LogValue(deviceID), strings.TrimSpace(command+" "+strings.Join(words, " ")))
-	}
+	s.debugf("device=%s dir=send type=reply raw=%q", textutil.LogValue(deviceID), strings.TrimSpace(command+" "+strings.Join(words, " ")))
 }
 
 // statusFields is a status as key=value pairs, always the same keys; "-" where there is no value.

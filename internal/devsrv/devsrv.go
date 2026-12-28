@@ -39,7 +39,6 @@ type Server struct {
 	Debug  func(string) // the communication with the Braumeister
 	mu     sync.Mutex
 	ln     net.Listener
-	seen   map[string]string // last message of each kind, so that a repeated one is traced once
 }
 
 func (s *Server) logf(format string, a ...any) {
@@ -94,6 +93,7 @@ func (s *Server) handle(c net.Conn) {
 		if n > 0 {
 			buf = append(buf, tmp[:n]...)
 			if len(buf) > maxRequest*2 || len(buf) > maxRequest && !bytes.Contains(buf, headerEnd) {
+				s.debugf("device=- dir=recv type=incomplete ip=%s bytes=%d error=%q", remote, len(buf), "request too long")
 				return
 			}
 			if req, complete := parseRequest(buf); complete {

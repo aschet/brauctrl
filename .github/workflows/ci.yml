@@ -22,59 +22,23 @@ env:
   REDOCLY_CLI_VERSION: 2.99.0
 
 jobs:
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version: stable
-      - name: Format
-        run: test -z "$(gofmt -l .)"
-      - name: Vet
-        run: go vet ./...
-      - uses: golangci/golangci-lint-action@v9
-        with:
-          version: ${{ env.GOLANGCI_LINT_VERSION }}
-      - name: Vet and lint the key interface
-        run: go vet -tags debugkeys ./...
-      - uses: golangci/golangci-lint-action@v9
-        with:
-          version: ${{ env.GOLANGCI_LINT_VERSION }}
-          args: --build-tags=debugkeys
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - name: API description
-        run: npx --yes "@redocly/cli@$REDOCLY_CLI_VERSION" lint docs/openapi.json
-      - name: Known vulnerabilities
-        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-      - name: Reuse
-        run: |
-          python -m pip install --upgrade pip reuse
-          reuse lint
-
   test:
-    name: Test (${{ matrix.platform }})
+    name: Go ${{ matrix.go }} ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: Linux x86-64
+          - target: x86-64 Linux
             os: ubuntu-latest
             go: stable
-          - platform: Linux x86-64, Go 1.24 # the oldest version go.mod allows, the one of Debian 13
+          - target: x86-64 Linux
             os: ubuntu-latest
-            go: '1.24'
-          - platform: Linux ARM64 # 64-bit Raspberry Pi OS
+            go: '1.24' # the oldest version go.mod allows, the one of Debian 13
+          - target: AArch64 Linux # 64-bit Raspberry Pi OS
             os: ubuntu-24.04-arm
             go: stable
-          - platform: Windows x86-64
+          - target: x86-64 Windows
             os: windows-latest
             go: stable
     steps:
@@ -114,7 +78,7 @@ jobs:
         run: node --test tests/web/*.test.js
 
   test-arm32:
-    name: Test (Linux ARM32)
+    name: Go stable ARM Linux
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -131,7 +95,7 @@ jobs:
         run: go test -exec qemu-arm -count=1 ./...
 
   install:
-    name: Install service (Linux ARM64)
+    name: Service installation
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
@@ -154,3 +118,60 @@ jobs:
       - name: Service log
         if: always()
         run: sudo journalctl -u brauctrl --no-pager
+
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: Vet
+        run: go vet ./...
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+      - name: Vet and lint the key interface
+        run: go vet -tags debugkeys ./...
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
+          args: --build-tags=debugkeys
+      - name: Known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+
+  documentation:
+    name: Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: API description
+        run: npx --yes "@redocly/cli@$REDOCLY_CLI_VERSION" lint docs/openapi.json
+
+  licenses:
+    name: Licenses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Reuse
+        run: |
+          python -m pip install --upgrade pip reuse
+          reuse lint

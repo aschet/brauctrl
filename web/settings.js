@@ -71,7 +71,7 @@ function showLicenses() {
   const dlg = $('#dlg');
   fill(dlg, h('h3', {}, t('Licenses')),
     S.licenses.map((l) => h('details', { class: 'license' },
-      h('summary', {}, l.name, h('span', { class: 'note' }, l.license)),
+      h('summary', {}, l.name),
       paragraphs(l.text).map((p) => h('p', {}, p)))),
     h('div', { class: 'dlg-actions stay' }, h('button', { class: 'btn', onclick: () => dlg.close() }, t('Close'))));
   dlg.showModal();

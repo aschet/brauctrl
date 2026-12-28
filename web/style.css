@@ -216,7 +216,6 @@ input[type=checkbox]:checked::after { left: 18px; }
 .version .linkbtn { min-height: 0; color: inherit; text-decoration: underline; }
 .license { border-top: 1px solid var(--line); }
 .license summary { padding: 6px 0; font-size: inherit; }
-.license summary .note { float: right; }
 .license p { margin: 0 0 8px; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .row.between { justify-content: space-between; }

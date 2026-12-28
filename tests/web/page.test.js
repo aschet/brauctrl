@@ -294,7 +294,7 @@ test('the licenses are listed, their texts joined into paragraphs', async () => 
   assert.ok(!page.$('dlg').open);
   await page.click(page.button('tab-settings', 'Licenses'));
   assert.ok(page.$('dlg').open);
-  assert.match(page.text('dlg'), /Licenses brauctrl ?MIT/);
+  assert.match(page.text('dlg'), /Licenses brauctrl/);
   const texts = page.find('dlg', (e) => e.tagName === 'p' && e.parentNode.tagName === 'details').map((e) => e.textContent);
   assert.deepEqual(texts, ['Permission is hereby granted.', '* one', '* two']);
   await page.click(page.button('dlg', 'Close'));

@@ -616,10 +616,9 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: [name, license, text]
+                  required: [name, text]
                   properties:
                     name: { type: string, description: What the license covers. }
-                    license: { type: string, description: Name of the license. }
                     text: { type: string }
 
 components:

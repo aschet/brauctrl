@@ -40,7 +40,7 @@ func newWebEnv(t *testing.T) *webEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ws := New(Options{Engine: env.Engine, Settings: env.Settings, Library: lib, Assets: assets, Version: "1.2.3", Licenses: []brauctrl.License{{Name: "brauctrl", Type: "MIT", Text: "license text"}}})
+	ws := New(Options{Engine: env.Engine, Settings: env.Settings, Library: lib, Assets: assets, Version: "1.2.3", Licenses: []brauctrl.License{{Name: "brauctrl", Text: "license text"}}})
 	t.Cleanup(ws.Close)
 	srv := httptest.NewServer(ws)
 	t.Cleanup(srv.Close)
@@ -107,7 +107,7 @@ func TestFilesAreServedWithProtectiveHeaders(t *testing.T) {
 func TestLicensesAreServed(t *testing.T) {
 	w := newWebEnv(t)
 	code, _, body := w.do("GET", "/ui/licenses", "")
-	if want := `[{"name":"brauctrl","license":"MIT","text":"license text"}]`; code != http.StatusOK || strings.TrimSpace(body) != want {
+	if want := `[{"name":"brauctrl","text":"license text"}]`; code != http.StatusOK || strings.TrimSpace(body) != want {
 		t.Errorf("licenses: %d %q", code, body)
 	}
 }

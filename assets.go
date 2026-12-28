@@ -30,8 +30,7 @@ var licenseFiles embed.FS
 
 // License is a license that has to go with a copy of the program.
 type License struct {
-	Name string `json:"name"`    // what it covers
-	Type string `json:"license"` // name of the license
+	Name string `json:"name"` // what it covers
 	Text string `json:"text"`
 }
 
@@ -45,8 +44,8 @@ func Licenses() []License {
 		return strings.Trim(string(text), "\n")
 	}
 	return []License{
-		{"brauctrl", "MIT", read("LICENSE")},
-		{"Go", "BSD 3-Clause", read("third_party/go/LICENSE")},
-		{"Roboto Slab", "Apache 2.0", "Copyright 2018 The Roboto Slab Project Authors (https://github.com/googlefonts/robotoslab)\n\n" + read("LICENSES/Apache-2.0.txt")},
+		{"brauctrl", read("LICENSE")},
+		{"Go", read("third_party/go/LICENSE")},
+		{"Roboto Slab", "Copyright 2018 The Roboto Slab Project Authors (https://github.com/googlefonts/robotoslab)\n\n" + read("LICENSES/Apache-2.0.txt")},
 	}
 }

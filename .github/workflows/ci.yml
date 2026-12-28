@@ -59,19 +59,23 @@ jobs:
           reuse lint
 
   test:
-    name: Test (${{ matrix.os }}, Go ${{ matrix.go }})
+    name: Test (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        go: [oldstable, stable]
         include:
-          - os: ubuntu-latest
-            go: '1.24' # the oldest version go.mod allows, the one of Debian 13
-          - os: ubuntu-24.04-arm # 64-bit Raspberry Pi OS
+          - platform: Linux x86-64
+            os: ubuntu-latest
             go: stable
-          - os: windows-latest
+          - platform: Linux x86-64, Go 1.24 # the oldest version go.mod allows, the one of Debian 13
+            os: ubuntu-latest
+            go: '1.24'
+          - platform: Linux ARM64 # 64-bit Raspberry Pi OS
+            os: ubuntu-24.04-arm
+            go: stable
+          - platform: Windows x86-64
+            os: windows-latest
             go: stable
     steps:
       - uses: actions/checkout@v7
@@ -110,7 +114,7 @@ jobs:
         run: node --test tests/web/*.test.js
 
   test-arm32:
-    name: Test (32-bit ARM)
+    name: Test (Linux ARM32)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -127,7 +131,7 @@ jobs:
         run: go test -exec qemu-arm -count=1 ./...
 
   install:
-    name: Install as a service (64-bit ARM)
+    name: Install service (Linux ARM64)
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7

@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { openPage, states, fire } from './page.js';
+import { openPage, states, fire, walk, text } from './page.js';
 
 const one = (page, id, className) => page.find(id, (e) => e.className.split(' ').includes(className))[0];
 const timeline = (page) => page.find('tab-live', (e) => e.tagName === 'li' && ['done', 'now', 'next'].includes(e.className));
@@ -382,4 +382,14 @@ test('a countdown to a delayed start shows the steps, and they begin after it', 
   const steps = timeline(page);
   assert.equal(steps.length, 6);
   assert.match(page.text('tab-live'), /earliest end \d\d:\d\d/);
+});
+
+test('only what went wrong is colored in the event list', async () => {
+  const state = structuredClone(states.resting);
+  const event = (id, type, severity) => ({ id, device: state.devices[0].id, t: 0, type, severity, title: { text: type } });
+  state.events = [event(1, 'alarm', 'alarm'), event(2, 'prompt', 'info'), event(3, 'program_stop', 'info'),
+    event(4, 'recipes_failed', 'alarm'), event(5, 'offline', 'alarm')];
+  const page = await openPage({ state });
+  const colored = [...walk(page.$('tab-live'))].filter((e) => e.className === 'sev-alarm').map((e) => text(e));
+  assert.deepEqual(colored.map((line) => line.split(' ').at(-1)).sort(), ['offline', 'recipes_failed']);
 });

@@ -15,10 +15,9 @@ import { setupPanel } from './settings.js';
 
 // Nothing has to be closed here: what the Braumeister waits for and a connection lost while it was at work are shown by
 // the band below the header, for as long as that is so. Everything else is an entry of the event list.
-const WAITING = ['alarm', 'prompt'];
 
-// what waits for the user looks different from what went wrong
-const toneOf = (ev) => ([...WAITING, 'program_stop'].includes(ev.type) ? 'ev-wait' : 'sev-' + ev.severity);
+// the event list is a record: only what went wrong is colored, not the signals of the Braumeister
+const toneOf = (ev) => (ev.severity === 'alarm' && ev.type !== 'alarm' ? 'sev-alarm' : undefined);
 
 const slot = (id, cls = '') => h('div', { id: `live-${id}`, class: `slot-${id} ${cls}` });
 

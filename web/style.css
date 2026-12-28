@@ -158,7 +158,6 @@ main { max-width: 1060px; margin: 0 auto; padding: 12px 12px 24px; }
 .events b { font-weight: 500; }
 .events span { color: var(--muted); font-size: .8rem; }
 .events .sev-alarm b { color: var(--bad); }
-.events .ev-wait b { color: var(--warn-text); }
 .slot-events .panel-head, .slot-chart .panel-head { min-height: 0; }
 a.linkbtn { display: inline-flex; align-items: center; text-decoration: none; }
 a.linkbtn svg { width: 16px; height: 16px; stroke-width: 1.5; }

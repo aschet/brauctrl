@@ -41,7 +41,7 @@ export function renderSettings() {
   const choice = (label, onchange, options, chosen) => h('label', { class: 'choice' }, label,
     h('select', { onchange: (e) => onchange(e.target.value) }, options.map(([value, text]) => h('option', { value, selected: value === chosen }, text))));
   const view = h('section', { class: 'panel' }, h('h2', {}, t('Display')),
-    choice(t('Appearance'), (v) => { prefs.theme = v; applyTheme(); }, [['system', t('As the system')], ['light', t('Light')], ['dark', t('Dark')]], prefs.theme));
+    choice(t('Appearance'), (v) => { prefs.theme = v; applyTheme(); }, [['system', t('Automatic')], ['light', t('Light')], ['dark', t('Dark')]], prefs.theme));
   // one name per device; without one the device ID is shown. A single Braumeister needs no name: it is shown nowhere.
   const ids = Object.keys(S.devs).sort();
   const devices = ids.length > 1 ? h('section', { class: 'panel' }, h('h2', {}, t('Braumeisters')), ids.map((id) => {

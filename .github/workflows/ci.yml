@@ -119,14 +119,16 @@ jobs:
         if: always()
         run: sudo journalctl -u brauctrl --no-pager
 
-  static-analysis:
-    name: Static analysis
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version: stable
+      - name: Format
+        run: test -z "$(gofmt -l .)"
       - name: Vet
         run: go vet ./...
       - uses: golangci/golangci-lint-action@v9
@@ -138,36 +140,13 @@ jobs:
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
           args: --build-tags=debugkeys
-      - name: Known vulnerabilities
-        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
-
-  format:
-    name: Format
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with:
-          go-version: stable
-      - name: gofmt
-        run: test -z "$(gofmt -l .)"
-
-  documentation:
-    name: Documentation
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: API description
         run: npx --yes "@redocly/cli@$REDOCLY_CLI_VERSION" lint docs/openapi.json
-
-  licenses:
-    name: Licenses
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
+      - name: Known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"

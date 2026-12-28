@@ -11,12 +11,14 @@ import (
 
 	"brauctrl"
 	"brauctrl/internal/protocol"
+	"brauctrl/internal/testenv"
 )
 
 // The example of GET /api/state is what the server answers to these messages, a boil 330 s after its start after one rest.
 func TestTheStateExampleMatchesTheServer(t *testing.T) {
 	const id = "0004A30B00112233"
-	w := newWebEnv(t)
+	// without the simulated Braumeister, which would be in the answer as well
+	w := newWebEnvWith(t, testenv.Options{NoSim: true})
 	for _, m := range []struct{ typ, payload string }{
 		{"rz", "1\r\n0X57X63X40X63X0X63X0X63X0X63X0X70X100X60X10X0X0X0X0.Helles"},
 		{"bm_stat", "1X12:40XCX2810X630X 58.0X2400X0X1X0X0X0X60XA000XPHX000X0X0X0"},

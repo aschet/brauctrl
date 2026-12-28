@@ -35,7 +35,12 @@ type webEnv struct {
 
 func newWebEnv(t *testing.T) *webEnv {
 	t.Helper()
-	env := testenv.New(t, testenv.Options{})
+	return newWebEnvWith(t, testenv.Options{})
+}
+
+func newWebEnvWith(t *testing.T, o testenv.Options) *webEnv {
+	t.Helper()
+	env := testenv.New(t, o)
 	lib, err := library.Open(t.TempDir())
 	if err != nil {
 		t.Fatal(err)

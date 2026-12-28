@@ -82,12 +82,14 @@ function brief(r) {
   ].flatMap(([label, time, n]) => [h('em', {}, label), h('span', {}, time), h('span', {}, n)]));
 }
 
-export const recipesKey = () => JSON.stringify([S.dev?.id, S.dev?.recipes?.slots, S.dev?.readiness, S.job, S.libRevision, S.recipes.length]);
+export const recipesKey = () => JSON.stringify([S.dev?.id, S.dev?.online, S.dev?.recipes?.slots, S.dev?.readiness, S.job, S.libRevision, S.recipes.length]);
 export function renderRecipes() { S.recipesKey = recipesKey(); keepScroll(renderRecipesNow); }
 function renderRecipesNow() {
   const root = $('#tab-recipes');
   const d = S.dev;
-  const plan = syncPlan();
+  // Without a connection the last list may be outdated, so it is not shown; a changed working copy is kept for later.
+  const away = !!d && !d.online;
+  const plan = away ? null : syncPlan();
   const ready = d?.readiness;
   const job = S.job;
   const busy = job && ['sending', 'verifying'].includes(job.state);
@@ -163,12 +165,12 @@ function renderRecipesNow() {
   }));
   const devPanel = h('section', { class: 'panel', ondragover: (e) => { e.preventDefault(); }, ondrop: (e) => { if (!e.defaultPrevented) drop(e, slotList, items.length); } },
     h('div', { class: 'panel-head' }, h('h2', {}, t('On the Braumeister')), plan ? h('span', { class: 'note' }, `${items.length}/${MAX_SLOTS}`) : null),
-    plan ? (items.length ? slotList : h('p', { class: 'note' }, t('The list on the Braumeister is empty.'))) : h('p', { class: 'note' }, d ? t('Recipe list not received yet.') : t('No Braumeister')),
+    plan ? (items.length ? slotList : h('p', { class: 'note' }, t('The list on the Braumeister is empty.'))) : h('p', { class: 'note' }, away ? t('The Braumeister is not connected.') : d ? t('Recipe list not received yet.') : t('No Braumeister')),
     plan?.changed && dirty ? h('p', { class: 'msg warn' }, t('The list on the Braumeister has changed. Sending overwrites it.')) : null,
     // said at once, not only after a change to the list
-    problem && !busy ? h('p', { class: 'msg warn' }, t('Synchronization currently not possible: {reason}', { reason: problem })) : null,
+    problem && !busy && !away ? h('p', { class: 'msg warn' }, t('Synchronization currently not possible: {reason}', { reason: problem })) : null,
     // "done" says nothing about a list changed since; a failure leaves the list unsent and stays
-    job && (busy || !dirty || job.state !== 'done') ? jobView(job) : null,
+    job && (busy || (!dirty && !away) || job.state !== 'done') ? jobView(job) : null,
     dirty ? h('div', { class: 'sendbar' },
       h('button', { class: 'btn secondary', onclick: () => { S.plan = null; renderRecipes(); } }, t('Discard')),
       h('button', { class: 'btn', disabled: !!problem || busy || !items.length, onclick: () => confirmUpload(items) }, t('Send to Braumeister'))) : null);

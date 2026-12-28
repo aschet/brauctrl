@@ -200,6 +200,18 @@ test('a recipe dragged from the Braumeister into the library is copied there onc
   assert.deepEqual(slotNames(page), ['Altbier', 'Weizen']); // the list of the Braumeister is as before
 });
 
+test('without a connection the list of the Braumeister is not shown, changes to it are kept', async () => {
+  const page = await recipes();
+  await page.click(page.button('tab-recipes', 'Remove'));
+  await page.emit('status', { ...states.idle.devices[0], online: false });
+  assert.deepEqual(slotNames(page), []);
+  assert.match(page.text('tab-recipes'), /The Braumeister is not connected\./);
+  assert.equal(page.button('tab-recipes', 'Add to the Braumeister').disabled, true);
+  assert.equal(send(page), undefined);
+  await page.emit('status', states.idle.devices[0]);
+  assert.deepEqual(slotNames(page), ['Weizen']);
+});
+
 test('discarding restores the list of the Braumeister', async () => {
   const page = await recipes();
   await page.click(page.button('tab-recipes', 'Remove'));

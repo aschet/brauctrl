@@ -1,6 +1,6 @@
 # Braumeister BM20 Network Protocol
 
-Unofficial. This document is not published, endorsed or supported by the manufacturer. Speidel and Braumeister are names of their respective owners and are used only to identify the product. The description is incomplete and may contain errors; use it at your own risk.
+Unofficial. This document is not published, endorsed or supported by Speidel Tank- und Behälterbau GmbH. Speidel and Braumeister are names of their respective owners and are used only to identify the product. The description is incomplete and may contain errors; use it at your own risk.
 
 Versions. Braumeister software V1.1.31 ("V1.1.31 Sep 16 2026") and V1.1.27 ("V1.1.27 Sep 12 2018"). The differences are listed in section [11](#11-version-differences); one server can serve both.
 
